@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Quái Vật" />
+  <meta name="apple-mobile-web-app-title" content="Quái Vật 3D" />
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -1497,6 +1497,70 @@
         radial-gradient(ellipse at 50% 50%, transparent 68%, rgba(15, 32, 58, 0.09) 100%) !important;
     }
 
+
+    /* ===== V38: PWA INSTALL BUTTON & MOBILE TOUCH POLISH ===== */
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .thanh-tren-menu-chinh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nut-pwa-nho {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.86), rgba(2, 132, 199, 0.92));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+    }
+    .nut-pwa-nho:active { transform: scale(0.95); }
+    .buoc-cai-ios {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .so-buoc-ios {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
   </style>
 </head>
 <body>
@@ -1592,6 +1656,7 @@
     <!-- MÀN MENU CHÍNH -->
     <section id="man-menu-chinh" class="man-hinh man-menu-chinh">
       <div class="thanh-tren-menu-chinh">
+        <button type="button" id="nut-cai-dat-pwa-menu" class="nut-pwa-nho an" aria-label="Cài đặt game về điện thoại">📲 Cài đặt game</button>
         <button type="button" id="nut-am-thanh-goc-menu" class="nut-am-goc-menu" aria-label="Bật tắt âm thanh"></button>
       </div>
       <div class="khung-logo-chinh">
@@ -2063,6 +2128,7 @@
         </div>
         <button type="button" id="cd-xoa-tat-ca" class="nut-nguy-hiem">Xóa toàn bộ dữ liệu</button>
       </div>
+      <button type="button" id="nut-cai-dat-pwa-settings" class="nut-chinh an" style="min-height:46px;">📲 Cài đặt game về màn hình chính</button>
       <button type="button" id="nut-choi-lai-tu-dau" class="nut-phu-lon" style="border-color:rgba(248,113,113,0.55);color:#fca5a5;">🔄 Chơi lại từ đầu (Xóa dữ liệu máy này)</button>
       <button type="button" id="nut-dong-cai-dat" class="nut-phu-lon">Đóng</button>
     </div>
@@ -2184,6 +2250,26 @@
     </div>
   </div>
 
+
+
+  <!-- MODAL HƯỚNG DẪN CÀI ĐẶT PWA TRÊN IOS SAFARI / TRÌNH DUYỆT -->
+  <div id="modal-huong-dan-pwa" class="lop-phu-modal an" role="dialog" aria-modal="true">
+    <div class="hop-modal" style="text-align:center;gap:10px;">
+      <div class="thanh-keo-modal"></div>
+      <button type="button" class="nut-x-modal" data-dong-modal="modal-huong-dan-pwa" aria-label="Đóng">✕</button>
+      <h2 style="color:#7dd3fc;">📲 Cài đặt lên màn hình chính</h2>
+      <p style="font-size:12.5px;color:#cbd5e1;margin:0;">Chơi toàn màn hình mượt như ứng dụng gốc và không cần mạng khi đã tải:</p>
+      <div class="buoc-cai-ios">
+        <span class="so-buoc-ios">1</span>
+        <div>Bấm biểu tượng <b>Chia sẻ (Share ⬆️)</b> ở thanh dưới cùng của Safari (hoặc menu <b>⋮</b> trên trình duyệt Android).</div>
+      </div>
+      <div class="buoc-cai-ios">
+        <span class="so-buoc-ios">2</span>
+        <div>Cuộn xuống chọn <b>"Thêm vào MH chính" (Add to Home Screen ➕)</b> rồi bấm <b>Thêm</b>.</div>
+      </div>
+      <button type="button" id="nut-dong-huong-dan-pwa" class="nut-chinh" style="margin-top:4px;">Đã hiểu</button>
+    </div>
+  </div>
 
   <!-- MODAL ĐỀN THỨC TỈNH -->
   <div id="modal-thuc-tinh" class="lop-phu-modal an" role="dialog" aria-modal="true">
@@ -10545,6 +10631,62 @@
       return bang;
     }
 
+
+    let suKienCaiPwa = null;
+    function dangChayCheDoAppStandalone() {
+      try {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+    function laThietBiIos() {
+      try {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      } catch (e) { return false; }
+    }
+    function capNhatNutCaiDatPwa() {
+      const bMenu = document.getElementById("nut-cai-dat-pwa-menu");
+      const bSet = document.getElementById("nut-cai-dat-pwa-settings");
+      const anNut = dangChayCheDoAppStandalone();
+      const hienNut = !anNut && (Boolean(suKienCaiPwa) || laThietBiIos());
+      if (bMenu) bMenu.classList.toggle("an", !hienNut);
+      if (bSet) bSet.classList.toggle("an", !hienNut);
+    }
+    function khoiTaoPwaInstall() {
+      if (window.__daKhoiTaoPwa) return;
+      window.__daKhoiTaoPwa = true;
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        suKienCaiPwa = e;
+        capNhatNutCaiDatPwa();
+      });
+      window.addEventListener("appinstalled", () => {
+        suKienCaiPwa = null;
+        capNhatNutCaiDatPwa();
+        hienThongBaoNoi("🎉 Đã cài đặt Quái Vật 3D về màn hình chính!");
+      });
+      const xuLyBamCai = async () => {
+        phatAmThanh("bam_nut");
+        if (suKienCaiPwa) {
+          try {
+            suKienCaiPwa.prompt();
+            const kq = await suKienCaiPwa.userChoice;
+            if (kq && kq.outcome === "accepted") { suKienCaiPwa = null; capNhatNutCaiDatPwa(); }
+          } catch (e) {
+            document.getElementById("modal-huong-dan-pwa")?.classList?.remove("an");
+          }
+        } else {
+          document.getElementById("modal-huong-dan-pwa")?.classList?.remove("an");
+        }
+      };
+      const bMenu = document.getElementById("nut-cai-dat-pwa-menu");
+      const bSet = document.getElementById("nut-cai-dat-pwa-settings");
+      const bDong = document.getElementById("nut-dong-huong-dan-pwa");
+      if (bMenu) bMenu.onclick = xuLyBamCai;
+      if (bSet) bSet.onclick = xuLyBamCai;
+      if (bDong) bDong.onclick = () => { phatAmThanh("bam_nut"); document.getElementById("modal-huong-dan-pwa")?.classList?.add("an"); };
+      capNhatNutCaiDatPwa();
+    }
+
     function ganSuKienAutoSaveVaReset() {
       // Định kỳ tự động lưu mỗi 12 giây khi đang chơi trên bản đồ
       if (!window.__daGanAutoSave12s) {
@@ -10599,6 +10741,7 @@
       taiCaiDat();
       ganSuKien();
       ganSuKienAutoSaveVaReset();
+      khoiTaoPwaInstall();
 
       // Instant Resume: mở game là tự động nạp tiến trình cục bộ trên máy này và vào chơi tiếp ngay
       const banLuuCucBo = docAutoSaveCucBo();
