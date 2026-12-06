@@ -2,13 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Quái Vật" />
+  <meta name="apple-mobile-web-app-title" content="Quái Vật 3D" />
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
@@ -1497,6 +1497,70 @@
         radial-gradient(ellipse at 50% 50%, transparent 68%, rgba(15, 32, 58, 0.09) 100%) !important;
     }
 
+
+    /* ===== V38: PWA INSTALL BUTTON & MOBILE TOUCH POLISH ===== */
+    html, body {
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .thanh-tren-menu-chinh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nut-pwa-nho {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.86), rgba(2, 132, 199, 0.92));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+    }
+    .nut-pwa-nho:active { transform: scale(0.95); }
+    .buoc-cai-ios {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(186, 230, 253, 0.3);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .so-buoc-ios {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
   </style>
 </head>
 <body>
@@ -1592,7 +1656,12 @@
     <!-- MÀN MENU CHÍNH -->
     <section id="man-menu-chinh" class="man-hinh man-menu-chinh">
       <div class="thanh-tren-menu-chinh">
-        <button type="button" id="nut-am-thanh-goc-menu" class="nut-am-goc-menu" aria-label="Bật tắt âm thanh"></button>
+        <button type="button" id="nut-cai-dat-pwa-menu" class="nut-pwa-nho an" aria-label="Cài đặt game về điện thoại">📲 Cài đặt game</button>
+        <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
+          <button type="button" id="nut-bgm-goc-menu" class="nut-am-goc-menu" style="width:auto;padding:0 10px;border-radius:999px;font-size:11px;font-weight:900;gap:4px;" aria-label="Bật tắt nhạc nền">🎵 BGM</button>
+          <button type="button" id="nut-sfx-goc-menu" class="nut-am-goc-menu" style="width:auto;padding:0 10px;border-radius:999px;font-size:11px;font-weight:900;gap:4px;" aria-label="Bật tắt hiệu ứng">🔊 SFX</button>
+          <button type="button" id="nut-am-thanh-goc-menu" class="nut-am-goc-menu an" aria-label="Bật tắt âm thanh"></button>
+        </div>
       </div>
       <div class="khung-logo-chinh">
         <h1 class="logo-chu-lon">QUÁI VẬT THẾ GIỚI</h1>
@@ -2063,6 +2132,7 @@
         </div>
         <button type="button" id="cd-xoa-tat-ca" class="nut-nguy-hiem">Xóa toàn bộ dữ liệu</button>
       </div>
+      <button type="button" id="nut-cai-dat-pwa-settings" class="nut-chinh an" style="min-height:46px;">📲 Cài đặt game về màn hình chính</button>
       <button type="button" id="nut-choi-lai-tu-dau" class="nut-phu-lon" style="border-color:rgba(248,113,113,0.55);color:#fca5a5;">🔄 Chơi lại từ đầu (Xóa dữ liệu máy này)</button>
       <button type="button" id="nut-dong-cai-dat" class="nut-phu-lon">Đóng</button>
     </div>
@@ -2184,6 +2254,26 @@
     </div>
   </div>
 
+
+
+  <!-- MODAL HƯỚNG DẪN CÀI ĐẶT PWA TRÊN IOS SAFARI / TRÌNH DUYỆT -->
+  <div id="modal-huong-dan-pwa" class="lop-phu-modal an" role="dialog" aria-modal="true">
+    <div class="hop-modal" style="text-align:center;gap:10px;">
+      <div class="thanh-keo-modal"></div>
+      <button type="button" class="nut-x-modal" data-dong-modal="modal-huong-dan-pwa" aria-label="Đóng">✕</button>
+      <h2 style="color:#7dd3fc;">📲 Cài đặt lên màn hình chính</h2>
+      <p style="font-size:12.5px;color:#cbd5e1;margin:0;">Chơi toàn màn hình mượt như ứng dụng gốc và không cần mạng khi đã tải:</p>
+      <div class="buoc-cai-ios">
+        <span class="so-buoc-ios">1</span>
+        <div>Bấm biểu tượng <b>Chia sẻ (Share ⬆️)</b> ở thanh dưới cùng của Safari (hoặc menu <b>⋮</b> trên trình duyệt Android).</div>
+      </div>
+      <div class="buoc-cai-ios">
+        <span class="so-buoc-ios">2</span>
+        <div>Cuộn xuống chọn <b>"Thêm vào MH chính" (Add to Home Screen ➕)</b> rồi bấm <b>Thêm</b>.</div>
+      </div>
+      <button type="button" id="nut-dong-huong-dan-pwa" class="nut-chinh" style="margin-top:4px;">Đã hiểu</button>
+    </div>
+  </div>
 
   <!-- MODAL ĐỀN THỨC TỈNH -->
   <div id="modal-thuc-tinh" class="lop-phu-modal an" role="dialog" aria-modal="true">
@@ -4213,112 +4303,613 @@
     }
     function layVpDaNhatMap(idMap) { if (!TRANG_THAI.vatPhamDaNhatTheoMap[idMap]) TRANG_THAI.vatPhamDaNhatTheoMap[idMap] = {}; return TRANG_THAI.vatPhamDaNhatTheoMap[idMap]; }
 
-    // ==================== ÂM THANH ====================
+    // ==================== ÂM THANH (V39: CHIPTUNE AUDIO ENGINE + PROCEDURAL SFX) ====================
 
     let boAmThanh = null;
     let boDemNhieuTrang = null;
 
-    function kichHoatAmThanh() {
-      try {
-        const LopAudio = window.AudioContext || window.webkitAudioContext;
-        if (!LopAudio) return;
-        if (!boAmThanh) boAmThanh = new LopAudio();
-        if (boAmThanh?.state === "suspended") boAmThanh.resume?.().catch(function () {});
-      } catch (e) { console.warn("Lỗi khởi tạo AudioContext:", e); }
-    }
+    const AudioEngine = (function () {
+      let ctx = null, masterGain = null, bgmBus = null, bgmFilter = null, sfxBus = null, noiseBuf = null;
+      let bgmTimer = null, currentTrack = null, stepIdx = 0, pausedByHidden = false, pausedTrack = null;
 
-    function layBoDemNhieu() {
-      try {
-        if (!boAmThanh) return null;
-        if (!boDemNhieuTrang) {
-          const doDai = Math.max(1, Math.floor((boAmThanh.sampleRate || 44100) * 0.5));
-          boDemNhieuTrang = boAmThanh.createBuffer(1, doDai, boAmThanh.sampleRate || 44100);
-          const duLieu = boDemNhieuTrang.getChannelData(0);
-          for (let i = 0; i < doDai; i++) duLieu[i] = Math.random() * 2 - 1;
+      // Bảng tần số nốt nhạc chuẩn (Hz)
+      const N = {
+        _: 0,
+        C3: 130.81, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
+        C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
+        C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, A5: 880.00, Bb5: 932.33, B5: 987.77,
+        C6: 1046.50, D6: 1174.66, E6: 1318.51
+      };
+
+      // 4 bản nhạc nền 32 nhịp (Melody + Bassline song song)
+      const TRACKS = {
+        overworld: {
+          bpm: 124, melWave: "square", bassWave: "triangle", melVol: 0.055, bassVol: 0.075,
+          mel: [
+            "E5","G5","A5","G5","E5","C5","D5","E5",
+            "F5","A5","G5","E5","D5","_","G4","_",
+            "E5","G5","A5","C6","B5","A5","G5","E5",
+            "D5","F5","E5","D5","C5","_","C5","_"
+          ],
+          bass: [
+            "C3","G3","C3","G3","A3","E3","A3","E3",
+            "F3","C4","G3","B3","G3","D3","G3","B3",
+            "C3","G3","F3","C4","G3","D3","E3","B3",
+            "F3","C4","G3","D3","C3","G3","C3","_"
+          ]
+        },
+        menu: {
+          bpm: 108, melWave: "triangle", bassWave: "triangle", melVol: 0.068, bassVol: 0.062,
+          mel: [
+            "C5","E5","G5","_","A5","G5","E5","C5",
+            "D5","F5","A5","_","G5","_","E5","_",
+            "C5","E5","G5","C6","B5","G5","A5","E5",
+            "F5","E5","D5","G4","C5","_","_","_"
+          ],
+          bass: [
+            "C3","G3","C4","G3","A3","E3","A3","E3",
+            "F3","C4","F3","C4","G3","D3","G3","D3",
+            "C3","G3","E3","B3","A3","E3","C4","E3",
+            "F3","C4","G3","D3","C3","G3","C3","_"
+          ]
+        },
+        battle: {
+          bpm: 156, melWave: "square", bassWave: "triangle", melVol: 0.058, bassVol: 0.082,
+          mel: [
+            "D5","D5","F5","A5","G5","F5","E5","C5",
+            "D5","F5","A5","Bb5","A5","_","G5","_",
+            "A5","G5","F5","E5","F5","G5","A5","D5",
+            "E5","F5","G5","E5","D5","_","A4","_"
+          ],
+          bass: [
+            "D3","A3","D3","A3","C3","G3","C3","G3",
+            "Bb3","F3","Bb3","F3","A3","E3","A3","E3",
+            "D3","A3","F3","C4","G3","D3","Bb3","F3",
+            "A3","E3","A3","C4","D3","A3","D3","A3"
+          ]
+        },
+        boss: {
+          bpm: 168, melWave: "square", bassWave: "triangle", melVol: 0.062, bassVol: 0.088,
+          mel: [
+            "E5","G5","B5","E5","Fs5","G5","A5","B5",
+            "C6","B5","A5","G5","Fs5","_","B4","_",
+            "E5","Eb5","E5","G5","B5","A5","G5","Fs5",
+            "G5","A5","B5","Fs5","E5","_","E5","_"
+          ],
+          bass: [
+            "E3","B3","E3","B3","D3","A3","D3","A3",
+            "C3","G3","C3","G3","B3","Fs3","B3","Fs3",
+            "E3","B3","G3","D3","C3","G3","A3","E3",
+            "B3","Fs3","B3","D3","E3","B3","E3","B3"
+          ]
         }
-        return boDemNhieuTrang;
-      } catch (e) { return null; }
-    }
+      };
 
-    function phatNot(loaiSong, tanSoDau, tanSoCuoi, thoiLuong, amLuong, doTre = 0) {
-      try {
-        if (!boAmThanh || !TRANG_THAI.batAmThanh) return;
-        const batDau = (boAmThanh.currentTime || 0) + Math.max(0, doTre || 0);
-        const ketThuc = batDau + Math.max(0.02, thoiLuong || 0.08);
-        const osc = boAmThanh.createOscillator();
-        const gain = boAmThanh.createGain();
-        osc.type = loaiSong || "sine";
-        osc.frequency.setValueAtTime(Math.max(20, tanSoDau || 440), batDau);
-        if (tanSoCuoi !== tanSoDau) osc.frequency.exponentialRampToValueAtTime(Math.max(20, tanSoCuoi || 440), ketThuc);
-        const heSoSfx = (typeof CAI_DAT !== "undefined" ? (CAI_DAT.tatHetAm ? 0 : (CAI_DAT.amLuongSfx ?? 100) / 100) : 1);
-        gain.gain.setValueAtTime(Math.max(0.0001, Math.min(0.15, amLuong || 0.08) * heSoSfx), batDau);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ketThuc);
-        osc.connect(gain); gain.connect(boAmThanh.destination);
-        osc.start(batDau); osc.stop(ketThuc);
-      } catch (e) { /* Bỏ qua lỗi Web Audio để không ảnh hưởng trận đấu */ }
-    }
-
-    function phatNhieu(loaiLoc, tanSoDau, tanSoCuoi, thoiLuong, amLuong, doTre = 0) {
-      try {
-        if (!boAmThanh || !TRANG_THAI.batAmThanh) return;
-        const dem = layBoDemNhieu();
-        if (!dem) return;
-        const batDau = (boAmThanh.currentTime || 0) + Math.max(0, doTre || 0);
-        const ketThuc = batDau + Math.max(0.02, thoiLuong || 0.1);
-        const nguon = boAmThanh.createBufferSource();
-        nguon.buffer = dem;
-        const boLoc = boAmThanh.createBiquadFilter();
-        boLoc.type = loaiLoc || "bandpass";
-        boLoc.frequency.setValueAtTime(Math.max(40, tanSoDau || 800), batDau);
-        if (tanSoCuoi !== tanSoDau) boLoc.frequency.exponentialRampToValueAtTime(Math.max(40, tanSoCuoi || 400), ketThuc);
-        const gain = boAmThanh.createGain();
-        const heSoSfx = (typeof CAI_DAT !== "undefined" ? (CAI_DAT.tatHetAm ? 0 : (CAI_DAT.amLuongSfx ?? 100) / 100) : 1);
-        gain.gain.setValueAtTime(Math.max(0.0001, Math.min(0.15, amLuong || 0.08) * heSoSfx), batDau);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ketThuc);
-        nguon.connect(boLoc); boLoc.connect(gain); gain.connect(boAmThanh.destination);
-        nguon.start(batDau); nguon.stop(ketThuc);
-      } catch (e) { /* Bỏ qua lỗi Web Audio để không ảnh hưởng trận đấu */ }
-    }
-
-    function phatAmThanh(ten) {
-      if (!TRANG_THAI.batAmThanh) return;
-      kichHoatAmThanh();
-      if (!boAmThanh) return;
-      switch (ten) {
-        case "bam_nut": phatNot("sine", 540, 620, 0.06, 0.08); break;
-        case "ting": phatNot("sine", 880, 1320, 0.12, 0.11, 0); phatNot("triangle", 1320, 1760, 0.16, 0.1, 0.08); break;
-        case "danh_trung": phatNot("square", 180, 65, 0.14, 0.11); break;
-        case "hieu_qua_cao": phatNot("square", 210, 70, 0.16, 0.13); phatNot("sine", 880, 1180, 0.18, 0.1, 0.07); break;
-        case "khong_hieu_qua": phatNot("square", 120, 55, 0.14, 0.07); break;
-        case "chi_mang": phatNot("sawtooth", 240, 55, 0.2, 0.14, 0); phatNot("triangle", 980, 1480, 0.12, 0.12, 0.04); phatNot("sine", 1320, 1760, 0.18, 0.11, 0.11); break;
-        case "he_lua": phatNhieu("bandpass", 1400, 520, 0.28, 0.12, 0); phatNot("sawtooth", 220, 95, 0.22, 0.08, 0.04); break;
-        case "he_nuoc": phatNhieu("bandpass", 650, 1900, 0.24, 0.11, 0); phatNot("sine", 520, 290, 0.16, 0.08, 0.05); break;
-        case "he_co": phatNhieu("highpass", 2400, 1100, 0.16, 0.09, 0); phatNot("triangle", 760, 380, 0.13, 0.08, 0.03); break;
-        case "he_dien": phatNot("sawtooth", 1400, 420, 0.07, 0.11, 0); phatNot("square", 1850, 520, 0.08, 0.11, 0.08); phatNhieu("highpass", 3200, 1800, 0.12, 0.09, 0.04); break;
-        case "he_dat": phatNot("triangle", 115, 38, 0.28, 0.14, 0); phatNhieu("lowpass", 420, 140, 0.28, 0.13, 0.02); break;
-        case "he_thuong": phatNot("triangle", 320, 130, 0.12, 0.1, 0); phatNhieu("bandpass", 900, 350, 0.09, 0.07, 0.03); break;
-        case "truot": phatNot("sine", 620, 210, 0.16, 0.08); break;
-        case "hoi_mau": phatNot("sine", 440, 440, 0.1, 0.09, 0); phatNot("sine", 554, 554, 0.1, 0.09, 0.1); phatNot("sine", 659, 659, 0.16, 0.1, 0.2); break;
-        case "len_cap": phatNot("triangle", 523, 523, 0.1, 0.11, 0); phatNot("triangle", 659, 659, 0.1, 0.11, 0.1); phatNot("triangle", 784, 784, 0.1, 0.11, 0.2); phatNot("triangle", 1046, 1046, 0.22, 0.13, 0.3); break;
-        case "nem_bong": phatNot("sine", 520, 260, 0.14, 0.08, 0); phatNot("triangle", 280, 340, 0.09, 0.08, 0.22); phatNot("triangle", 280, 340, 0.09, 0.08, 0.36); break;
-        case "bat_thanh_cong": phatNot("sine", 523, 523, 0.1, 0.1, 0); phatNot("sine", 659, 659, 0.1, 0.1, 0.11); phatNot("sine", 784, 987, 0.24, 0.12, 0.22); break;
-        case "bat_that_bai": phatNot("sawtooth", 340, 260, 0.14, 0.08, 0); phatNot("sawtooth", 240, 160, 0.2, 0.08, 0.15); break;
-        case "gap_quai": phatNot("square", 680, 520, 0.1, 0.1, 0); phatNot("square", 680, 520, 0.1, 0.1, 0.13); phatNot("square", 820, 620, 0.14, 0.11, 0.26); break;
-        case "thang": phatNot("triangle", 523, 523, 0.1, 0.1, 0); phatNot("triangle", 659, 659, 0.1, 0.1, 0.11); phatNot("triangle", 784, 784, 0.1, 0.11, 0.22); phatNot("triangle", 1046, 1046, 0.2, 0.12, 0.33); break;
-        case "thua": phatNot("sine", 392, 349, 0.16, 0.1, 0); phatNot("sine", 330, 293, 0.16, 0.1, 0.17); phatNot("sine", 261, 200, 0.22, 0.1, 0.34); break;
-        case "am_buff": phatNot("triangle", 330, 660, 0.14, 0.1, 0); phatNot("sine", 495, 880, 0.18, 0.1, 0.08); break;
-        case "am_khien": phatNot("sine", 420, 560, 0.12, 0.1, 0); phatNot("triangle", 640, 520, 0.18, 0.09, 0.07); break;
-        case "am_debuff": phatNot("sawtooth", 340, 140, 0.18, 0.1, 0); phatNot("triangle", 220, 110, 0.18, 0.09, 0.08); break;
-        case "am_hut_mau": phatNot("sine", 320, 580, 0.15, 0.1, 0); phatNot("sine", 580, 860, 0.16, 0.1, 0.11); break;
-        case "am_chieu_manh": phatNot("sawtooth", 140, 52, 0.28, 0.13, 0); phatNhieu("lowpass", 650, 180, 0.26, 0.12, 0.04); break;
-        case "am_can_chien": phatNot("triangle", 260, 95, 0.13, 0.11, 0); phatNhieu("bandpass", 1100, 420, 0.1, 0.08, 0.02); break;
-        case "tien_hoa": [523, 659, 784, 1046, 1318, 1568].forEach((f, idx) => phatNot("triangle", f, f * 1.04, 0.18, 0.12, idx * 0.11)); break;
-        case "thuc_tinh": [392, 494, 587, 784, 987, 1175, 1568].forEach((f, idx) => { phatNot("sine", f, f * 1.02, 0.24, 0.12, idx * 0.1); phatNot("triangle", f * 0.5, f * 0.5, 0.2, 0.08, idx * 0.1); }); break;
-        case "tuyet_ky": phatNot("sawtooth", 110, 440, 0.35, 0.14, 0); phatNot("triangle", 220, 880, 0.4, 0.13, 0.12); phatNhieu("lowpass", 900, 160, 0.55, 0.15, 0.28); phatNot("square", 523, 1046, 0.3, 0.12, 0.38); break;
-        case "xuat_hien_hiem": phatNot("sine", 660, 990, 0.14, 0.11, 0); phatNot("triangle", 990, 1320, 0.22, 0.12, 0.12); break;
-        case "xuat_hien_huyen_thoai": [392, 494, 587, 784, 987, 1175].forEach((f, idx) => phatNot("sawtooth", f, f, 0.2, 0.1, idx * 0.1)); break;
+      function getBgmScale() {
+        if (!TRANG_THAI.batAmThanh) return 0;
+        if (typeof CAI_DAT !== "undefined") {
+          if (CAI_DAT.tatHetAm || CAI_DAT.batNhacNen === false) return 0;
+          return Math.max(0, Math.min(1, (CAI_DAT.amLuongNhac ?? 70) / 100));
+        }
+        return 0.7;
       }
-    }
+
+      function getSfxScale() {
+        if (!TRANG_THAI.batAmThanh) return 0;
+        if (typeof CAI_DAT !== "undefined") {
+          if (CAI_DAT.tatHetAm || CAI_DAT.batHieuUng === false) return 0;
+          return Math.max(0, Math.min(1, (CAI_DAT.amLuongSfx ?? 85) / 100));
+        }
+        return 0.85;
+      }
+
+      function ensureContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) {
+            ctx = new AudioCtx();
+            boAmThanh = ctx;
+            masterGain = ctx.createGain();
+            masterGain.gain.value = 0.9;
+            masterGain.connect(ctx.destination);
+
+            bgmFilter = ctx.createBiquadFilter();
+            bgmFilter.type = "lowpass";
+            bgmFilter.frequency.value = 4600;
+            bgmBus = ctx.createGain();
+            bgmBus.gain.value = getBgmScale();
+            bgmBus.connect(bgmFilter);
+            bgmFilter.connect(masterGain);
+
+            sfxBus = ctx.createGain();
+            sfxBus.gain.value = getSfxScale();
+            sfxBus.connect(masterGain);
+          }
+          if (ctx.state === "suspended") ctx.resume?.().catch(() => {});
+          return ctx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function syncVolumes() {
+        try {
+          if (!ctx) return;
+          const now = ctx.currentTime || 0;
+          if (bgmBus) bgmBus.gain.setTargetAtTime?.(getBgmScale(), now, 0.03) ?? (bgmBus.gain.value = getBgmScale());
+          if (sfxBus) sfxBus.gain.setTargetAtTime?.(getSfxScale(), now, 0.02) ?? (sfxBus.gain.value = getSfxScale());
+          if (getBgmScale() <= 0 && bgmTimer) stopBgm();
+        } catch (e) {}
+      }
+
+      function getNoiseBuffer() {
+        try {
+          if (!ensureContext()) return null;
+          if (!noiseBuf) {
+            const len = Math.max(1, Math.floor((ctx.sampleRate || 44100) * 0.6));
+            noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate || 44100);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            boDemNhieuTrang = noiseBuf;
+          }
+          return noiseBuf;
+        } catch (e) { return null; }
+      }
+
+      function playTone(bus, wave, freqStart, freqEnd, dur, vol, delay = 0, attack = 0.012) {
+        try {
+          if (!ensureContext() || !bus || freqStart <= 0) return;
+          const t0 = (ctx.currentTime || 0) + Math.max(0, delay);
+          const d = Math.max(0.025, dur);
+          const tEnd = t0 + d;
+          const peak = Math.max(0.0002, Math.min(0.22, vol));
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave || "triangle";
+          osc.frequency.setValueAtTime(Math.max(25, freqStart), t0);
+          if (freqEnd && freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(25, freqEnd), tEnd);
+          }
+          const atk = Math.min(attack, d * 0.35);
+          const sus = Math.max(0.0002, peak * 0.68);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + atk);
+          gain.gain.exponentialRampToValueAtTime(sus, t0 + Math.min(d * 0.65, atk + 0.06));
+          gain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+          osc.connect(gain);
+          gain.connect(bus);
+          osc.start(t0);
+          osc.stop(tEnd + 0.015);
+        } catch (e) {}
+      }
+
+      function playNoise(bus, filterType, fStart, fEnd, dur, vol, delay = 0, qVal = 1.6) {
+        try {
+          const buf = getNoiseBuffer();
+          if (!buf || !bus) return;
+          const t0 = (ctx.currentTime || 0) + Math.max(0, delay);
+          const d = Math.max(0.025, dur);
+          const tEnd = t0 + d;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = filterType || "bandpass";
+          flt.Q.value = qVal;
+          flt.frequency.setValueAtTime(Math.max(40, fStart), t0);
+          if (fEnd && fEnd !== fStart) flt.frequency.exponentialRampToValueAtTime(Math.max(40, fEnd), tEnd);
+          const gain = ctx.createGain();
+          const peak = Math.max(0.0002, Math.min(0.22, vol));
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+          src.connect(flt); flt.connect(gain); gain.connect(bus);
+          src.start(t0); src.stop(tEnd + 0.015);
+        } catch (e) {}
+      }
+
+      function stopBgm() {
+        if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        currentTrack = null;
+      }
+
+      function playBgm(trackName) {
+        try {
+          if (!TRACKS[trackName]) return;
+          if (getBgmScale() <= 0 || document.hidden) { stopBgm(); pausedTrack = trackName; return; }
+          if (currentTrack === trackName && bgmTimer) return;
+          stopBgm();
+          if (!ensureContext()) return;
+          syncVolumes();
+          const tr = TRACKS[trackName];
+          currentTrack = trackName;
+          pausedTrack = trackName;
+          stepIdx = 0;
+          const stepMs = Math.round((60000 / tr.bpm) / 2); // 8th-note steps
+          const noteSec = (stepMs / 1000) * 0.88;
+          const tick = () => {
+            if (getBgmScale() <= 0 || document.hidden || !ctx) { stopBgm(); return; }
+            const i = stepIdx % tr.mel.length;
+            stepIdx++;
+            const fMel = N[tr.mel[i]] || 0;
+            const fBass = N[tr.bass[i]] || 0;
+            if (fMel > 0) playTone(bgmBus, tr.melWave, fMel, fMel, noteSec, tr.melVol, 0, 0.014);
+            if (fBass > 0) playTone(bgmBus, tr.bassWave, fBass, fBass, noteSec * 0.92, tr.bassVol, 0, 0.010);
+          };
+          tick();
+          bgmTimer = setInterval(tick, stepMs);
+        } catch (e) {}
+      }
+
+      function playVictoryFanfare() {
+        try {
+          stopBgm();
+          if (getBgmScale() <= 0 && getSfxScale() <= 0) return;
+          if (!ensureContext()) return;
+          const bus = getBgmScale() > 0 ? bgmBus : sfxBus;
+          // 3.4s Classic triumphant Chiptune Victory Fanfare (Melody + Harmony Bass)
+          const mel = [
+            ["C5", 0.00, 0.12], ["E5", 0.13, 0.12], ["G5", 0.26, 0.12], ["C6", 0.40, 0.36],
+            ["A5", 0.82, 0.15], ["B5", 0.99, 0.15], ["C6", 1.16, 0.42],
+            ["G5", 1.66, 0.14], ["A5", 1.82, 0.14], ["B5", 1.98, 0.14], ["C6", 2.14, 0.62], ["E6", 2.78, 0.58]
+          ];
+          const bass = [
+            ["C3", 0.00, 0.36], ["G3", 0.40, 0.38], ["F3", 0.82, 0.32], ["C4", 1.16, 0.44],
+            ["G3", 1.66, 0.46], ["C3", 2.14, 0.62], ["G3", 2.78, 0.58]
+          ];
+          mel.forEach(([k, t, d]) => playTone(bus, "square", N[k], N[k], d, 0.075, t, 0.012));
+          bass.forEach(([k, t, d]) => playTone(bus, "triangle", N[k], N[k], d, 0.085, t, 0.012));
+        } catch (e) {}
+      }
+
+      function playSfx(name) {
+        try {
+          if (getSfxScale() <= 0) return;
+          if (!ensureContext()) return;
+          syncVolumes();
+          switch (name) {
+            // UI interactions
+            case "bam_nut":
+              playTone(sfxBus, "triangle", 640, 820, 0.055, 0.09, 0, 0.005);
+              playTone(sfxBus, "sine", 980, 1180, 0.045, 0.05, 0.02, 0.005);
+              break;
+            case "mo_tui":
+              playTone(sfxBus, "triangle", 440, 660, 0.07, 0.09, 0, 0.006);
+              playTone(sfxBus, "sine", 660, 880, 0.08, 0.07, 0.055, 0.006);
+              break;
+            case "ting":
+              playTone(sfxBus, "sine", 880, 1320, 0.11, 0.10, 0);
+              playTone(sfxBus, "triangle", 1320, 1760, 0.16, 0.09, 0.08);
+              break;
+            // Iconic 5-note Pokémon Center healing jingle
+            case "hoi_mau":
+              [[N.B4, 0.00, 0.13], [N.B4, 0.16, 0.13], [N.B4, 0.32, 0.13], [N.Ab4, 0.48, 0.16], [N.E5, 0.68, 0.34]].forEach(([f, t, d]) => {
+                playTone(sfxBus, "triangle", f, f, d, 0.11, t, 0.01);
+                playTone(sfxBus, "sine", f * 0.5, f * 0.5, d, 0.06, t, 0.01);
+              });
+              break;
+            // Elemental Attack SFX
+            case "he_lua":
+              playNoise(sfxBus, "bandpass", 1900, 360, 0.32, 0.15, 0, 1.4);
+              playNoise(sfxBus, "highpass", 3400, 1600, 0.07, 0.10, 0.07, 2.2);
+              playNoise(sfxBus, "highpass", 3800, 1900, 0.07, 0.09, 0.16, 2.4);
+              playTone(sfxBus, "sawtooth", 210, 72, 0.26, 0.09, 0.03, 0.01);
+              break;
+            case "he_nuoc":
+              playNoise(sfxBus, "bandpass", 520, 2100, 0.24, 0.11, 0, 2.0);
+              playTone(sfxBus, "sine", 420, 780, 0.08, 0.10, 0.00);
+              playTone(sfxBus, "triangle", 760, 360, 0.09, 0.09, 0.07);
+              playTone(sfxBus, "sine", 520, 960, 0.10, 0.09, 0.14);
+              break;
+            case "he_co":
+              playNoise(sfxBus, "highpass", 2800, 950, 0.15, 0.12, 0, 1.8);
+              playTone(sfxBus, "triangle", 980, 340, 0.11, 0.10, 0.02, 0.006);
+              playNoise(sfxBus, "highpass", 2500, 1100, 0.11, 0.09, 0.11, 1.8);
+              break;
+            case "he_dien":
+              playTone(sfxBus, "sawtooth", 1950, 620, 0.065, 0.10, 0.00, 0.004);
+              playTone(sfxBus, "square", 2400, 780, 0.065, 0.10, 0.075, 0.004);
+              playTone(sfxBus, "sawtooth", 1750, 480, 0.08, 0.10, 0.15, 0.004);
+              playNoise(sfxBus, "highpass", 3600, 1900, 0.16, 0.10, 0.03, 2.5);
+              break;
+            case "he_dat":
+              playTone(sfxBus, "triangle", 118, 34, 0.30, 0.16, 0, 0.008);
+              playNoise(sfxBus, "lowpass", 420, 110, 0.30, 0.15, 0.02, 1.2);
+              break;
+            case "he_thuong":
+            case "am_can_chien":
+              playTone(sfxBus, "triangle", 260, 88, 0.13, 0.12, 0, 0.006);
+              playNoise(sfxBus, "bandpass", 1150, 380, 0.11, 0.10, 0.01, 1.3);
+              break;
+            // Hits, Crits & Faint
+            case "danh_trung":
+              playNoise(sfxBus, "lowpass", 920, 260, 0.10, 0.13, 0, 1.0);
+              playTone(sfxBus, "square", 175, 62, 0.13, 0.11, 0.01, 0.005);
+              break;
+            case "hieu_qua_cao":
+              playNoise(sfxBus, "bandpass", 1400, 400, 0.14, 0.15, 0, 1.2);
+              playTone(sfxBus, "square", 240, 78, 0.15, 0.13, 0.00, 0.005);
+              playTone(sfxBus, "square", 880, 1320, 0.16, 0.10, 0.07, 0.008);
+              break;
+            case "khong_hieu_qua":
+              playTone(sfxBus, "triangle", 135, 62, 0.15, 0.08, 0, 0.008);
+              break;
+            case "chi_mang":
+              playNoise(sfxBus, "bandpass", 1800, 320, 0.18, 0.16, 0, 1.2);
+              playTone(sfxBus, "sawtooth", 280, 58, 0.22, 0.14, 0.00, 0.005);
+              playTone(sfxBus, "square", 1046, 1568, 0.13, 0.11, 0.05, 0.006);
+              playTone(sfxBus, "triangle", 1318, 2093, 0.20, 0.10, 0.12, 0.006);
+              break;
+            case "quai_guc":
+              playTone(sfxBus, "triangle", 520, 92, 0.52, 0.13, 0, 0.01);
+              playTone(sfxBus, "square", 260, 62, 0.48, 0.06, 0.04, 0.01);
+              break;
+            case "truot":
+              playTone(sfxBus, "sine", 620, 210, 0.16, 0.08, 0);
+              break;
+            // Pokéball sequence: whoosh + 3 suspenseful wobbles
+            case "nem_bong":
+              playTone(sfxBus, "sine", 320, 980, 0.15, 0.09, 0.00, 0.008);
+              playNoise(sfxBus, "bandpass", 1200, 2400, 0.12, 0.07, 0.00);
+              [0.34, 0.68, 1.02].forEach(t => {
+                playTone(sfxBus, "triangle", 280, 390, 0.085, 0.09, t, 0.006);
+                playTone(sfxBus, "sine", 210, 165, 0.06, 0.06, t + 0.06, 0.006);
+              });
+              break;
+            case "bat_thanh_cong":
+              // Crisp latch click + Victory catch jingle
+              playTone(sfxBus, "square", 1480, 1880, 0.045, 0.11, 0.00, 0.003);
+              playVictoryFanfare();
+              break;
+            case "bat_that_bai":
+              playNoise(sfxBus, "bandpass", 900, 320, 0.14, 0.12, 0);
+              playTone(sfxBus, "sawtooth", 340, 150, 0.22, 0.09, 0.04);
+              break;
+            case "gap_quai":
+              [0.00, 0.11, 0.22].forEach((t, idx) => playTone(sfxBus, "square", 660 + idx * 110, 480 + idx * 90, 0.095, 0.11, t, 0.005));
+              break;
+            case "thang":
+              playVictoryFanfare();
+              break;
+            case "thua":
+              stopBgm();
+              [[N.G4, 0.00], [N.F4, 0.18], [N.Eb4, 0.36], [N.C4, 0.56]].forEach(([f, t], idx) => playTone(sfxBus, "triangle", f, idx === 3 ? f * 0.85 : f, 0.20, 0.10, t));
+              break;
+            case "len_cap":
+              [[N.C5, 0.00], [N.E5, 0.09], [N.G5, 0.18], [N.C6, 0.28]].forEach(([f, t], i) => playTone(sfxBus, "square", f, f, i === 3 ? 0.28 : 0.11, 0.09, t));
+              break;
+            case "am_buff":
+              playTone(sfxBus, "triangle", 330, 660, 0.14, 0.10, 0);
+              playTone(sfxBus, "sine", 495, 880, 0.18, 0.09, 0.08);
+              break;
+            case "am_khien":
+              playTone(sfxBus, "sine", 420, 580, 0.12, 0.10, 0);
+              playTone(sfxBus, "triangle", 640, 520, 0.18, 0.09, 0.07);
+              break;
+            case "am_debuff":
+              playTone(sfxBus, "sawtooth", 340, 140, 0.18, 0.09, 0);
+              playTone(sfxBus, "triangle", 220, 110, 0.18, 0.09, 0.08);
+              break;
+            case "am_hut_mau":
+              playTone(sfxBus, "sine", 320, 580, 0.15, 0.10, 0);
+              playTone(sfxBus, "sine", 580, 860, 0.16, 0.09, 0.11);
+              break;
+            case "am_chieu_manh":
+              playTone(sfxBus, "sawtooth", 150, 52, 0.28, 0.13, 0);
+              playNoise(sfxBus, "lowpass", 680, 170, 0.26, 0.13, 0.03);
+              break;
+            case "tien_hoa":
+              [N.C5, N.E5, N.G5, N.C6, N.D6, N.E6].forEach((f, idx) => playTone(sfxBus, "triangle", f, f * 1.03, 0.18, 0.11, idx * 0.11));
+              break;
+            case "thuc_tinh":
+              [N.G4, N.B4, N.D5, N.G5, N.B5, N.D6].forEach((f, idx) => {
+                playTone(sfxBus, "sine", f, f * 1.02, 0.24, 0.11, idx * 0.10);
+                playTone(sfxBus, "triangle", f * 0.5, f * 0.5, 0.22, 0.07, idx * 0.10);
+              });
+              break;
+            case "tuyet_ky":
+              playTone(sfxBus, "sawtooth", 110, 440, 0.35, 0.13, 0);
+              playTone(sfxBus, "triangle", 220, 880, 0.38, 0.12, 0.12);
+              playNoise(sfxBus, "lowpass", 980, 160, 0.52, 0.15, 0.18);
+              break;
+            case "xuat_hien_hiem":
+              playTone(sfxBus, "sine", 660, 990, 0.14, 0.11, 0);
+              playTone(sfxBus, "triangle", 990, 1320, 0.22, 0.11, 0.12);
+              break;
+            case "xuat_hien_huyen_thoai":
+              [N.G4, N.B4, N.D5, N.G5, N.B5, N.D6].forEach((f, idx) => playTone(sfxBus, "square", f, f, 0.18, 0.09, idx * 0.10));
+              break;
+          }
+        } catch (e) {}
+      }
+
+      // Auto-pause when tab hidden, resume when visible
+      if (typeof document !== "undefined") {
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            if (currentTrack) { pausedTrack = currentTrack; pausedByHidden = true; stopBgm(); }
+            try { if (ctx && ctx.state === "running") ctx.suspend?.().catch(() => {}); } catch (e) {}
+          } else {
+            try { if (ctx && ctx.state === "suspended") ctx.resume?.().catch(() => {}); } catch (e) {}
+            if (pausedByHidden && pausedTrack) { pausedByHidden = false; playBgm(pausedTrack); }
+          }
+        });
+      }
+
+
+      function playLfoTone(bus, wave, baseFreq, endFreq, dur, vol, lfoRate, lfoDepth, delay = 0) {
+        try {
+          if (!ensureContext() || !bus) return;
+          const t0 = (ctx.currentTime || 0) + Math.max(0, delay);
+          const d = Math.max(0.05, dur);
+          const tEnd = t0 + d;
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+          osc.type = wave || "sine";
+          osc.frequency.setValueAtTime(Math.max(25, baseFreq), t0);
+          if (endFreq && endFreq !== baseFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(25, endFreq), tEnd);
+          lfo.type = "sine";
+          lfo.frequency.setValueAtTime(Math.max(1, lfoRate || 10), t0);
+          lfoGain.gain.setValueAtTime(lfoDepth || 40, t0);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          const peak = Math.max(0.0002, Math.min(0.20, vol));
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+          osc.connect(gain); gain.connect(bus);
+          osc.start(t0); lfo.start(t0);
+          osc.stop(tEnd + 0.015); lfo.stop(tEnd + 0.015);
+        } catch (e) {}
+      }
+
+      const TYPE_ALIAS_18 = {
+        normal: "normal", thuong: "normal",
+        fire: "fire", lua: "fire", hoa: "fire",
+        water: "water", nuoc: "water", thuy: "water",
+        grass: "grass", co: "grass", moc: "grass",
+        electric: "electric", dien: "electric", loi: "electric",
+        ice: "ice", bang: "ice",
+        fighting: "fighting", giacdau: "fighting", giac_dau: "fighting", vo: "fighting",
+        poison: "poison", doc: "poison",
+        ground: "ground", dat: "ground", tho: "ground",
+        flying: "flying", bay: "flying", phong: "flying",
+        psychic: "psychic", tamlinh: "psychic", tam_linh: "psychic",
+        bug: "bug", bo: "bug", contrung: "bug", con_trung: "bug",
+        rock: "rock", da: "rock", nham: "rock",
+        ghost: "ghost", ma: "ghost", ulinh: "ghost",
+        dragon: "dragon", rong: "dragon", long: "dragon",
+        dark: "dark", bongtoi: "dark", bong_toi: "dark", hacam: "dark",
+        steel: "steel", thep: "steel", kim: "steel",
+        fairy: "fairy", tien: "fairy"
+      };
+
+      const MOVE_FLAVOR_MAP = {
+        ban_doc: "poison", suong_lanh: "ice", nem_da: "rock", mua_soi: "rock", lo_dat: "rock",
+        dam_lien_hoan: "fighting", xung_kich: "fighting", can: "dark", vu_canh_lua: "flying",
+        tu_truong: "psychic", co_mai: "steel", pha_giap: "steel", quang_nang: "fairy", nhat_quang_ho: "fairy"
+      };
+
+      function normalizeMoveType(rawType, moveId) {
+        if (moveId && MOVE_FLAVOR_MAP[moveId]) return MOVE_FLAVOR_MAP[moveId];
+        const clean = String(rawType || "normal")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+          .toLowerCase().replace(/[^a-z_]/g, "");
+        return TYPE_ALIAS_18[clean] || "normal";
+      }
+
+      function playMoveSFX(moveType, moveId) {
+        try {
+          if (getSfxScale() <= 0) return;
+          if (!ensureContext()) return;
+          syncVolumes();
+          const t = normalizeMoveType(moveType, moveId);
+          switch (t) {
+            case "normal": // Va chạm vật lý gọn, trầm ấm
+              playTone(sfxBus, "triangle", 260, 78, 0.14, 0.13, 0, 0.005);
+              playNoise(sfxBus, "bandpass", 1100, 360, 0.10, 0.09, 0.01, 1.3);
+              break;
+            case "fire": // Lửa bùng + nổ lách tách
+              playNoise(sfxBus, "bandpass", 1950, 350, 0.34, 0.15, 0, 1.4);
+              playNoise(sfxBus, "highpass", 3500, 1700, 0.065, 0.10, 0.06, 2.3);
+              playNoise(sfxBus, "highpass", 3900, 1800, 0.065, 0.09, 0.16, 2.5);
+              playTone(sfxBus, "sawtooth", 215, 70, 0.28, 0.09, 0.02, 0.01);
+              break;
+            case "water": // Sóng vỗ & bong bóng nước uốn lượn
+              playNoise(sfxBus, "bandpass", 520, 2150, 0.26, 0.11, 0, 2.0);
+              playTone(sfxBus, "sine", 420, 790, 0.08, 0.10, 0.00);
+              playTone(sfxBus, "triangle", 760, 350, 0.09, 0.09, 0.07);
+              playTone(sfxBus, "sine", 520, 980, 0.10, 0.09, 0.14);
+              break;
+            case "grass": // Gió rít + lá chém sắc gọn
+              playNoise(sfxBus, "highpass", 2900, 950, 0.15, 0.12, 0, 1.8);
+              playTone(sfxBus, "triangle", 1040, 320, 0.12, 0.11, 0.015, 0.005);
+              playNoise(sfxBus, "highpass", 2500, 1100, 0.11, 0.09, 0.11, 1.8);
+              break;
+            case "electric": // Tia sét giật đanh FM/vibrato tần số cao ngắt quãng
+              playLfoTone(sfxBus, "sawtooth", 1850, 640, 0.09, 0.10, 44, 240, 0.00);
+              playLfoTone(sfxBus, "sawtooth", 2250, 820, 0.09, 0.10, 52, 280, 0.10);
+              playNoise(sfxBus, "highpass", 3700, 1900, 0.16, 0.10, 0.02, 2.6);
+              break;
+            case "ice": // Tinh thể băng vỡ lanh canh trong trẻo như chuông thủy tinh
+              [2093, 2637, 3136, 3520, 4186].forEach((f, idx) => {
+                playTone(sfxBus, idx % 2 === 0 ? "sine" : "triangle", f, f * 0.98, 0.18, 0.08, idx * 0.045, 0.004);
+              });
+              playNoise(sfxBus, "highpass", 4200, 2600, 0.16, 0.07, 0.02, 3.0);
+              break;
+            case "fighting": // Tiếng gió rít trước khi chạm + cú đấm/đá trầm uy lực
+              playNoise(sfxBus, "bandpass", 750, 1900, 0.07, 0.10, 0.00, 1.8);
+              playTone(sfxBus, "sine", 190, 42, 0.19, 0.17, 0.06, 0.004);
+              playNoise(sfxBus, "lowpass", 1100, 260, 0.12, 0.14, 0.06, 1.1);
+              break;
+            case "poison": // Bọt độc sủi bọt & ăn mòn (sawtooth thấp + LFO)
+              playLfoTone(sfxBus, "sawtooth", 195, 125, 0.34, 0.10, 16, 58, 0.00);
+              playNoise(sfxBus, "bandpass", 900, 1500, 0.18, 0.08, 0.06, 3.2);
+              playTone(sfxBus, "sine", 340, 520, 0.07, 0.07, 0.14);
+              break;
+            case "ground": // Rung chuyển mặt đất ầm ầm
+              playNoise(sfxBus, "lowpass", 380, 85, 0.34, 0.16, 0.00, 1.1);
+              playTone(sfxBus, "sine", 95, 28, 0.36, 0.17, 0.00, 0.008);
+              break;
+            case "flying": // Gió lốc vút mạnh (quét thấp -> cao -> thấp)
+              playNoise(sfxBus, "bandpass", 340, 2350, 0.16, 0.13, 0.00, 2.6);
+              playNoise(sfxBus, "bandpass", 2350, 420, 0.18, 0.12, 0.14, 2.4);
+              playTone(sfxBus, "sine", 480, 960, 0.14, 0.06, 0.02);
+              break;
+            case "psychic": // Sóng ngoại cảm uốn éo huyền bí (vibrato chậm)
+              playLfoTone(sfxBus, "sine", 660, 580, 0.40, 0.11, 6.5, 145, 0.00);
+              playLfoTone(sfxBus, "triangle", 990, 880, 0.36, 0.06, 6.5, 120, 0.04);
+              break;
+            case "bug": // Vỗ cánh rung rinh tốc độ cao
+              for (let bi = 0; bi < 6; bi++) {
+                playTone(sfxBus, "square", 430 + (bi % 2) * 110, 390 + (bi % 2) * 90, 0.036, 0.075, bi * 0.042, 0.003);
+              }
+              break;
+            case "rock": // Đá va đập khô khốc, nặng nề
+              playNoise(sfxBus, "bandpass", 780, 220, 0.14, 0.15, 0.00, 1.5);
+              playTone(sfxBus, "triangle", 145, 44, 0.16, 0.15, 0.00, 0.004);
+              playNoise(sfxBus, "bandpass", 620, 190, 0.10, 0.12, 0.10, 1.6);
+              break;
+            case "ghost": // Tiếng hú ma mị vang vọng (echo delay nhẹ)
+              [0.00, 0.14, 0.28].forEach((dly, idx) => {
+                const v = 0.10 * Math.pow(0.55, idx);
+                playTone(sfxBus, "sine", 580, 740, 0.15, v, dly, 0.02);
+                playTone(sfxBus, "sine", 740, 250, 0.28, v, dly + 0.14, 0.015);
+              });
+              break;
+            case "dragon": // Tiếng gầm uy lực & năng lượng rồng bùng nổ
+              playLfoTone(sfxBus, "sawtooth", 148, 64, 0.38, 0.12, 22, 28, 0.00);
+              playTone(sfxBus, "square", 296, 110, 0.30, 0.07, 0.04, 0.01);
+              playNoise(sfxBus, "bandpass", 920, 260, 0.34, 0.14, 0.02, 1.4);
+              break;
+            case "dark": // Chém hắc ám sắc lạnh, trầm đục
+              playTone(sfxBus, "sawtooth", 540, 54, 0.24, 0.12, 0.00, 0.005);
+              playNoise(sfxBus, "lowpass", 1400, 240, 0.20, 0.12, 0.02, 1.3);
+              break;
+            case "steel": // Kim loại va chạm vang "keng" sắc bén
+              playTone(sfxBus, "square", 1568, 1520, 0.26, 0.08, 0.00, 0.003);
+              playTone(sfxBus, "sine", 2217, 2180, 0.32, 0.09, 0.00, 0.003);
+              playTone(sfxBus, "sine", 3136, 3080, 0.24, 0.06, 0.01, 0.003);
+              break;
+            case "fairy": // Phép thuật lấp lánh (arpeggio cao trong trẻo)
+              [1046.5, 1318.5, 1568.0, 1975.5, 2093.0, 2637.0].forEach((f, idx) => {
+                playTone(sfxBus, idx % 2 === 0 ? "sine" : "triangle", f, f * 1.02, 0.19, 0.085, idx * 0.048, 0.006);
+              });
+              break;
+          }
+        } catch (e) {}
+      }
+
+      return { ensureContext, syncVolumes, playBgm, stopBgm, playVictoryFanfare, playSfx, playMoveSFX, getCurrentTrack: () => currentTrack };
+    })();
+
+    function kichHoatAmThanh() { AudioEngine.ensureContext(); }
+    function phatAmThanh(ten) { AudioEngine.playSfx(ten); }
+    function playMoveSFX(moveType, moveId) { AudioEngine.playMoveSFX(moveType, moveId); }
+    function phatNot(loaiSong, tanSoDau, tanSoCuoi, thoiLuong, amLuong, doTre = 0) { /* tương thích ngược */ }
+    function phatNhieu(loaiLoc, tanSoDau, tanSoCuoi, thoiLuong, amLuong, doTre = 0) { /* tương thích ngược */ }
 
     // ==================== HIỆU ỨNG ====================
 
@@ -5827,26 +6418,10 @@
       nui_lua_ruc:  { wave: "sawtooth", tempo: 410, notes: [164.8, 174.6, 220.0, 246.9, 220.0, 174.6, 164.8, 146.8] },
       dinh_may:     { wave: "sine",     tempo: 500, notes: [392.0, 493.9, 587.3, 784.0, 659.3, 587.3, 493.9, 587.3] }
     };
-    let boDemNhacMap = null, buocNhacMap = 0, idMapNhacDangPhat = null;
-    function tatNhacNenBanDo() { if (boDemNhacMap) { clearInterval(boDemNhacMap); boDemNhacMap = null; } idMapNhacDangPhat = null; }
+    function tatNhacNenBanDo() { AudioEngine.stopBgm(); }
     function batNhacNenBanDo(idMap) {
-      if (typeof CAI_DAT !== "undefined" && (CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0)) { tatNhacNenBanDo(); return; }
       if (!DA_CHAM_LAN_DAU || TRANG_THAI.manHienTai !== "ban_do") return;
-      if (boDemNhacMap && idMapNhacDangPhat === idMap) return;
-      tatNhacNenBanDo();
-      kichHoatAmThanh();
-      const cfg = NHAC_NEN_MAN[idMap] || NHAC_NEN_MAN.dong_co;
-      idMapNhacDangPhat = idMap; buocNhacMap = 0;
-      boDemNhacMap = setInterval(function () {
-        if (TRANG_THAI.manHienTai !== "ban_do" || (typeof CAI_DAT !== "undefined" && (CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0)) || !boAmThanh) { tatNhacNenBanDo(); return; }
-        const f = cfg.notes[buocNhacMap % cfg.notes.length]; buocNhacMap++;
-        const now = boAmThanh.currentTime, osc = boAmThanh.createOscillator(), g = boAmThanh.createGain();
-        osc.type = cfg.wave; osc.frequency.setValueAtTime(f, now);
-        const hsWave = cfg.wave === "sawtooth" ? 0.45 : 1.0;
-        const vol = Math.max(0.0001, 0.042 * hsWave * ((typeof CAI_DAT !== "undefined" ? CAI_DAT.amLuongNhac : 70) / 100));
-        g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, now + cfg.tempo / 1050);
-        osc.connect(g); g.connect(boAmThanh.destination); osc.start(now); osc.stop(now + cfg.tempo / 1000);
-      }, cfg.tempo);
+      AudioEngine.playBgm("overworld");
     }
 
     function dungBanDo3D(idBanDo) {
@@ -7398,22 +7973,8 @@
     function tongSoBong() { return (TRANG_THAI.tuiDo.bong_thuong || 0) + (TRANG_THAI.tuiDo.bong_xin || 0); }
     function tinhChiSoTheoCap(g, c, hs) { return Math.floor(g * (1 + (c - 1) * hs)); }
     // ==================== HỆ THỐNG ĐỘ KHÓ TỰ ĐIỀU CHỈNH, CHẾ ĐỘ & NHẠC BOSS ====================
-    let boDemNhacBoss = null, buocNhacBoss = 0;
-    const GIAI_DIEU_BOSS = [146.8, 174.6, 220.0, 207.6, 146.8, 220.0, 261.6, 233.1];
-    function batNhacBoss() {
-      if (boDemNhacBoss || CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0) return;
-      kichHoatAmThanh();
-      boDemNhacBoss = setInterval(function () {
-        if (TRANG_THAI.manHienTai !== "chien_dau" || !TRANG_THAI.laTranThuLinh || TRANG_THAI.tranDaKetThuc || CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0 || !boAmThanh) { tatNhacBoss(); return; }
-        const f = GIAI_DIEU_BOSS[buocNhacBoss % GIAI_DIEU_BOSS.length]; buocNhacBoss++;
-        const now = boAmThanh.currentTime, osc = boAmThanh.createOscillator(), g = boAmThanh.createGain();
-        osc.type = "sawtooth"; osc.frequency.setValueAtTime(f, now);
-        const vol = Math.max(0.0001, 0.042 * (CAI_DAT.amLuongNhac / 100));
-        g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-        osc.connect(g); g.connect(boAmThanh.destination); osc.start(now); osc.stop(now + 0.26);
-      }, 280);
-    }
-    function tatNhacBoss() { if (boDemNhacBoss) { clearInterval(boDemNhacBoss); boDemNhacBoss = null; } }
+    function batNhacBoss() { AudioEngine.playBgm(TRANG_THAI.laTranThuLinh ? "boss" : "battle"); }
+    function tatNhacBoss() { AudioEngine.stopBgm(); }
 
     // Sức mạnh đội = trung bình cấp 3 quái mạnh nhất còn máu + hệ số số lượng quái
     function tinhSucManhDoi() {
@@ -8024,7 +8585,7 @@
         await choNhanh(680); return;
       }
       if (chieu.sucManh === 0 && chieu.trangThai) {
-        hienTenChieuGiuaCanh(chieu.ten, thongTinHe.mau); phatAmThanh("he_" + chieu.he);
+        hienTenChieuGiuaCanh(chieu.ten, thongTinHe.mau); playMoveSFX(chieu.type || chieu.he, idChieu);
         chayHieuUngChieuPhu(chieu, sanNhan, nguoiChoiLaBenDanh);
         if (!benNhanDon.trangThai && Math.random() < (chieu.tiLeTT || 0.8)) {
           benNhanDon.trangThai = chieu.trangThai; if (chieu.trangThai === "choang") benNhanDon.soLuotChoang = 2;
@@ -8041,7 +8602,7 @@
       hienTenChieuGiuaCanh(chieu.ten, thongTinHe.mau); await choNhanh(240);
       elBocDanh.classList.remove(lopCB);
 
-      phatAmThanh("he_" + chieu.he);
+      playMoveSFX(chieu.type || chieu.he, idChieu);
       const coTrung = kiemTraTrung(chieu.chinhXac, benRaDon, benNhanDon);
       try { await chayHieuUngTungChieu(idChieu, chieu.he, nguoiChoiLaBenDanh, elBocDanh, sanDanh, sanNhan); } catch (eVfx) { console.warn("Lỗi VFX tung chiêu:", eVfx); }
 
@@ -8173,6 +8734,7 @@
       }
 
       if (benNhanDon.hpHienTai <= 0) {
+        phatAmThanh("quai_guc");
         elBocNhan.classList.add("hieu-ung-guc");
         banHatCanvas("hat_sang", nguoiChoiLaBenDanh ? 0.72 : 0.28, nguoiChoiLaBenDanh ? 0.34 : 0.66, 26);
         await choNhanh(400);
@@ -8770,22 +9332,12 @@
     }
 
     // Nhạc nền menu (Web Audio giai điệu nhẹ nhàng ngũ cung, chỉ phát sau lần chạm đầu tiên)
-    let DA_CHAM_LAN_DAU = false, boDemNhacMenu = null, buocNhacMenu = 0;
-    const GIAI_DIEU_MENU = [261.6, 329.6, 392.0, 523.3, 440.0, 392.0, 329.6, 293.7, 261.6, 293.7, 329.6, 392.0, 329.6, 293.7, 261.6, 196.0];
+    let DA_CHAM_LAN_DAU = false;
     function batNhacNenMenu() {
-      if (boDemNhacMenu || !DA_CHAM_LAN_DAU || CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0 || TRANG_THAI.manHienTai !== "menu_chinh") return;
-      kichHoatAmThanh();
-      boDemNhacMenu = setInterval(function () {
-        if (TRANG_THAI.manHienTai !== "menu_chinh" || CAI_DAT.tatHetAm || CAI_DAT.amLuongNhac <= 0 || !boAmThanh) { tatNhacNenMenu(); return; }
-        const f = GIAI_DIEU_MENU[buocNhacMenu % GIAI_DIEU_MENU.length]; buocNhacMenu++;
-        const now = boAmThanh.currentTime, osc = boAmThanh.createOscillator(), g = boAmThanh.createGain();
-        osc.type = "triangle"; osc.frequency.setValueAtTime(f, now);
-        const vol = Math.max(0.0001, 0.055 * (CAI_DAT.amLuongNhac / 100));
-        g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
-        osc.connect(g); g.connect(boAmThanh.destination); osc.start(now); osc.stop(now + 0.46);
-      }, 480);
+      if (!DA_CHAM_LAN_DAU || TRANG_THAI.manHienTai !== "menu_chinh") return;
+      AudioEngine.playBgm("menu");
     }
-    function tatNhacNenMenu() { if (boDemNhacMenu) { clearInterval(boDemNhacMenu); boDemNhacMenu = null; } }
+    function tatNhacNenMenu() { AudioEngine.stopBgm(); }
 
     function capNhatBieuTuongAmGocMenu() {
       const el = document.getElementById("nut-am-thanh-goc-menu"); if (!el) return;
@@ -9618,6 +10170,7 @@
     }
 
     function moTuiTrongTran() {
+      phatAmThanh("mo_tui");
       TRANG_THAI.dangMoTuiTrongTran = true;
       const nc = layQuaiDangDau(), doiDay = TRANG_THAI.doiHinh.length >= SO_QUAI_TOI_DA, mauDay = nc.hpHienTai >= nc.hpToiDa;
       elDanhSachTuiTrongTran.innerHTML = "";
@@ -10545,6 +11098,62 @@
       return bang;
     }
 
+
+    let suKienCaiPwa = null;
+    function dangChayCheDoAppStandalone() {
+      try {
+        return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      } catch (e) { return false; }
+    }
+    function laThietBiIos() {
+      try {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      } catch (e) { return false; }
+    }
+    function capNhatNutCaiDatPwa() {
+      const bMenu = document.getElementById("nut-cai-dat-pwa-menu");
+      const bSet = document.getElementById("nut-cai-dat-pwa-settings");
+      const anNut = dangChayCheDoAppStandalone();
+      const hienNut = !anNut && (Boolean(suKienCaiPwa) || laThietBiIos());
+      if (bMenu) bMenu.classList.toggle("an", !hienNut);
+      if (bSet) bSet.classList.toggle("an", !hienNut);
+    }
+    function khoiTaoPwaInstall() {
+      if (window.__daKhoiTaoPwa) return;
+      window.__daKhoiTaoPwa = true;
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        suKienCaiPwa = e;
+        capNhatNutCaiDatPwa();
+      });
+      window.addEventListener("appinstalled", () => {
+        suKienCaiPwa = null;
+        capNhatNutCaiDatPwa();
+        hienThongBaoNoi("🎉 Đã cài đặt Quái Vật 3D về màn hình chính!");
+      });
+      const xuLyBamCai = async () => {
+        phatAmThanh("bam_nut");
+        if (suKienCaiPwa) {
+          try {
+            suKienCaiPwa.prompt();
+            const kq = await suKienCaiPwa.userChoice;
+            if (kq && kq.outcome === "accepted") { suKienCaiPwa = null; capNhatNutCaiDatPwa(); }
+          } catch (e) {
+            document.getElementById("modal-huong-dan-pwa")?.classList?.remove("an");
+          }
+        } else {
+          document.getElementById("modal-huong-dan-pwa")?.classList?.remove("an");
+        }
+      };
+      const bMenu = document.getElementById("nut-cai-dat-pwa-menu");
+      const bSet = document.getElementById("nut-cai-dat-pwa-settings");
+      const bDong = document.getElementById("nut-dong-huong-dan-pwa");
+      if (bMenu) bMenu.onclick = xuLyBamCai;
+      if (bSet) bSet.onclick = xuLyBamCai;
+      if (bDong) bDong.onclick = () => { phatAmThanh("bam_nut"); document.getElementById("modal-huong-dan-pwa")?.classList?.add("an"); };
+      capNhatNutCaiDatPwa();
+    }
+
     function ganSuKienAutoSaveVaReset() {
       // Định kỳ tự động lưu mỗi 12 giây khi đang chơi trên bản đồ
       if (!window.__daGanAutoSave12s) {
@@ -10599,6 +11208,58 @@
       taiCaiDat();
       ganSuKien();
       ganSuKienAutoSaveVaReset();
+      khoiTaoPwaInstall();
+      (function ganNutBgmSfxDocLap() {
+        const bBgm = document.getElementById("nut-bgm-goc-menu");
+        const bSfx = document.getElementById("nut-sfx-goc-menu");
+        function veHaiNutAm() {
+          const onBgm = !(typeof CAI_DAT !== "undefined" && (CAI_DAT.tatHetAm || CAI_DAT.batNhacNen === false || CAI_DAT.amLuongNhac <= 0));
+          const onSfx = !(typeof CAI_DAT !== "undefined" && (CAI_DAT.tatHetAm || CAI_DAT.batHieuUng === false || CAI_DAT.amLuongSfx <= 0));
+          if (bBgm) { bBgm.textContent = onBgm ? "🎵 BGM" : "🔇 BGM"; bBgm.style.opacity = onBgm ? "1" : "0.55"; }
+          if (bSfx) { bSfx.textContent = onSfx ? "🔊 SFX" : "🔇 SFX"; bSfx.style.opacity = onSfx ? "1" : "0.55"; }
+          AudioEngine.syncVolumes();
+        }
+        if (bBgm) bBgm.onclick = () => {
+          DA_CHAM_LAN_DAU = true;
+          if (typeof CAI_DAT !== "undefined") {
+            CAI_DAT.tatHetAm = false;
+            CAI_DAT.batNhacNen = CAI_DAT.batNhacNen === false ? true : false;
+            if (CAI_DAT.batNhacNen && CAI_DAT.amLuongNhac <= 0) CAI_DAT.amLuongNhac = 70;
+            luuCaiDat();
+          }
+          veHaiNutAm();
+          if (CAI_DAT.batNhacNen) {
+            if (TRANG_THAI.manHienTai === "ban_do") batNhacNenBanDo(TRANG_THAI.banDoHienTai);
+            else if (TRANG_THAI.manHienTai === "chien_dau") batNhacBoss();
+            else batNhacNenMenu();
+          } else { AudioEngine.stopBgm(); }
+        };
+        if (bSfx) bSfx.onclick = () => {
+          DA_CHAM_LAN_DAU = true;
+          if (typeof CAI_DAT !== "undefined") {
+            CAI_DAT.tatHetAm = false;
+            CAI_DAT.batHieuUng = CAI_DAT.batHieuUng === false ? true : false;
+            if (CAI_DAT.batHieuUng && CAI_DAT.amLuongSfx <= 0) CAI_DAT.amLuongSfx = 85;
+            luuCaiDat();
+          }
+          veHaiNutAm();
+          if (CAI_DAT.batHieuUng) phatAmThanh("bam_nut");
+        };
+        veHaiNutAm();
+        // Auto-unlock AudioContext on first touch/click anywhere
+        const moKhoaAm = () => {
+          DA_CHAM_LAN_DAU = true;
+          AudioEngine.ensureContext();
+          AudioEngine.syncVolumes();
+          if (!AudioEngine.getCurrentTrack()) {
+            if (TRANG_THAI.manHienTai === "ban_do") batNhacNenBanDo(TRANG_THAI.banDoHienTai);
+            else if (TRANG_THAI.manHienTai === "chien_dau") batNhacBoss();
+            else if (TRANG_THAI.manHienTai === "menu_chinh") batNhacNenMenu();
+          }
+        };
+        window.addEventListener("pointerdown", moKhoaAm, { once: true });
+        window.addEventListener("keydown", moKhoaAm, { once: true });
+      })();
 
       // Instant Resume: mở game là tự động nạp tiến trình cục bộ trên máy này và vào chơi tiếp ngay
       const banLuuCucBo = docAutoSaveCucBo();
