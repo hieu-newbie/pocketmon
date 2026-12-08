@@ -1,12 +1,12 @@
-const CACHE_NAME = 'quaivat-3d-pwa-v1.5-house-hud-fix';
+const CACHE_NAME = 'quaivat-3d-pwa-v1.6.3-qa-autofix';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './lan-multiplayer.css?v=1.2-cloud',
-  './lan-multiplayer.js?v=1.2-cloud',
-  './cloud-sync.css?v=1.2-cloud',
-  './cloud-sync.js?v=1.2-cloud',
-  './supabase-config.js?v=1.2-cloud',
+  './lan-multiplayer.css?v=1.6.3-qa',
+  './lan-multiplayer.js?v=1.6.3-qa',
+  './cloud-sync.css?v=1.6.3-qa',
+  './cloud-sync.js?v=1.6.3-qa',
+  './supabase-config.js?v=1.6.3-qa',
   './lan-multiplayer.css',
   './lan-multiplayer.js',
   './cloud-sync.css',

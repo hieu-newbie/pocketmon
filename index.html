@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.2-cloud" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.2-cloud" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.6.3-qa" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.6.3-qa" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -74,8 +74,9 @@
     .ten-chieu { font-size: 14px; font-weight: 800; }
     .mo-ta-chieu { font-size: 12px; color: #cbd5e1; }
 
-    .nut-chinh, .nut-phu-lon, .nut-nguy-hiem, .nut-vang { width: 100%; min-height: 48px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; padding: 11px 14px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); transition: transform 0.12s ease, opacity 0.15s ease; }
+    .nut-chinh, .nut-chinh-lon, .nut-phu-lon, .nut-nguy-hiem, .nut-vang { width: 100%; min-height: 46px; border: none; border-radius: 14px; font-size: 14.5px; font-weight: 800; cursor: pointer; padding: 11px 14px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3); transition: transform 0.12s ease, opacity 0.15s ease; flex-shrink: 0; }
     .nut-chinh { background: #38bdf8; color: #0f172a; }
+    .nut-chinh-lon { background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.28); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
     .nut-phu-lon { background: #334155; color: #f8fafc; }
     .nut-nguy-hiem { background: #dc2626; color: #ffffff; }
     .nut-vang { background: #facc15; color: #0f172a; }
@@ -96,9 +97,9 @@
     .chu-hp { font-size: 11px; font-weight: 800; color: #e2e8f0; text-align: right; }
 
     /* ===== THẾ GIỚI 3D & HUD BẢN ĐỒ ===== */
-    .man-ban-do { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #0b1120; user-select: none; }
+    .man-ban-do { position: relative; width: 100%; height: 100%; min-height: 100dvh; overflow: hidden; background: #0b1120; user-select: none; }
     .khung-3d { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-    .khung-3d canvas { display: block; width: 100%; height: 100%; }
+    .khung-3d canvas { display: block; width: 100% !important; height: 100% !important; }
 
     .loi-webgl { position: absolute; inset: 0; z-index: 35; background: rgba(15, 23, 42, 0.96); padding: 24px 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
     .loi-webgl h2 { font-size: 20px; color: #fde047; }
@@ -3012,12 +3013,16 @@
     }
 
   
-    /* ===== V73: SCREEN ORIENTATION MODE (PORTRAIT / LANDSCAPE / AUTO + CSS ROTATION FALLBACK) ===== */
+    /* ===== V73 + V95: SCREEN ORIENTATION MODE (PORTRAIT / LANDSCAPE / AUTO + CSS 90° ROTATION FALLBACK) ===== */
     body.huong-ngang .khung-game {
       max-width: 100vw !important;
       width: 100vw;
       height: 100dvh;
       min-height: 100dvh;
+    }
+    body.huong-ngang .man-ban-do {
+      height: 100% !important;
+      min-height: 100% !important;
     }
     body.ep-xoay-90 {
       overflow: hidden !important;
@@ -3029,22 +3034,61 @@
       left: 50% !important;
       width: 100dvh !important;
       max-width: 100dvh !important;
-      height: 100dvw !important;
-      min-height: 100dvw !important;
+      height: 100vw !important;
+      min-height: 100vw !important;
+      max-height: 100vw !important;
       transform: translate(-50%, -50%) rotate(90deg) !important;
       transform-origin: center center !important;
       overflow: hidden;
     }
+    body.ep-xoay-90 .man-hinh,
+    body.ep-xoay-90 .man-ban-do,
+    body.ep-xoay-90 .man-chien-dau {
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 100% !important;
+      max-height: 100% !important;
+    }
+    body.ep-xoay-90 .hop-modal {
+      max-height: 86% !important;
+      max-width: min(540px, 90%) !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.ep-xoay-90 > .lop-phu-modal {
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      width: 100dvh !important;
+      height: 100vw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
+    body.ep-xoay-90 > .thong-bao-noi {
+      top: 50% !important;
+      left: auto !important;
+      right: 14px !important;
+      transform: translate(42%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+      max-width: 78dvh !important;
+    }
+    body.ep-xoay-90 > #canh-bao-boss-map-v87 {
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
 
-    /* Bố cục tối ưu cho Chế độ Màn Hình Ngang (Landscape — cả xoay thật lẫn xoay CSS) */
+    /* Bố cục tối ưu cho Chế độ Màn Hình Ngang (Landscape — áp dụng cho cả xoay thật lẫn ép xoay CSS) */
     body.huong-ngang .hud-tren-3d {
       top: max(6px, env(safe-area-inset-top, 0px));
       left: max(10px, env(safe-area-inset-left, 0px));
       right: max(10px, env(safe-area-inset-right, 0px));
     }
     body.huong-ngang .thanh-trang-thai-3d {
-      padding: 5px 8px !important;
-      gap: 4px !important;
+      padding: 4px 8px !important;
+      gap: 3px !important;
     }
     body.huong-ngang .vung-dieu-khien-3d {
       bottom: max(10px, env(safe-area-inset-bottom, 0px));
@@ -3052,13 +3096,13 @@
       right: max(14px, env(safe-area-inset-right, 0px));
     }
     body.huong-ngang .vung-joystick {
-      transform: scale(0.88);
+      transform: scale(0.84);
       transform-origin: bottom left;
     }
     body.huong-ngang .canh-chien-dau {
       flex: 1 1 auto !important;
-      min-height: 52% !important;
-      max-height: 58% !important;
+      min-height: 145px !important;
+      max-height: 46dvh !important;
     }
     body.huong-ngang #khu-nut-chien-dau {
       padding: 4px 10px 6px !important;
@@ -3068,20 +3112,31 @@
       gap: 6px !important;
     }
     body.huong-ngang .nut-chieu {
-      min-height: 46px !important;
-      padding: 6px 8px !important;
+      min-height: 42px !important;
+      padding: 5px 7px !important;
       font-size: 11px !important;
     }
     body.huong-ngang .hang-nut-phu {
       margin-top: 5px !important;
     }
     body.huong-ngang .nut-hanh-dong {
-      padding: 7px 8px !important;
-      font-size: 12px !important;
+      padding: 6px 8px !important;
+      font-size: 11.5px !important;
     }
     body.huong-ngang .hop-modal {
-      max-width: min(560px, 88%) !important;
-      max-height: 90% !important;
+      max-width: min(560px, 90vw) !important;
+      max-height: 88dvh !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.ep-xoay-90 .hop-modal,
+    body.ep-xoay-90 > .lop-phu-modal .hop-modal {
+      max-width: min(540px, 90dvh) !important;
+      max-height: calc(88vw - 12px) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
     }
     body.huong-ngang .nhom-nut-menu-chinh {
       max-width: 440px;
@@ -3658,7 +3713,7 @@
     }
 
   
-    /* === V91: CHUẨN HÓA VÙNG AN TOÀN SAFE-AREA & CHỐNG ĐÈ NÚT (44x44px) DỌC/NGANG === */
+    /* === V91 + V95: CHUẨN HÓA VÙNG AN TOÀN SAFE-AREA & BỐ CỤC NGANG KHÔNG ĐÈ NÚT (844x390 / 915x412) === */
     #cum-nut-hanh-dong-phai button,
     #cot-tien-ich-phai button,
     #nut-len-xuong-xe-hud,
@@ -3667,20 +3722,264 @@
       min-height: 44px;
       touch-action: manipulation;
     }
-    @media (orientation: landscape) and (max-height: 520px) {
-      #cum-nut-hanh-dong-phai {
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-        right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+    @media (orientation: landscape) and (max-height: 540px) {
+      .khung-game {
+        max-width: 100vw !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        min-height: 100dvh !important;
+      }
+      .man-ban-do {
+        height: 100% !important;
+        min-height: 100% !important;
+      }
+      /* Thanh HUD trên trái gọn mảnh 1-2 hàng, tuyệt đối không che giữa màn hình */
+      .hud-tren-3d {
+        top: max(6px, env(safe-area-inset-top, 0px)) !important;
+        left: max(10px, env(safe-area-inset-left, 0px)) !important;
+        right: max(10px, env(safe-area-inset-right, 0px)) !important;
         gap: 6px !important;
       }
+      .cot-trai-hud-3d {
+        max-width: min(58vw, 478px) !important;
+        gap: 3px !important;
+      }
+      .ten-ban-do-hud {
+        font-size: 10px !important;
+        padding: 2px 8px !important;
+      }
+      .thanh-trang-thai-3d {
+        padding: 4px 8px !important;
+        gap: 8px !important;
+        border-radius: 11px !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+      }
+      .hang-quai-3d {
+        flex: 0 0 auto !important;
+        min-width: 108px !important;
+        gap: 6px !important;
+      }
+      .khung-emoji.sieu-nho {
+        width: 30px !important;
+        height: 30px !important;
+      }
+      .hang-tai-san-3d {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+        font-size: 10.5px !important;
+        scrollbar-width: none;
+      }
+      .hang-tai-san-3d::-webkit-scrollbar { display: none; }
+      .chip-tai-san {
+        padding: 2px 6px !important;
+        font-size: 10.5px !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      .the-theo-doi-nv {
+        padding: 3px 8px !important;
+        font-size: 10.5px !important;
+        max-width: min(56vw, 460px) !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      /* Cụm góc trên phải: thu gọn Minimap 64x64 và xếp 5 nút tiện ích thành 1 hàng ngang bên trái Minimap -> hoàn toàn tách xa cụm nút dưới phải! */
+      .khung-minimap {
+        width: 64px !important;
+        height: 64px !important;
+        flex-shrink: 0 !important;
+      }
+      .khung-minimap canvas {
+        width: 60px !important;
+        height: 60px !important;
+      }
+      .hang-nut-map-3d {
+        position: fixed !important;
+        top: max(6px, env(safe-area-inset-top, 0px)) !important;
+        right: calc(max(10px, env(safe-area-inset-right, 0px)) + 74px) !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 5px !important;
+        z-index: 40 !important;
+      }
+      .hang-nut-map-3d > button {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        min-height: 38px !important;
+        border-radius: 10px !important;
+        padding: 2px !important;
+      }
+      .hang-nut-map-3d .ic-vuong-v75 {
+        font-size: 14px !important;
+      }
+      .hang-nut-map-3d .nhan-vuong-v75 {
+        font-size: 8px !important;
+      }
+      /* Cụm góc dưới trái (Joystick) & góc dưới phải (Tương tác, Xe, Rón rén, Bóng, Thu phục) tách rõ >= 8px trong safe-area */
       #vung-joystick {
         bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
         left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+        transform: scale(0.84) !important;
+        transform-origin: bottom left !important;
       }
-      #cot-tien-ich-phai {
-        right: calc(10px + env(safe-area-inset-right, 0px)) !important;
-        gap: 5px !important;
+      #cum-nut-hanh-dong-phai {
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+        gap: 8px !important;
       }
+      .hang-nut-phu-phai-3d,
+      .hang-nut-bong-phai-3d {
+        gap: 8px !important;
+      }
+      #cum-nut-hanh-dong-phai .nut-tuong-tac {
+        max-width: min(52vw, 270px) !important;
+        min-height: 40px !important;
+        padding: 7px 12px !important;
+        font-size: 12px !important;
+      }
+      #cum-nut-hanh-dong-phai .nut-ron-ren-3d {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+        font-size: 18px !important;
+      }
+      #cum-nut-hanh-dong-phai .nut-xe-3d {
+        min-height: 40px !important;
+        padding: 6px 11px !important;
+        font-size: 12px !important;
+      }
+      #cum-nut-hanh-dong-phai .nut-bong-cam-tay-3d,
+      #cum-nut-hanh-dong-phai .nut-quang-bong-3d {
+        height: 42px !important;
+        min-height: 42px !important;
+        font-size: 12.5px !important;
+        padding: 0 11px !important;
+      }
+      .badge-do-ben-xe {
+        left: calc(120px + env(safe-area-inset-left, 0px)) !important;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+        top: auto !important;
+        padding: 4px 8px !important;
+        font-size: 10.5px !important;
+      }
+      .goi-y-xoay-cam {
+        display: none !important;
+      }
+      /* Toàn bộ modal & trận chiến giới hạn 88dvh, cuộn mượt để luôn bấm được nút dưới cùng */
+      .lop-phu-modal {
+        padding: max(6px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)) !important;
+      }
+      .hop-modal {
+        max-height: 88dvh !important;
+        max-width: min(560px, 90vw) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+        padding: 12px 14px !important;
+      }
+      .man-chien-dau {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow-y: auto !important;
+        padding-left: env(safe-area-inset-left, 0px) !important;
+        padding-right: env(safe-area-inset-right, 0px) !important;
+      }
+      .canh-chien-dau {
+        min-height: 145px !important;
+        max-height: 44dvh !important;
+      }
+      .bang-dieu-khien-tran {
+        padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .nut-thu-phuc-nhanh {
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        margin-bottom: 4px !important;
+      }
+    }
+    /* === V95.1: CHỐNG ĐÈ HUD & NÚT Ở MÀN HÌNH ĐIỆN THOẠI DỌC (PORTRAIT <= 520px) === */
+    @media (orientation: portrait) and (max-width: 520px) {
+      body:not(.ep-xoay-90) .cot-trai-hud-3d {
+        max-width: calc(100% - 82px) !important;
+        min-width: 0 !important;
+        gap: 4px !important;
+      }
+      body:not(.ep-xoay-90) .thanh-trang-thai-3d {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        padding: 5px 8px !important;
+        width: 100% !important;
+      }
+      body:not(.ep-xoay-90) .hang-quai-3d {
+        width: 100% !important;
+        flex: 0 0 auto !important;
+        gap: 6px !important;
+      }
+      body:not(.ep-xoay-90) .hang-tai-san-3d {
+        width: 100% !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        gap: 3px 4px !important;
+        font-size: 10.5px !important;
+      }
+      body:not(.ep-xoay-90) .chip-tai-san {
+        padding: 2px 5px !important;
+        font-size: 10px !important;
+        white-space: nowrap !important;
+      }
+      body:not(.ep-xoay-90) .the-theo-doi-nv {
+        max-width: 100% !important;
+      }
+      body:not(.ep-xoay-90) #cum-nut-hanh-dong-phai .nut-tuong-tac {
+        max-width: min(56vw, 218px) !important;
+        font-size: 12px !important;
+        padding: 8px 12px !important;
+      }
+    }
+
+    /* Áp dụng cùng bố cục ngang tinh gọn khi ép xoay 90° CSS trên điện thoại đang cầm dọc */
+    body.ep-xoay-90 .cot-trai-hud-3d {
+      max-width: min(46%, 370px) !important;
+      gap: 3px !important;
+    }
+    body.ep-xoay-90 .khung-minimap {
+      width: 64px !important;
+      height: 64px !important;
+    }
+    body.ep-xoay-90 .khung-minimap canvas {
+      width: 60px !important;
+      height: 60px !important;
+    }
+    body.ep-xoay-90 .hang-nut-map-3d {
+      position: absolute !important;
+      top: 6px !important;
+      right: 78px !important;
+      flex-direction: row !important;
+      gap: 5px !important;
+    }
+    body.ep-xoay-90 .hang-nut-map-3d > button {
+      width: 38px !important;
+      height: 38px !important;
+      min-width: 38px !important;
+      min-height: 38px !important;
+      border-radius: 10px !important;
+    }
+    body.ep-xoay-90 #cum-nut-hanh-dong-phai {
+      bottom: 10px !important;
+      right: 12px !important;
+      gap: 8px !important;
+    }
+    body.ep-xoay-90 .goi-y-xoay-cam {
+      display: none !important;
     }
 
   
@@ -5113,7 +5412,7 @@
         <button type="button" id="tab-nha-nangcap" class="nut-tab" role="tab" aria-selected="false">🔨 Nâng Cấp Nhà</button>
       </div>
       <div id="noi-dung-nha-safezone"></div>
-      <div id="noi-dung-nha-nangcap" class="an" style="max-height:52vh;overflow-y:auto;padding-right:2px;"></div>
+      <div id="noi-dung-nha-nangcap" class="an" style="max-height:52dvh;overflow-y:auto;padding-right:2px;"></div>
     </div>
   </div>
 
@@ -11079,7 +11378,7 @@
         const w = elKhung3D.clientWidth || Math.min(window.innerWidth, 480), h = elKhung3D.clientHeight || window.innerHeight;
         const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, q === "thap" ? 180 : q === "trung_binh" ? 240 : 320);
         const renderer = new THREE.WebGLRenderer({ antialias: q === "cao" && !laMobile, powerPreference: q === "thap" ? "low-power" : "high-performance" });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, maxPixel)); renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2, maxPixel)); renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
         renderer.outputEncoding = THREE.LinearEncoding;
         renderer.toneMapping = THREE.CineonToneMapping;
         renderer.toneMappingExposure = (typeof CAI_DAT !== "undefined" && CAI_DAT.doSang3D) ? CAI_DAT.doSang3D : 0.95;
@@ -13513,12 +13812,20 @@
     function capNhatKichThuoc3D() {
       if (!TG3D.daKhoiTaoEngine || !TG3D.renderer || !TG3D.camera) return;
       const xoay90 = Boolean(document.body && document.body.classList.contains("ep-xoay-90"));
-      const w = elKhung3D.clientWidth || (xoay90 ? window.innerHeight : window.innerWidth);
-      const h = elKhung3D.clientHeight || (xoay90 ? window.innerWidth : window.innerHeight);
+      const vv = window.visualViewport;
+      const vpW = (vv && vv.width) ? Math.round(vv.width) : (window.innerWidth || 480);
+      const vpH = (vv && vv.height) ? Math.round(vv.height) : (window.innerHeight || 800);
+      const w = Math.round(elKhung3D.clientWidth || elKhung3D.offsetWidth || (xoay90 ? vpH : vpW));
+      const h = Math.round(elKhung3D.clientHeight || elKhung3D.offsetHeight || (xoay90 ? vpW : vpH));
       if (w > 0 && h > 0) {
         TG3D.camera.aspect = w / h;
         TG3D.camera.updateProjectionMatrix();
         TG3D.renderer.setSize(w, h, false);
+        if (TG3D.renderer.domElement) {
+          TG3D.renderer.domElement.style.width = "100%";
+          TG3D.renderer.domElement.style.height = "100%";
+        }
+        if (typeof veMiniMap === "function") veMiniMap(true);
       }
     }
 
@@ -19440,11 +19747,13 @@
         btn.classList.toggle("dang-chon", btn.dataset.segHuong === mode);
       });
 
-      // Cập nhật tỷ lệ Camera 3D ngay lập tức sau khi bố cục thay đổi
+      // Cập nhật tỷ lệ Camera 3D ngay lập tức & đồng bộ lại sau 150ms / 350ms để khớp hiệu ứng xoay trình duyệt mobile
       requestAnimationFrame(() => {
         capNhatKichThuoc3D();
         if (typeof veMiniMap === "function") veMiniMap(true);
       });
+      setTimeout(capNhatKichThuoc3D, 150);
+      setTimeout(capNhatKichThuoc3D, 350);
     }
 
     function chuyenCheDoHuongManHinh() {
@@ -19485,20 +19794,59 @@
     function dangKyServiceWorker() { try { if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); } catch (e) {} }
 
     function ganSuKienDieuKhien3D() {
+      let joystickRectCache = null;
+      function lamMoiTamJoystick() {
+        if (!elVungJoystick) return null;
+        joystickRectCache = elVungJoystick.getBoundingClientRect();
+        return joystickRectCache;
+      }
       function capNhatJoystick(cx0, cy0) {
-        const rect = elVungJoystick.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-        const rM = Math.min(rect.width, rect.height) * 0.38;
+        const rect = lamMoiTamJoystick();
+        if (!rect || rect.width <= 0 || rect.height <= 0) return;
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const rM = Math.max(12, Math.min(rect.width, rect.height) * 0.38);
         let rawDx = cx0 - cx, rawDy = cy0 - cy;
-        // Nếu đang xoay CSS 90° theo chiều kim đồng hồ, biến đổi ngược tọa độ chạm về trục logic của Joystick
-        let dx = (document.body && document.body.classList.contains("ep-xoay-90")) ? rawDy : rawDx;
-        let dy = (document.body && document.body.classList.contains("ep-xoay-90")) ? -rawDx : rawDy;
+        // Nếu đang xoay CSS 90° theo chiều kim đồng hồ, biến đổi ngược tọa độ chạm (clientX, clientY) về trục logic của Joystick
+        const xoay90 = Boolean(document.body && document.body.classList.contains("ep-xoay-90"));
+        let dx = xoay90 ? rawDy : rawDx;
+        let dy = xoay90 ? -rawDx : rawDy;
         const kc = Math.hypot(dx, dy);
         if (kc > rM) { dx = (dx / kc) * rM; dy = (dy / kc) * rM; }
-        elNutJoystick.style.transform = `translate(${dx}px, ${dy}px)`; TG3D.joystick.dx = dx / rM; TG3D.joystick.dy = dy / rM;
+        const nx = dx / rM, ny = dy / rM;
+        const localR = Math.max(18, ((elVungJoystick.offsetWidth || 110) * 0.38));
+        elNutJoystick.style.transform = `translate(${nx * localR}px, ${ny * localR}px)`;
+        TG3D.joystick.dx = nx;
+        TG3D.joystick.dy = ny;
       }
-      elVungJoystick.addEventListener("pointerdown", e => { e.preventDefault(); TG3D.joystick.dangKeo = true; TG3D.joystick.idCham = e.pointerId; elVungJoystick.setPointerCapture(e.pointerId); capNhatJoystick(e.clientX, e.clientY); });
+      function resetJoystickVaCam() {
+        TG3D.joystick.dangKeo = false;
+        TG3D.joystick.idCham = null;
+        TG3D.joystick.dx = 0;
+        TG3D.joystick.dy = 0;
+        if (elNutJoystick) elNutJoystick.style.transform = "translate(0, 0)";
+        TG3D.xoayCam.cameraTouchId = null;
+        TG3D.xoayCam.dangKeo = false;
+        joystickRectCache = null;
+      }
+      elVungJoystick.addEventListener("pointerdown", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        lamMoiTamJoystick();
+        TG3D.joystick.dangKeo = true;
+        TG3D.joystick.idCham = e.pointerId;
+        try { elVungJoystick.setPointerCapture(e.pointerId); } catch (_) {}
+        capNhatJoystick(e.clientX, e.clientY);
+      });
+      elVungJoystick.addEventListener("touchstart", () => { lamMoiTamJoystick(); }, { passive: true });
       elVungJoystick.addEventListener("pointermove", e => { if (TG3D.joystick.dangKeo && e.pointerId === TG3D.joystick.idCham) capNhatJoystick(e.clientX, e.clientY); });
-      function thaJ(e) { if (!TG3D.joystick.dangKeo || e.pointerId !== TG3D.joystick.idCham) return; TG3D.joystick.dangKeo = false; TG3D.joystick.dx = 0; TG3D.joystick.dy = 0; elNutJoystick.style.transform = "translate(0, 0)"; }
+      function thaJ(e) {
+        if (!TG3D.joystick.dangKeo || (e && e.pointerId !== undefined && e.pointerId !== TG3D.joystick.idCham)) return;
+        TG3D.joystick.dangKeo = false;
+        TG3D.joystick.idCham = null;
+        TG3D.joystick.dx = 0;
+        TG3D.joystick.dy = 0;
+        elNutJoystick.style.transform = "translate(0, 0)";
+      }
       elVungJoystick.addEventListener("pointerup", thaJ); elVungJoystick.addEventListener("pointercancel", thaJ);
 
       const PITCH_MIN = (5 * Math.PI) / 180, PITCH_MAX = (75 * Math.PI) / 180;
@@ -19513,18 +19861,27 @@
         TG3D.cameraPitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, TG3D.cameraPitch + lDy * 0.0065 * sens));
       }
 
-      // Multi-touch độc lập trên vùng 3D/canvas (dùng cameraTouchId & e.changedTouches để vừa kéo Joystick trái vừa xoay camera phải)
+      function laPhanTuNutDieuKhien(target) {
+        return Boolean(target && target.closest && target.closest("button, input, select, textarea, a, .hop-modal, #cum-nut-hanh-dong-phai, .vung-joystick, .hang-nut-map-3d, .hud-tren-3d"));
+      }
+
+      // Multi-touch độc lập trên vùng 3D/canvas (vừa kéo Joystick trái vừa vuốt xoay camera 360° ở nửa phải mà không vô tình bấm nút)
       let pinchDistCu = null;
       elKhung3D.addEventListener("touchstart", e => {
+        if (laPhanTuNutDieuKhien(e.target)) return;
         if (e.touches.length === 2) {
           pinchDistCu = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           return;
         }
         if (TG3D.xoayCam.cameraTouchId === null && e.changedTouches && e.changedTouches.length > 0) {
-          const t = e.changedTouches[0];
-          TG3D.xoayCam.cameraTouchId = t.identifier;
-          TG3D.xoayCam.xCu = t.clientX;
-          TG3D.xoayCam.yCu = t.clientY;
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (TG3D.joystick.dangKeo && t.identifier === TG3D.joystick.idCham) continue;
+            TG3D.xoayCam.cameraTouchId = t.identifier;
+            TG3D.xoayCam.xCu = t.clientX;
+            TG3D.xoayCam.yCu = t.clientY;
+            break;
+          }
         }
       }, { passive: true });
       elKhung3D.addEventListener("touchmove", e => {
@@ -19566,7 +19923,7 @@
       }, { passive: true });
       elKhung3D.addEventListener("contextmenu", e => e.preventDefault());
       elKhung3D.addEventListener("mousedown", e => {
-        if (e.button !== 0 && e.button !== 2) return;
+        if ((e.button !== 0 && e.button !== 2) || laPhanTuNutDieuKhien(e.target)) return;
         TG3D.xoayCam.dangKeo = true;
         TG3D.xoayCam.xCu = e.clientX;
         TG3D.xoayCam.yCu = e.clientY;
@@ -19590,17 +19947,23 @@
       });
       document.addEventListener("keyup", e => { TG3D.phimBam[e.code] = false; });
       elNutTuongTac.addEventListener("click", thucHienTuongTac3D);
+
+      let _tXoay150 = null, _tXoay350 = null;
       const dongBoXoayVaKichThuocV91 = function () {
+        resetJoystickVaCam();
+        if (typeof apDungHuongManHinhV73 === "function") apDungHuongManHinhV73(false);
         capNhatKichThuoc3D();
-        if (TG3D) {
-          TG3D.joystickId = null; TG3D.joystickX = 0; TG3D.joystickY = 0;
-          TG3D.cameraTouchId = null;
-        }
-        setTimeout(capNhatKichThuoc3D, 120);
+        lamMoiTamJoystick();
+        clearTimeout(_tXoay150); clearTimeout(_tXoay350);
+        _tXoay150 = setTimeout(() => { capNhatKichThuoc3D(); lamMoiTamJoystick(); }, 150);
+        _tXoay350 = setTimeout(() => { capNhatKichThuoc3D(); lamMoiTamJoystick(); }, 350);
       };
       window.addEventListener("resize", dongBoXoayVaKichThuocV91);
       window.addEventListener("orientationchange", dongBoXoayVaKichThuocV91);
-      if (window.visualViewport) window.visualViewport.addEventListener("resize", capNhatKichThuoc3D);
+      if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.addEventListener === "function") {
+        screen.orientation.addEventListener("change", dongBoXoayVaKichThuocV91);
+      }
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", dongBoXoayVaKichThuocV91);
       document.addEventListener("visibilitychange", () => { if (document.hidden) luuGame(true); });
       window.addEventListener("pagehide", () => { luuGame(true); tamDungVongLap3D(); if (TG3D.renderer) TG3D.renderer.dispose(); });
     }
@@ -21641,8 +22004,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.2-cloud"></script>
-  <script src="./cloud-sync.js?v=1.2-cloud"></script>
-  <script src="./lan-multiplayer.js?v=1.2-cloud"></script>
+  <script src="./supabase-config.js?v=1.6.3-qa"></script>
+  <script src="./cloud-sync.js?v=1.6.3-qa"></script>
+  <script src="./lan-multiplayer.js?v=1.6.3-qa"></script>
 </body>
 </html>

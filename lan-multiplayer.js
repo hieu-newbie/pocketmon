@@ -2595,8 +2595,9 @@
 
       <!-- V95: MODAL PHÒNG CHỜ LAN & ONLINE 4 SLOTS -->
       <div id="modal-lan-lobby" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Phòng Chờ 2 đến 4 Người Chơi">
-        <div class="hop-modal" style="max-width:475px;max-height:94dvh;overflow-y:auto;">
+        <div class="hop-modal" style="max-width:475px;max-height:88dvh;overflow-y:auto;">
           <div class="thanh-keo-modal"></div>
+          <button type="button" id="btn-lan-lobby-close-x" class="nut-x-modal" aria-label="Đóng">✕</button>
           <h2 style="color:#7dd3fc;margin-bottom:6px;font-size:17px;">🌐 Phòng Chờ LAN &amp; Online (2–4 Máy)</h2>
           <div class="lan-room-code-bar">
             <div>
@@ -2873,6 +2874,8 @@
 
     const bLeaveLobby = document.getElementById("btn-lan-leave-lobby");
     if (bLeaveLobby) bLeaveLobby.onclick = () => { safeSfx("bam_nut"); leaveRoom("🚪 Đã rời phòng chờ LAN!"); };
+    const bLobbyCloseX = document.getElementById("btn-lan-lobby-close-x");
+    if (bLobbyCloseX) bLobbyCloseX.onclick = () => { safeSfx("bam_nut"); leaveRoom("🚪 Đã rời phòng chờ LAN!"); };
 
     const bStart = document.getElementById("btn-lan-start-match");
     if (bStart) bStart.onclick = () => { safeSfx("bam_nut"); startSessionAsHost(); };
