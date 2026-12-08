@@ -291,7 +291,7 @@
     const rawTeam = (typeof TRANG_THAI !== "undefined" && Array.isArray(TRANG_THAI.doiHinh))
       ? TRANG_THAI.doiHinh.filter(q => q && !q.isEgg && q.id)
       : [];
-    const team = rawTeam.slice(0, 6).map(serializeMon).filter(Boolean);
+    const team = rawTeam.slice(0, 3).map(serializeMon).filter(Boolean);
     if (team.length === 0 && typeof taoQuai === "function") {
       team.push(serializeMon(taoQuai("ho_lua", 5)));
     }
@@ -455,21 +455,19 @@
 
     const vanhMai = new THREE.Mesh(
       new THREE.TorusGeometry(2.25, 0.14, 10, 24),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.85 })
+      new THREE.MeshLambertMaterial({ color: 0x0ea5e9, emissive: 0x38bdf8, emissiveIntensity: 0.85 })
     );
     vanhMai.rotation.x = Math.PI / 2;
     vanhMai.position.y = 3.25;
 
     const maiVom = new THREE.Mesh(
       new THREE.SphereGeometry(2.22, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshLambertMaterial({
         color: 0x38bdf8,
         emissive: 0x0284c7,
         emissiveIntensity: 0.65,
         transparent: true,
-        opacity: 0.72,
-        roughness: 0.18,
-        metalness: 0.25
+        opacity: 0.72
       })
     );
     maiVom.position.y = 3.25;
@@ -482,7 +480,7 @@
     nhomChaoVeTinh.position.y = 6.35;
     const chaoParabol = new THREE.Mesh(
       new THREE.SphereGeometry(0.88, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.42),
-      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.45, side: THREE.DoubleSide, metalness: 0.35, roughness: 0.25 })
+      new THREE.MeshLambertMaterial({ color: 0xe0f2fe, emissive: 0x0284c7, emissiveIntensity: 0.45, side: THREE.DoubleSide })
     );
     chaoParabol.rotation.x = Math.PI * 0.72;
     const thanhThu = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.82, 6), matTru);
@@ -497,7 +495,7 @@
 
     const beacon = new THREE.Mesh(
       new THREE.SphereGeometry(0.24, 12, 10),
-      new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0x38bdf8, emissiveIntensity: 1.25 })
+      new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0x38bdf8, emissiveIntensity: 1.25 })
     );
     beacon.position.y = 7.35;
     beacon.userData = { pha: 0.8 };
@@ -686,7 +684,7 @@
         mesh.userData.wingR = (typeof TG3D !== "undefined") ? TG3D.canhQuaiPhai : null;
       } else {
         mesh = new THREE.Group();
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
         ball.position.y = 0.5;
         mesh.add(ball);
       }
@@ -2759,7 +2757,7 @@
     if (typeof THREE === "undefined") return;
     if (!state.previewRenderer) {
       try {
-        const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        const r = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "low-power" });
         r.setSize(120, 96);
         r.setPixelRatio(1);
         const s = new THREE.Scene();
@@ -2778,13 +2776,17 @@
       }
     }
     if (state.previewRaf) return;
-    const loop = function () {
+    let lastPreviewMs = 0;
+    const loop = function (now) {
       if (state.phase !== "lobby" || !state.previewRenderer) {
         state.previewRaf = null;
         return;
       }
       state.previewRaf = requestAnimationFrame(loop);
-      state.previewAngle += 0.018;
+      if (document.hidden) return;
+      if (lastPreviewMs && (now - lastPreviewMs) < 33) return; // Khóa 30 FPS cho preview phòng chờ để mát máy
+      lastPreviewMs = now;
+      state.previewAngle += 0.036;
 
       for (let i = 0; i < 4; i++) {
         const slot = state.slots[i];
