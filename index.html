@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.0.9" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.0.9" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.1" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.1" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -106,8 +106,8 @@
     .loi-webgl p { font-size: 14px; color: #cbd5e1; line-height: 1.5; max-width: 340px; }
 
     .hud-tren-3d { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 8px); left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + 8px); z-index: 15; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
-    .cot-trai-hud-3d { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; pointer-events: auto; }
-    .thanh-trang-thai-3d { background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(6px); border: 1.5px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+    .cot-trai-hud-3d { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; }
+    .thanh-trang-thai-3d { background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(6px); border: 1.5px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: auto; max-width: 100%; }
     .hang-quai-3d { display: flex; align-items: center; gap: 7px; }
     .thong-tin-dan-dau-map { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .ten-cap-map { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 800; }
@@ -117,8 +117,8 @@
     .chip-tai-san.bong { color: #fdba74; }
     .chip-tai-san.gio { color: #7dd3fc; font-size: 11px; }
 
-    .hang-nut-map-3d { display: flex; gap: 6px; }
-    .nut-nho-3d { min-height: 48px; min-width: 48px; border: 1.5px solid rgba(148, 163, 184, 0.45); border-radius: 12px; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(5px); color: #f8fafc; font-size: 13px; font-weight: 800; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); transition: transform 0.12s ease; }
+    .hang-nut-map-3d { display: flex; gap: 6px; pointer-events: none; }
+    .nut-nho-3d { min-height: 48px; min-width: 48px; border: 1.5px solid rgba(148, 163, 184, 0.45); border-radius: 12px; background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(5px); color: #f8fafc; font-size: 13px; font-weight: 800; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); transition: transform 0.12s ease; pointer-events: auto; }
     .nut-nho-3d:active { transform: scale(0.95); }
 
     .khung-minimap { width: 88px; height: 88px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.65); background: rgba(15, 23, 42, 0.85); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45); position: relative; overflow: hidden; flex-shrink: 0; pointer-events: auto; }
@@ -414,7 +414,7 @@
     .the-ban-do-tg { background: #0f172a; border: 2px solid #334155; border-radius: 14px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .the-ban-do-tg.hien-tai { border-color: #facc15; background: #172554; }
     .o-nhap-ma-luu { width: 100%; min-height: 80px; background: #0f172a; border: 1.5px solid #475569; border-radius: 12px; color: #f8fafc; font-family: monospace; font-size: 12px; padding: 8px; }
-    .ten-ban-do-hud { font-size: 11px; font-weight: 900; color: #fde047; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px; padding: 2px 9px; align-self: flex-start; }
+    .ten-ban-do-hud { font-size: 11px; font-weight: 900; color: #fde047; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 999px; padding: 2px 9px; align-self: flex-start; pointer-events: none; }
 
     /* Theo dõi nhiệm vụ góc màn hình & dấu ! huấn luyện viên */
     .the-theo-doi-nv { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 800; color: #e2e8f0; max-width: 225px; line-height: 1.3; pointer-events: auto; cursor: pointer; }
@@ -4038,6 +4038,75 @@
           rgba(255, 255, 255, 0) 9.5deg 17deg
         );
     }
+    /* === V111: THANH TIẾN ĐỘ LÁI XE QUA CẦU VƯỢT BIỂN 3D (POINTER-EVENTS: NONE) === */
+    .hud-tien-do-cau-bien-v111 {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + 124px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      pointer-events: none;
+      width: min(84vw, 310px);
+      padding: 7px 12px 8px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(8, 47, 73, 0.88), rgba(15, 23, 42, 0.90));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(56, 189, 248, 0.72);
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.35);
+      color: #f0f9ff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .hud-tien-do-cau-bien-v111.an {
+      display: none !important;
+    }
+    .dong-td-cau-v111 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+    .ten-td-cau-v111 {
+      color: #bae6fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .met-td-cau-v111 {
+      color: #fde047;
+      flex-shrink: 0;
+    }
+    .nen-td-cau-v111 {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      overflow: hidden;
+    }
+    .ruot-td-cau-v111 {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8, #34d399);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+      transition: width 0.08s linear;
+    }
+    body.huong-ngang .hud-tien-do-cau-bien-v111 {
+      top: calc(env(safe-area-inset-top, 0px) + 54px);
+      width: min(46vw, 290px);
+      padding: 5px 10px 6px;
+    }
+    body.huong-ngang.ep-xoay-90 .hud-tien-do-cau-bien-v111 {
+      top: 56px !important;
+      width: min(44%, 275px) !important;
+    }
     @keyframes quayGioTocDoV99 {
       0% { transform: scale(1.04) rotate(0deg); }
       50% { transform: scale(1.12) rotate(4deg); }
@@ -4270,39 +4339,64 @@
       }
     }
 
-    /* Áp dụng cùng bố cục ngang tinh gọn khi ép xoay 90° CSS trên điện thoại đang cầm dọc */
-    body.ep-xoay-90 .cot-trai-hud-3d {
-      max-width: min(46%, 370px) !important;
+    /* Áp dụng cùng bố cục ngang tinh gọn khi ép xoay 90° CSS sang chế độ ngang */
+    body.huong-ngang.ep-xoay-90 .cot-trai-hud-3d {
+      max-width: min(50%, 390px) !important;
       gap: 3px !important;
     }
-    body.ep-xoay-90 .khung-minimap {
+    body.huong-ngang.ep-xoay-90 .thanh-trang-thai-3d {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 3px !important;
+      padding: 4px 8px !important;
+      max-width: 100% !important;
+    }
+    body.huong-ngang.ep-xoay-90 .hang-quai-3d {
+      flex: 0 0 auto !important;
+      width: 100% !important;
+    }
+    body.huong-ngang.ep-xoay-90 .hang-tai-san-3d {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      justify-content: flex-start !important;
+      gap: 4px !important;
+      scrollbar-width: none;
+    }
+    body.huong-ngang.ep-xoay-90 .hang-tai-san-3d::-webkit-scrollbar { display: none; }
+    body.huong-ngang.ep-xoay-90 .chip-tai-san {
+      padding: 2px 5px !important;
+      font-size: 10px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    body.huong-ngang.ep-xoay-90 .khung-minimap {
       width: 64px !important;
       height: 64px !important;
     }
-    body.ep-xoay-90 .khung-minimap canvas {
+    body.huong-ngang.ep-xoay-90 .khung-minimap canvas {
       width: 60px !important;
       height: 60px !important;
     }
-    body.ep-xoay-90 .hang-nut-map-3d {
+    body.huong-ngang.ep-xoay-90 .hang-nut-map-3d {
       position: absolute !important;
       top: 6px !important;
       right: 78px !important;
       flex-direction: row !important;
       gap: 5px !important;
     }
-    body.ep-xoay-90 .hang-nut-map-3d > button {
+    body.huong-ngang.ep-xoay-90 .hang-nut-map-3d > button {
       width: 38px !important;
       height: 38px !important;
       min-width: 38px !important;
       min-height: 38px !important;
       border-radius: 10px !important;
     }
-    body.ep-xoay-90 #cum-nut-hanh-dong-phai {
+    body.huong-ngang.ep-xoay-90 #cum-nut-hanh-dong-phai {
       bottom: 10px !important;
       right: 12px !important;
       gap: 8px !important;
     }
-    body.ep-xoay-90 .goi-y-xoay-cam {
+    body.huong-ngang.ep-xoay-90 .goi-y-xoay-cam {
       display: none !important;
     }
 
@@ -4663,6 +4757,10 @@
 
       <div id="badge-huong-dan-du" class="badge-huong-dan-du an">🧿 Hương Dẫn Dụ: 0 trận</div>
       <div id="badge-do-ben-xe" class="badge-do-ben-xe an"><div id="chu-do-ben-xe">🚗 Độ bền: 100%</div><div class="thanh-nen-ben-xe"><div id="ruot-do-ben-xe" class="ruot-ben-xe" style="width:100%;"></div></div></div>
+      <div id="hud-tien-do-cau-bien-v111" class="hud-tien-do-cau-bien-v111 an" aria-live="polite">
+        <div class="dong-td-cau-v111"><span id="ten-td-cau-v111" class="ten-td-cau-v111">🌉 Cầu Vượt Biển</span><span id="met-td-cau-v111" class="met-td-cau-v111">114m</span></div>
+        <div class="nen-td-cau-v111"><div id="ruot-td-cau-v111" class="ruot-td-cau-v111"></div></div>
+      </div>
       <div class="goi-y-xoay-cam">Vuốt màn hình xoay 360°</div>
 
       <div class="vung-dieu-khien-3d">
@@ -8417,7 +8515,59 @@
         } catch (e) {}
       }
 
+      let seaSrc = null, seaFilter = null, seaGain = null;
+      function stopBridgeAmbience() {
+        try {
+          if (seaSrc) {
+            try { seaSrc.stop(); } catch (_) {}
+            try { seaSrc.disconnect(); } catch (_) {}
+          }
+          if (seaFilter) { try { seaFilter.disconnect(); } catch (_) {} }
+          if (seaGain) { try { seaGain.disconnect(); } catch (_) {} }
+        } catch (_) {}
+        seaSrc = null; seaFilter = null; seaGain = null;
+      }
+      function updateBridgeAmbience(active, speedNorm) {
+        try {
+          if (!active || getSfxScale() <= 0 || document.hidden || TRANG_THAI.manHienTai !== "ban_do") {
+            if (seaSrc) stopBridgeAmbience();
+            return;
+          }
+          if (!ctx || ctx.state !== "running" || !sfxBus) return;
+          if (!seaSrc) {
+            const len = Math.max(2048, Math.floor(ctx.sampleRate * 1.4));
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            let b0 = 0, b1 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.92 * b0 + white * 0.08;
+              b1 = 0.78 * b1 + b0 * 0.22;
+              ch[i] = b1 * 2.4;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const flt = ctx.createBiquadFilter();
+            flt.type = "bandpass";
+            flt.frequency.setValueAtTime(280, ctx.currentTime || 0);
+            flt.Q.setValueAtTime(0.75, ctx.currentTime || 0);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, ctx.currentTime || 0);
+            src.connect(flt); flt.connect(g); g.connect(sfxBus);
+            src.start();
+            seaSrc = src; seaFilter = flt; seaGain = g;
+          }
+          const t = Math.max(0, Math.min(1.2, Number(speedNorm) || 0));
+          const now = ctx.currentTime || 0;
+          const waveLfo = Math.sin(now * 1.35) * 65;
+          seaFilter.frequency.setTargetAtTime(260 + t * 420 + waveLfo, now, 0.12);
+          seaGain.gain.setTargetAtTime(0.018 + t * 0.036, now, 0.14);
+        } catch (_) {}
+      }
+
       function stopCarEngine() {
+        stopBridgeAmbience();
         try {
           if (engOsc) {
             try { engOsc.stop(); } catch (_) {}
@@ -8963,6 +9113,7 @@
       return {
         ensureContext, unlock: ensureContext, syncVolumes, playBgm, stopBgm, playVictoryFanfare,
         playSfx, playMoveSFX, startCarEngine, updateCarEngine, stopCarEngine,
+        updateBridgeAmbience, stopBridgeAmbience,
         isMuted, toggleMute, getCurrentTrack: () => currentTrack, getContextState
       };
     })();
@@ -9961,8 +10112,8 @@
       coCaoInstanced: null, duLieuCoCao: [], dummyObj: null, dsRuongMesh: {}, dsVatPhamMesh: {},
       dsHlvMesh: {}, dsHlvTrangThai: {}, bieuTuongNpcNv: null, vatCanTron: [], vatCanChanTamNhin: [], demKiemTraTamNhin: 0, suKienHlvChay: null,
       gocCamera: 0, cameraYaw: 0, cameraPitch: 0.36, cameraDistance: 7.5, nghiengCamera: 0, zoomCam: 1.0, phimBam: {},
-      joystick: { dangKeo: false, idCham: null, dx: 0, dy: 0 },
-      xoayCam: { dangKeo: false, idCham: null, cameraTouchId: null, xCu: 0, yCu: 0 },
+      joystick: { dangKeo: false, idCham: null, touchId: null, dx: 0, dy: 0 },
+      xoayCam: { dangKeo: false, idCham: null, cameraTouchId: null, xCu: 0, yCu: 0, lastTouchTs: 0, pinchDistCu: null },
       demThoiGianCo: 0, demTuLuu60s: 0, thoiGianDungYen: 0, thoiGianNhayMung: 0, thoiGianGiatMinh: 0, dauGiatMinhNv: null, canhQuaiTrai: null, canhQuaiPhai: null, dsNpcMesh: [], dsDenNhay: [], dsVongTuongTac: [], dsHatNo3D: [], muiTenChiDuong3D: null, cotMocNv3D: null,
       doiTuongGanNhat: null, thoiGianChay: 0,
       demFpsKhung: 0, demFpsThoiGian: 0, fpsHienTai: 60, soGiayFpsThap: 0, daDeXuatGiamDoHoa: false, anhSangVien: null, matTroi3D: null, saoDem3D: null, dsNuocShader: [], dsCaBoi: [], dsHoaSung: [], denDemMeshes: [], hatKhiQuyen: null, dsHatKhiQuyenData: []
@@ -10000,44 +10151,104 @@
       }, 2000);
     }
 
-    function kiemTraVaQuaCauVuotBienV87(c, tuDongLaiQua) {
-      if (!c) return false;
+    // ===== V111: CẦU VƯỢT BIỂN 3D DÀI 128M — LÁI XE CAO TỐC XUYÊN ĐẠI DƯƠNG =====
+    const CAU_BIEN_DAI_V111 = 128;
+    const CAU_BIEN_DICH_V111 = 114;
+    const CAU_BIEN_NUA_RONG_V111 = 4.25;
+
+    function kiemTraTrenCauVuotBienV111(x, z, bd) {
+      const mapObj = bd || layBanDoHienTai();
+      const ds = (mapObj && Array.isArray(mapObj.congDichChuyen)) ? mapObj.congDichChuyen : [];
+      for (let i = 0; i < ds.length; i++) {
+        const c = ds[i];
+        if (Math.abs(x - c.x) > 6.2) continue;
+        const laBac = (c.huong === "bac" || c.z < 0);
+        const chieuRa = laBac ? -1 : 1;
+        const distTuDauCau = (z - c.z) * chieuRa;
+        if (distTuDauCau >= -2.5 && distTuDauCau <= CAU_BIEN_DAI_V111 + 8) {
+          const tienDo = Math.max(0, Math.min(1, Math.max(0, distTuDauCau) / CAU_BIEN_DICH_V111));
+          const conLai = Math.max(0, Math.round(CAU_BIEN_DICH_V111 - Math.max(0, distTuDauCau)));
+          return { cau: c, laBac: laBac, chieuRa: chieuRa, distTuDauCau: distTuDauCau, tienDo: tienDo, conLai: conLai };
+        }
+      }
+      return null;
+    }
+
+    function capNhatHudTienDoCauBienV111(info) {
+      const box = document.getElementById("hud-tien-do-cau-bien-v111");
+      if (!box) return;
+      if (!info || info.distTuDauCau < 1.5 || TRANG_THAI.manHienTai !== "ban_do" || TRANG_THAI.dangChuyenCanh) {
+        box.classList.add("an");
+        return;
+      }
+      box.classList.remove("an");
+      const dichId = info.cau.denBanDo || info.cau.dich;
+      const bdDich = DU_LIEU_BAN_DO[dichId];
+      const tenDich = bdDich ? bdDich.ten : (info.cau.ten || "Map tiếp theo");
+      const elTen = document.getElementById("ten-td-cau-v111");
+      const elMet = document.getElementById("met-td-cau-v111");
+      const elRuot = document.getElementById("ruot-td-cau-v111");
+      if (elTen) elTen.textContent = "🌉 Cầu Vượt Biển ➔ " + tenDich;
+      if (elMet) elMet.textContent = info.conLai <= 4 ? "🏁 Đang cập bến!" : (info.conLai + "m");
+      if (elRuot) elRuot.style.width = Math.round(info.tienDo * 100) + "%";
+    }
+
+    function kiemTraDieuKienLenCauBienV111(c, tuDongLaiQua) {
+      if (!c) return { hopLe: false, lyDo: "khong_co_cau" };
       const now = Date.now();
       const bd = layBanDoHienTai();
       const dichId = c.denBanDo || c.dich;
-      if (!dichId || !DU_LIEU_BAN_DO[dichId]) return false;
-      const laBac = (c.huong === "bac" || c.z < 0);
+      if (!dichId || !DU_LIEU_BAN_DO[dichId]) return { hopLe: false, lyDo: "khong_co_dich" };
       const dangLaiXe = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
 
-      // 1) Bắt buộc phải lái xe hơi để qua đường vượt biển
+      // 1) Bắt buộc phải lái xe hơi để đi lên đường vượt biển
       if (!dangLaiXe) {
-        if (tuDongLaiQua) {
-          TRANG_THAI.viTri3D.z = laBac ? Math.max(TRANG_THAI.viTri3D.z, c.z + 2.8) : Math.min(TRANG_THAI.viTri3D.z, c.z - 2.8);
-        }
         if (!tuDongLaiQua || now - _mocThongBaoXeV87 > 1800) {
           _mocThongBaoXeV87 = now;
           phatAmThanh("bat_that_bai");
           hienThongBaoNoi("🚗 Bạn cần lái xe hơi để đi qua đường vượt biển sang map tiếp theo! Hãy mua xe tại Showroom Xe Hơi ở thị trấn.");
         }
-        return false;
+        return { hopLe: false, lyDo: "can_xe" };
       }
 
       // 2) Kiểm tra điều kiện đánh bại Boss của map hiện tại khi đi sang map tiếp theo
       const canBossId = c.canHaThuLinh || (c.laChieuTien ? bd.id : null);
       if (canBossId && !TRANG_THAI.thuLinhDaHa.includes(canBossId)) {
-        // Dừng xe ngay lập tức và đẩy lùi nhẹ về đầu cầu để không bị kẹt
-        TRANG_THAI.viTri3D.z = laBac ? Math.max(TRANG_THAI.viTri3D.z, c.z + 4.5) : Math.min(TRANG_THAI.viTri3D.z, c.z - 4.5);
         if (!tuDongLaiQua || now - _mocThongBaoBossV87 > 2050) {
           _mocThongBaoBossV87 = now;
           phatAmThanh("bat_that_bai");
           hienCanhBaoChuaDuLeverV87();
         }
+        return { hopLe: false, lyDo: "chua_ha_boss" };
+      }
+      return { hopLe: true, dichId: dichId };
+    }
+
+    function kiemTraVaQuaCauVuotBienV87(c, tuDongLaiQua, denCuoiCau = false) {
+      if (!c) return false;
+      const laBac = (c.huong === "bac" || c.z < 0);
+      const kq = kiemTraDieuKienLenCauBienV111(c, tuDongLaiQua);
+      if (!kq.hopLe) {
+        if (tuDongLaiQua) {
+          const lui = kq.lyDo === "chua_ha_boss" ? 4.5 : 2.8;
+          TRANG_THAI.viTri3D.z = laBac ? Math.max(TRANG_THAI.viTri3D.z, c.z + lui) : Math.min(TRANG_THAI.viTri3D.z, c.z - lui);
+        }
         return false;
       }
 
-      // 3) Hợp lệ: lái xe qua cầu vượt biển sang map mới
+      // 3) Đã mở khóa & đang lái xe: nếu mới bấm Tương tác ở đầu cầu thì mở đường cho người chơi tự lái xe xuyên cầu 120m!
+      if (!denCuoiCau) {
+        const bdDich = DU_LIEU_BAN_DO[kq.dichId];
+        phatAmThanh("bam_nut");
+        hienThongBaoNoi("🌉 Cầu vượt biển dài 120m đã mở! Hãy nhấn ga lái xe ngắm biển sang " + (bdDich ? bdDich.ten : "map tiếp theo") + "!");
+        return true;
+      }
+
+      // 4) Xe đã chạy tới cổng cuối cầu vượt biển (114m) -> Chuyển cảnh mượt sang Map đích (vẫn giữ trạng thái đang lái xe!)
+      capNhatHudTienDoCauBienV111(null);
+      if (typeof AudioEngine !== "undefined" && AudioEngine.stopBridgeAmbience) AudioEngine.stopBridgeAmbience();
       phatAmThanh("bam_nut");
-      chuyenSangBanDo3D(dichId, c.viTriDen || { x: 0, z: laBac ? 50 : -50, goc: laBac ? Math.PI : 0 });
+      chuyenSangBanDo3D(kq.dichId, c.viTriDen || { x: 0, z: laBac ? 50 : -50, goc: laBac ? Math.PI : 0 });
       if (typeof autoSaveGame === "function") autoSaveGame("chuyen_map");
       return true;
     }
@@ -11257,6 +11468,23 @@
         const kcC = Math.hypot(x - c.x, z - c.z);
         if (kcC < 5.5) phang *= _smoothstep(2.8, 5.5, kcC);
       });
+      // V111: Mặt đường Cầu Vượt Biển 3D cao tốc (phẳng êm ở cao độ 0.42m suốt 128m, nối mượt với bờ biển)
+      const dsCauH = (bd && Array.isArray(bd.congDichChuyen)) ? bd.congDichChuyen : [];
+      for (let i = 0; i < dsCauH.length; i++) {
+        const cH = dsCauH[i];
+        const laBacH = (cH.huong === "bac" || cH.z < 0);
+        const chieuRaH = laBacH ? -1 : 1;
+        const dCau = (z - cH.z) * chieuRaH;
+        if (Math.abs(x - cH.x) <= 5.8 && dCau >= -6 && dCau <= CAU_BIEN_DAI_V111 + 8) {
+          if (dCau >= -1) return 0.42;
+          return 0.42 * _smoothstep(-6, -1, dCau);
+        }
+        // Dốc bờ biển thoai thoải xuống đáy biển ở phía ngoài cầu để lộ mặt biển xanh hoàn toàn (không bị đất che biển)
+        if (dCau > 4) {
+          const heSoBien = _smoothstep(4, 16, dCau);
+          return -2.75 * heSoBien;
+        }
+      }
       // Làm phẳng lối dẫn lên cầu vượt biển để xe hơi lăn bánh mượt, không bị khựng độ cao
       if (Math.abs(x) <= 5.8 && Math.abs(z) >= 48) {
         phang = 0;
@@ -12479,7 +12707,7 @@
       try {
         const scene = new THREE.Scene(), fog = new THREE.FogExp2(0xffe7c2, 0.0078); scene.fog = fog;
         const w = elKhung3D.clientWidth || Math.min(window.innerWidth, 480), h = elKhung3D.clientHeight || window.innerHeight;
-        const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, q === "thap" ? 180 : q === "trung_binh" ? 240 : 320);
+        const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, q === "thap" ? 260 : q === "trung_binh" ? 340 : 420);
         const renderer = new THREE.WebGLRenderer({
           antialias: q === "cao" && !laMobile,
           powerPreference: (laMobile || q !== "cao") ? "low-power" : "default"
@@ -12566,9 +12794,10 @@
       const troiGiua = bd.id === "nui_lua_ruc" ? 0xea580c : (bd.id === "rung_suong" ? 0x6366f1 : 0x60a5fa);
       const chanTroi = bd.id === "nui_lua_ruc" ? 0xfdba74 : (bd.id === "rung_suong" ? 0xe9d5ff : 0xfde68a);
       const mauSuongAm = bd.id === "nui_lua_ruc" ? 0xfed7aa : (bd.id === "rung_suong" ? 0xddd6fe : 0xffe8c2);
-      const bauTroi = new THREE.Mesh(new THREE.SphereGeometry(210, 22, 16), taoShaderBauTroi(troiTren, troiGiua, chanTroi));
+      const bauTroi = new THREE.Mesh(new THREE.SphereGeometry(360, 22, 16), taoShaderBauTroi(troiTren, troiGiua, chanTroi));
       nhom.add(bauTroi); TG3D.bauTroiMesh = bauTroi;
-      if (TG3D.suongMu) { TG3D.suongMu.color.setHex(mauSuongAm); if (TG3D.suongMu.density !== undefined) TG3D.suongMu.density = bd.id === "rung_suong" ? 0.0105 : 0.0074; }
+      TG3D.fogDensityGocV111 = bd.id === "rung_suong" ? 0.0105 : 0.0074;
+      if (TG3D.suongMu) { TG3D.suongMu.color.setHex(mauSuongAm); if (TG3D.suongMu.density !== undefined) TG3D.suongMu.density = TG3D.fogDensityGocV111; }
       // Mặt trời nắng chiều rực rỡ gần đường chân trời
       const matTroi = new THREE.Mesh(new THREE.SphereGeometry(6.2, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false }));
       matTroi.position.set(88, 28, -138); nhom.add(matTroi); TG3D.matTroi3D = matTroi;
@@ -12825,152 +13054,332 @@
         if (h.kieu !== "di_tuan") TG3D.vatCanTron.push({ x: x0, z: z0, r: 0.95 });
       });
 
-      // V87: Đường & Cầu Vượt Biển nối 2 Map + Biển Thông Báo Lớn 3D + Mặt Biển Xanh Có Sóng Vỗ
+      // V111: Cầu Vượt Biển 3D Dài 128m Nối 2 Map — Cột Dây Văng, Đèn Đường Đêm, Hải Âu, Đảo Đích Phía Xa & Mặt Biển Sóng Vỗ
       bd.congDichChuyen.forEach(function (c) {
         const daMo = !c.canHaThuLinh || TRANG_THAI.thuLinhDaHa.includes(c.canHaThuLinh);
         const laBac = (c.huong === "bac" || c.z < 0);
         const chieuRa = laBac ? -1 : 1; // hướng vươn dài ra biển
+        const dichId = c.denBanDo || c.dich;
+        const bdDich = DU_LIEU_BAN_DO[dichId];
         const gC = new THREE.Group();
-        const yC = layDoCaoDiaHinh(c.x, c.z);
         const mauTrangThai = daMo ? 0x22c55e : 0xef4444;
+        const dCau = TG3D.dummyObj || new THREE.Object3D();
 
-        // 1) Mặt biển xanh rộng trải dài ngoài rìa bản đồ + dải sóng trắng vỗ
-        const bienGeo = new THREE.PlaneGeometry(148, 68);
-        const bienMat = new THREE.MeshLambertMaterial({
-          color: 0x0284c7,
-          emissive: 0x0369a1,
-          emissiveIntensity: 0.25,
-          transparent: true,
-          opacity: 0.92
-        });
-        const bienMesh = new THREE.Mesh(bienGeo, bienMat);
+        const chieuDaiCau = CAU_BIEN_DAI_V111; // 128m cao tốc vượt biển
+        const rongCau = 10.4;                  // 2 làn xe rộng rãi, quay đầu thoải mái
+
+        // 1) Mặt biển xanh đại dương rộng lớn (280m x 195m) ở cao độ -2.25m + 14 dải sóng trắng bọt biển vỗ dập dìu
+        const bienMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(280, 195),
+          new THREE.MeshLambertMaterial({
+            color: 0x0284c7,
+            emissive: 0x0369a1,
+            emissiveIntensity: 0.28,
+            transparent: true,
+            opacity: 0.94
+          })
+        );
         bienMesh.rotation.x = -Math.PI / 2;
-        bienMesh.position.set(0, -0.85, chieuRa * 44);
+        bienMesh.position.set(0, -2.25, chieuRa * 92);
         bienMesh.receiveShadow = true;
         gC.add(bienMesh);
 
         const songMeshes = [];
-        for (let s = 0; s < 6; s++) {
-          const song = new THREE.Mesh(
-            new THREE.PlaneGeometry(118, 0.75),
-            new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
-          );
+        const songGeo = new THREE.PlaneGeometry(176, 0.92);
+        const songMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.56, side: THREE.DoubleSide });
+        for (let s = 0; s < 14; s++) {
+          const song = new THREE.Mesh(songGeo, songMat);
           song.rotation.x = -Math.PI / 2;
-          song.position.set(0, -0.78, chieuRa * (18 + s * 9.5));
-          song.userData = { zGoc: song.position.z, pha: s * 1.15 };
+          song.position.set(0, -2.14, chieuRa * (12 + s * 10.8));
+          song.userData = { zGoc: song.position.z, pha: s * 0.95 };
           gC.add(song);
           songMeshes.push(song);
         }
 
-        // 2) Cây cầu đường nhựa vượt biển dài (58m) có vạch kẻ đường, lan can & trụ bê tông dưới biển
-        const chieuDaiCau = 58;
-        const rongCau = 8.4;
+        // 2) Các hòn đảo nhỏ nhiệt đới & phao tín hiệu hai bên biển tạo chiều sâu tốc độ (InstancedMesh: chỉ 3 Draw Calls!)
+        const toaDoDaoBien = [
+          [-44, 34, 6.2], [48, 42, 7.5], [-56, 74, 8.2],
+          [52, 82, 6.8], [-38, 108, 7.0], [42, 114, 7.8]
+        ];
+        const instDaoCat = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.0, 1.45, 1.4, 8), taoVatLieuLP(0xfde68a), toaDoDaoBien.length);
+        const instDaoCo = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.0, 0), taoVatLieuLP(0x16a34a), toaDoDaoBien.length);
+        toaDoDaoBien.forEach(function (d, idx) {
+          dCau.position.set(d[0], -1.85, chieuRa * d[1]);
+          dCau.rotation.set(0, idx * 0.9, 0);
+          dCau.scale.set(d[2], 1.1, d[2] * 0.88);
+          dCau.updateMatrix();
+          instDaoCat.setMatrixAt(idx, dCau.matrix);
+          dCau.position.set(d[0], -0.45, chieuRa * d[1]);
+          dCau.scale.set(d[2] * 0.72, d[2] * 0.52, d[2] * 0.65);
+          dCau.updateMatrix();
+          instDaoCo.setMatrixAt(idx, dCau.matrix);
+        });
+        instDaoCat.instanceMatrix.needsUpdate = true;
+        instDaoCo.instanceMatrix.needsUpdate = true;
+        gC.add(instDaoCat, instDaoCo);
+
+        // Phao đèn hàng hải nhấp nháy ở 2 bên cầu giữa biển
+        [-19, 19].forEach(function (xPhao, idxP) {
+          const phao = new THREE.Group();
+          const thanP = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.95, 1.6, 8), taoVatLieuLP(0xef4444));
+          thanP.position.y = 0.2;
+          const dinhP = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.95 }));
+          dinhP.position.y = 1.25;
+          dinhP.userData = { pha: idxP * 2.5 + 0.8 };
+          TG3D.dsDenNhay.push(dinhP);
+          phao.add(thanP, dinhP);
+          phao.position.set(xPhao, -2.05, chieuRa * (58 + idxP * 24));
+          gC.add(phao);
+        });
+
+        // Đàn hải âu trắng chao lượn phía trên mặt biển & cầu vượt biển
+        const dsHaiAu = [];
+        const matHaiAu = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+        const geoCanhHA = new THREE.BoxGeometry(0.95, 0.06, 0.34);
+        const soHaiAu = q === "thap" ? 4 : 8;
+        for (let b = 0; b < soHaiAu; b++) {
+          const chim = new THREE.Group();
+          const cL = new THREE.Mesh(geoCanhHA, matHaiAu); cL.position.x = -0.46;
+          const cR = new THREE.Mesh(geoCanhHA, matHaiAu); cR.position.x = 0.46;
+          chim.add(cL, cR);
+          const tamZ = chieuRa * (28 + (b % 4) * 26);
+          const tamX = (b % 2 === 0 ? -1 : 1) * (10 + (b % 3) * 5);
+          chim.position.set(tamX, 8.5 + (b % 3) * 1.9, tamZ);
+          chim.userData = { tamX: tamX, tamZ: tamZ, yGoc: chim.position.y, bk: 5.5 + (b % 3) * 2.4, tocDo: 0.65 + (b % 4) * 0.14, pha: b * 1.35, cL: cL, cR: cR };
+          gC.add(chim);
+          dsHaiAu.push(chim);
+        }
+
+        // Hình bóng Đảo Đích ở phía cuối chân trời mang đúng màu sắc chủ đề của Map đích!
+        const mauDaoDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauCo) ? bdDich.chuDe.mauCo : 0x22c55e;
+        const mauNuiDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauDa) ? bdDich.chuDe.mauDa : 0x475569;
+        const daoDichGroup = new THREE.Group();
+        const nenDaoDich = new THREE.Mesh(new THREE.CylinderGeometry(42, 54, 4.4, 12), taoVatLieuLP(mauDaoDich));
+        nenDaoDich.position.set(0, -1.6, 0);
+        const boCatDich = new THREE.Mesh(new THREE.CylinderGeometry(46, 56, 1.4, 12), taoVatLieuLP(0xfde68a));
+        boCatDich.position.set(0, -2.15, 0);
+        const nuiTraiD = new THREE.Mesh(new THREE.ConeGeometry(18, 22, 7), taoVatLieuLP(mauNuiDich));
+        nuiTraiD.position.set(-22, 10, chieuRa * 10);
+        const nuiPhaiD = new THREE.Mesh(new THREE.ConeGeometry(22, 26, 7), taoVatLieuLP(mauNuiDich));
+        nuiPhaiD.position.set(24, 12, chieuRa * 14);
+        daoDichGroup.add(nenDaoDich, boCatDich, nuiTraiD, nuiPhaiD);
+        daoDichGroup.position.set(0, 0, chieuRa * 146);
+        gC.add(daoDichGroup);
+
+        // 3) Mặt cầu đường nhựa cao tốc 2 làn dài 128m (top mặt đường đúng cao độ y = 0.42m)
         const matCau = new THREE.Mesh(
-          new THREE.BoxGeometry(rongCau, 0.55, chieuDaiCau),
-          taoVatLieuLP(0x334155, { roughness: 0.85 })
+          new THREE.BoxGeometry(rongCau, 0.56, chieuDaiCau),
+          taoVatLieuLP(0x334155)
         );
-        matCau.position.set(0, 0.12, chieuRa * (chieuDaiCau * 0.5 - 3));
+        matCau.position.set(0, 0.14, chieuRa * (chieuDaiCau * 0.5 - 3));
         matCau.receiveShadow = true;
         matCau.castShadow = true;
         gC.add(matCau);
 
-        // V100: Gom vạch kẻ đường, cột lan can & trụ cầu bê tông bằng InstancedMesh (-35 Draw Calls/cầu!)
-        const dCauV100 = TG3D.dummyObj || new THREE.Object3D();
-        const instVach = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 0.04, 2.6), new THREE.MeshBasicMaterial({ color: 0xfef08a }), 12);
-        for (let d = 0; d < 12; d++) {
-          dCauV100.position.set(0, 0.42, chieuRa * (d * 4.6));
-          dCauV100.rotation.set(0, 0, 0);
-          dCauV100.scale.set(1, 1, 1);
-          dCauV100.updateMatrix();
-          instVach.setMatrixAt(d, dCauV100.matrix);
+        // Lề bê tông nổi & vạch kẻ trắng liên tục 2 bên mép đường cao tốc
+        const matLe = taoVatLieuLP(0x94a3b8);
+        const matVachTrang = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+        [-rongCau * 0.5 + 0.35, rongCau * 0.5 - 0.35].forEach(function (xLe) {
+          const le = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.32, chieuDaiCau), matLe);
+          le.position.set(xLe, 0.44, chieuRa * (chieuDaiCau * 0.5 - 3));
+          gC.add(le);
+          const vachBien = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, chieuDaiCau - 4), matVachTrang);
+          vachBien.position.set(xLe > 0 ? xLe - 0.55 : xLe + 0.55, 0.435, chieuRa * (chieuDaiCau * 0.5 - 3));
+          gC.add(vachBien);
+        });
+
+        // Vạch kẻ đường vàng nét đứt giữa 2 làn (28 vạch InstancedMesh)
+        const soVach = 28;
+        const instVach = new THREE.InstancedMesh(new THREE.BoxGeometry(0.32, 0.035, 2.5), new THREE.MeshBasicMaterial({ color: 0xfef08a }), soVach);
+        for (let d = 0; d < soVach; d++) {
+          dCau.position.set(0, 0.438, chieuRa * (d * 4.5));
+          dCau.rotation.set(0, 0, 0);
+          dCau.scale.set(1, 1, 1);
+          dCau.updateMatrix();
+          instVach.setMatrixAt(d, dCau.matrix);
         }
         instVach.instanceMatrix.needsUpdate = true;
         gC.add(instVach);
 
-        const instCotLanCan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 1.2, 0.28), taoVatLieuLP(0xffffff), 14);
-        const instTruBien = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 0.72, 2.8, 8), taoVatLieuLP(0x64748b), 12);
-        const cDoV100 = new THREE.Color(0xef4444), cTrV100 = new THREE.Color(0xffffff);
-        let iCotC = 0, iTruB = 0;
+        // Lan can bảo vệ sọc đỏ-trắng + Trụ bê tông cắm xuống biển + Cột đèn đường cao tốc (tự sáng ban đêm!)
+        const soKhoang = 15;
+        const instCotLanCan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 1.35, 0.28), taoVatLieuLP(0xffffff), soKhoang * 2);
+        const instTruBien = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.68, 0.92, 4.8, 8), taoVatLieuLP(0x64748b), (soKhoang - 1) * 2);
+        const soCotDenMoiBen = 10;
+        const instCotDen = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.14, 4.8, 6), taoVatLieuLP(0x475569), soCotDenMoiBen * 2);
+        const instTayDen = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 0.12, 0.12), taoVatLieuLP(0x475569), soCotDenMoiBen * 2);
+        const cDoV111 = new THREE.Color(0xef4444), cTrV111 = new THREE.Color(0xf8fafc);
+        const matBongDenCau = new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.45 });
+        const geoBongDenCau = new THREE.SphereGeometry(0.26, 7, 7);
+        let iCotC = 0, iTruB = 0, iDenC = 0;
         const matThanhNgang = taoVatLieuLP(0xf8fafc);
-        [-rongCau * 0.5 + 0.2, rongCau * 0.5 - 0.2].forEach(function (xCan) {
-          const thanhNgang = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, chieuDaiCau), matThanhNgang);
-          thanhNgang.position.set(xCan, 1.15, chieuRa * (chieuDaiCau * 0.5 - 3));
-          gC.add(thanhNgang);
+        [-rongCau * 0.5 + 0.18, rongCau * 0.5 - 0.18].forEach(function (xCan) {
+          const thanhNgangTren = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, chieuDaiCau), matThanhNgang);
+          thanhNgangTren.position.set(xCan, 1.32, chieuRa * (chieuDaiCau * 0.5 - 3));
+          const thanhNgangDuoi = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, chieuDaiCau), matThanhNgang);
+          thanhNgangDuoi.position.set(xCan, 0.85, chieuRa * (chieuDaiCau * 0.5 - 3));
+          gC.add(thanhNgangTren, thanhNgangDuoi);
 
-          for (let k = 0; k < 7; k++) {
-            const zTru = chieuRa * (k * 8.5);
-            dCauV100.position.set(xCan, 0.72, zTru);
-            dCauV100.rotation.set(0, 0, 0);
-            dCauV100.scale.set(1, 1, 1);
-            dCauV100.updateMatrix();
-            instCotLanCan.setMatrixAt(iCotC, dCauV100.matrix);
-            if (instCotLanCan.setColorAt) instCotLanCan.setColorAt(iCotC, k % 2 === 0 ? cDoV100 : cTrV100);
+          for (let k = 0; k < soKhoang; k++) {
+            const zTru = chieuRa * (k * 8.6);
+            dCau.position.set(xCan, 0.86, zTru);
+            dCau.rotation.set(0, 0, 0);
+            dCau.scale.set(1, 1, 1);
+            dCau.updateMatrix();
+            instCotLanCan.setMatrixAt(iCotC, dCau.matrix);
+            if (instCotLanCan.setColorAt) instCotLanCan.setColorAt(iCotC, k % 2 === 0 ? cDoV111 : cTrV111);
             iCotC++;
 
             if (k >= 1) {
-              dCauV100.position.set(xCan * 0.82, -1.25, zTru);
-              dCauV100.updateMatrix();
-              instTruBien.setMatrixAt(iTruB++, dCauV100.matrix);
+              dCau.position.set(xCan * 0.80, -2.05, zTru);
+              dCau.updateMatrix();
+              instTruBien.setMatrixAt(iTruB++, dCau.matrix);
             }
+          }
+          // Cột đèn đường dọc 2 bên cầu vượt biển
+          for (let dl = 0; dl < soCotDenMoiBen; dl++) {
+            const zDen = chieuRa * (10 + dl * 11.2);
+            dCau.position.set(xCan, 2.75, zDen);
+            dCau.rotation.set(0, 0, 0);
+            dCau.scale.set(1, 1, 1);
+            dCau.updateMatrix();
+            instCotDen.setMatrixAt(iDenC, dCau.matrix);
+
+            const huongVao = xCan > 0 ? -0.55 : 0.55;
+            dCau.position.set(xCan + huongVao, 5.1, zDen);
+            dCau.updateMatrix();
+            instTayDen.setMatrixAt(iDenC, dCau.matrix);
+            iDenC++;
+
+            const bongDen = new THREE.Mesh(geoBongDenCau, matBongDenCau);
+            bongDen.position.set(xCan + huongVao * 1.85, 4.92, zDen);
+            gC.add(bongDen);
+            TG3D.denDemMeshes.push(bongDen);
           }
         });
         instCotLanCan.instanceMatrix.needsUpdate = true;
         if (instCotLanCan.instanceColor) instCotLanCan.instanceColor.needsUpdate = true;
         instTruBien.instanceMatrix.needsUpdate = true;
-        gC.add(instCotLanCan, instTruBien);
+        instCotDen.instanceMatrix.needsUpdate = true;
+        instTayDen.instanceMatrix.needsUpdate = true;
+        gC.add(instCotLanCan, instTruBien, instCotDen, instTayDen);
 
-        // 3) Khung Cổng Chào & Biển Thông Báo Lớn 3D ở đầu đường vượt biển
-        const cotTrai = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.8, 10), taoVatLieuLP(0x475569));
-        cotTrai.position.set(-4.6, 3.4, 0);
-        const cotPhai = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.8, 10), taoVatLieuLP(0x475569));
-        cotPhai.position.set(4.6, 3.4, 0);
-        const xaNgang = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.42, 0.42), taoVatLieuLP(0x334155));
-        xaNgang.position.set(0, 6.5, 0);
+        // 4) Hai tháp cầu dây văng hoành tráng (tại 40m và 88m trên mặt biển) tạo điểm nhấn biểu tượng
+        const matThapCau = taoVatLieuLP(0xdc2626);
+        const matDayVang = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+        const geoDayVang = new THREE.CylinderGeometry(0.055, 0.055, 1, 5);
+        [40, 88].forEach(function (distThap) {
+          const zThap = chieuRa * distThap;
+          const thapG = new THREE.Group();
+          const trL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 15.2, 0.85), matThapCau); trL.position.set(-5.3, 7.6, 0);
+          const trR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 15.2, 0.85), matThapCau); trR.position.set(5.3, 7.6, 0);
+          const xa1 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.72, 0.72), matThapCau); xa1.position.set(0, 11.4, 0);
+          const xa2 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.62, 0.62), matThapCau); xa2.position.set(0, 14.5, 0);
+          const beL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.4), taoVatLieuLP(0x64748b)); beL.position.set(-5.3, -1.7, 0);
+          const beR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.4), taoVatLieuLP(0x64748b)); beR.position.set(5.3, -1.7, 0);
+          thapG.add(trL, trR, xa1, xa2, beL, beR);
+
+          // Đèn hàng không nhấp nháy trên đỉnh tháp cầu
+          [-5.3, 5.3].forEach(function (xD, iD) {
+            const denDinh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xef4444, emissiveIntensity: 1.0 }));
+            denDinh.position.set(xD, 15.45, 0);
+            denDinh.userData = { pha: distThap * 0.1 + iD * 1.5 };
+            TG3D.dsDenNhay.push(denDinh);
+            thapG.add(denDinh);
+          });
+
+          // Các dây cáp văng chéo từ đỉnh tháp xuống 2 bên thành cầu (nhẹ & cực đẹp!)
+          const capOffsets = [-16, -10, -5, 5, 10, 16];
+          [-5.1, 5.1].forEach(function (xSide) {
+            capOffsets.forEach(function (dzCap) {
+              const topY = 13.6 - Math.abs(dzCap) * 0.16;
+              const botY = 1.1;
+              const dy = topY - botY;
+              const len = Math.hypot(dy, dzCap);
+              const cap = new THREE.Mesh(geoDayVang, matDayVang);
+              cap.scale.set(1, len, 1);
+              cap.position.set(xSide, (topY + botY) * 0.5, dzCap * 0.5);
+              cap.rotation.x = Math.atan2(dzCap, dy);
+              thapG.add(cap);
+            });
+          });
+          thapG.position.set(0, 0, zThap);
+          gC.add(thapG);
+        });
+
+        // 5) Khung Cổng Chào & Biển Thông Báo Lớn 3D ở đầu đường vượt biển (0m)
+        const cotTrai = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.40, 7.2, 10), taoVatLieuLP(0x475569));
+        cotTrai.position.set(-5.3, 3.6, 0);
+        const cotPhai = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.40, 7.2, 10), taoVatLieuLP(0x475569));
+        cotPhai.position.set(5.3, 3.6, 0);
+        const xaNgang = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.44, 0.44), taoVatLieuLP(0x334155));
+        xaNgang.position.set(0, 6.85, 0);
 
         const dongPhuBien = daMo
-          ? (c.nhan || c.ten || "🚗 Sang vùng đất tiếp theo")
+          ? ((c.nhan || c.ten || "🚗 Sang vùng đất tiếp theo") + " • Cầu dài 120m")
           : ("🔒 Hạ Boss " + (bd.thuLinh ? bd.thuLinh.ten.replace(/^[^\s]+\s/, "") : "Map này") + " để mở rào chắn");
-        const texBien = taoBienBaoDuongVuotBienTexture("🚧 Khu di chuyển qua map tiếp theo bằng xe hơi", dongPhuBien, daMo);
+        const texBien = taoBienBaoDuongVuotBienTexture("🌉 Cầu Vượt Biển Cao Tốc (Đi bằng xe hơi)", dongPhuBien, daMo);
         const bienLon = new THREE.Mesh(
-          new THREE.BoxGeometry(9.6, 2.75, 0.32),
+          new THREE.BoxGeometry(10.2, 2.75, 0.32),
           new THREE.MeshBasicMaterial({ map: texBien })
         );
-        bienLon.position.set(0, 5.45, 0);
+        bienLon.position.set(0, 5.75, 0);
         bienLon.userData.opGoc = 1;
         TG3D.vatTheCheCam.push(bienLon);
 
         // Đèn tín hiệu 2 bên đầu cầu
-        [-4.6, 4.6].forEach(function (xo, idxL) {
+        [-5.3, 5.3].forEach(function (xo, idxL) {
           const denC = new THREE.Mesh(
-            new THREE.SphereGeometry(0.36, 10, 10),
+            new THREE.SphereGeometry(0.38, 10, 10),
             new THREE.MeshLambertMaterial({ color: mauTrangThai, emissive: mauTrangThai, emissiveIntensity: 0.9 })
           );
-          denC.position.set(xo, 7.05, 0);
+          denC.position.set(xo, 7.45, 0);
           denC.userData = { pha: idxL * 2.2 };
           TG3D.denDemMeshes.push(denC);
           TG3D.dsDenNhay.push(denC);
           gC.add(denC);
         });
 
-        // 4) Thanh rào chắn sọc đỏ-trắng (hạ xuống nếu chưa hạ Boss map hiện tại, nâng lên nếu đã mở)
+        // Thanh rào chắn sọc đỏ-trắng ở đầu cầu (hạ xuống nếu chưa hạ Boss, nâng thẳng lên nếu đã mở)
         const thanhChan = new THREE.Mesh(
-          new THREE.BoxGeometry(8.2, 0.28, 0.24),
+          new THREE.BoxGeometry(9.6, 0.28, 0.24),
           taoVatLieuLP(daMo ? 0x22c55e : 0xef4444, { emissive: daMo ? 0x16a34a : 0xdc2626, emissiveIntensity: 0.45 })
         );
         if (daMo) {
-          thanhChan.position.set(-4.3, 4.2, chieuRa * 4.5);
-          thanhChan.rotation.z = Math.PI / 2.2;
+          thanhChan.position.set(-5.0, 4.6, chieuRa * 3.0);
+          thanhChan.rotation.z = Math.PI / 2.15;
         } else {
-          thanhChan.position.set(0, 1.35, chieuRa * 4.5);
+          thanhChan.position.set(0, 1.45, chieuRa * 3.0);
         }
 
-        const vongTTc = taoVongTuongTac3D(3.2, 3.8, mauTrangThai, 0);
-        gC.add(cotTrai, cotPhai, xaNgang, bienLon, thanhChan, vongTTc);
-        gC.position.set(c.x, yC, c.z);
+        // 6) Cổng Chào Đích Đến phát sáng ở cuối cầu vượt biển (116m)
+        const zCongDich = chieuRa * (CAU_BIEN_DICH_V111 + 2);
+        const congDichG = new THREE.Group();
+        const cdL = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 8.0, 10), taoVatLieuLP(0x0ea5e9)); cdL.position.set(-5.3, 4.0, 0);
+        const cdR = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 8.0, 10), taoVatLieuLP(0x0ea5e9)); cdR.position.set(5.3, 4.0, 0);
+        const cdXa = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.55, 0.55), taoVatLieuLP(0x0284c7)); cdXa.position.set(0, 7.6, 0);
+        const tenDichGon = bdDich ? bdDich.ten : "Vùng Đất Mới";
+        const texDich = taoBienBaoDuongVuotBienTexture("🏁 CỔNG ĐẾN " + tenDichGon.toUpperCase(), "✨ Lái xe qua cổng để cập bến vùng đất mới!", true);
+        const bienDich = new THREE.Mesh(new THREE.BoxGeometry(10.4, 2.7, 0.34), new THREE.MeshBasicMaterial({ map: texDich }));
+        bienDich.position.set(0, 6.2, 0);
+        const vongCongDich = new THREE.Mesh(
+          new THREE.TorusGeometry(4.4, 0.24, 10, 32),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+        );
+        vongCongDich.position.set(0, 4.4, 0);
+        congDichG.add(cdL, cdR, cdXa, bienDich, vongCongDich);
+        congDichG.position.set(0, 0, zCongDich);
+
+        const vongTTc = taoVongTuongTac3D(3.4, 4.0, mauTrangThai, 0);
+        vongTTc.position.y = 0.46;
+        gC.add(cotTrai, cotPhai, xaNgang, bienLon, thanhChan, congDichG, vongTTc);
+        gC.position.set(c.x, 0, c.z);
         gC.userData = {
           daMo: daMo,
           bienMesh: bienMesh,
           songMeshes: songMeshes,
+          dsHaiAu: dsHaiAu,
+          vong: vongCongDich,
           chieuRa: chieuRa
         };
         nhom.add(gC);
@@ -12978,9 +13387,16 @@
       });
 
       // Cây viền đa kiểu theo chủ đề màn (tron, thong, kho, xuong_rong, tuyet, da) bằng InstancedMesh
+      const coCauBacV111 = (bd.congDichChuyen || []).some(c => c.huong === "bac" || c.z < 0);
+      const coCauNamV111 = (bd.congDichChuyen || []).some(c => c.huong === "nam" || c.z > 0);
       const dummy = TG3D.dummyObj, viTriCay = [];
-      for (let x = -65; x <= 65; x += 5.4) { if (Math.abs(x) >= 8.5) viTriCay.push([x, -77], [x, 77]); }
-      for (let z = -72; z <= 72; z += 5.6) viTriCay.push([-65, z], [65, z]);
+      for (let x = -65; x <= 65; x += 5.4) {
+        if (Math.abs(x) >= 10.5) {
+          viTriCay.push([x, coCauBacV111 ? -57.5 : -77]);
+          viTriCay.push([x, coCauNamV111 ? 57.5 : 77]);
+        }
+      }
+      for (let z = coCauBacV111 ? -54 : -72; z <= (coCauNamV111 ? 54 : 72); z += 5.6) viTriCay.push([-65, z], [65, z]);
       const geoThan = cq.cay === "xuong_rong" ? new THREE.CylinderGeometry(0.45, 0.52, 3.1, 7) : cq.cay === "da" ? new THREE.DodecahedronGeometry(1.15, 0) : new THREE.CylinderGeometry(0.28, 0.48, 2.4, 6);
       const geoTan = cq.cay === "tron" ? new THREE.IcosahedronGeometry(2.05, 1) : cq.cay === "thong" || cq.cay === "tuyet" ? new THREE.ConeGeometry(1.95, 4.4, 6) : cq.cay === "xuong_rong" ? new THREE.CylinderGeometry(0.26, 0.3, 1.35, 6) : cq.cay === "kho" ? new THREE.OctahedronGeometry(1.35, 0) : new THREE.ConeGeometry(1.35, 3.6, 5);
       // Cây 3 tầng tán đám mây 3 tông xanh hài hòa (#4F9A3F, #2F7A3A, #78B84A), cao vừa 1.8–3x nhân vật + vòng AO chân cây
@@ -13964,9 +14380,33 @@
       }
     }
 
-    function kiemTraVaCham3D(x, z) {
+    function kiemTraVaCham3D(x, z, tuyChon) {
       const bd = layBanDoHienTai();
-      if (x < -62 || x > 62 || z < -74 || z > 74) return true;
+      // V111: Hành lang lái xe trực tiếp trên Cầu Vượt Biển 3D dài 128m (có lan can bảo vệ chống rơi xuống biển & rào chắn Boss/Xe ở đầu cầu!)
+      const dsCauVc = (bd && Array.isArray(bd.congDichChuyen)) ? bd.congDichChuyen : [];
+      for (let i = 0; i < dsCauVc.length; i++) {
+        const c = dsCauVc[i];
+        const laBac = (c.huong === "bac" || c.z < 0);
+        const chieuRa = laBac ? -1 : 1;
+        const dCau = (z - c.z) * chieuRa;
+        if (dCau > 1.0 && dCau <= CAU_BIEN_DAI_V111 + 2) {
+          // 1) Lan can bảo vệ 2 bên cầu (tuyệt đối không rơi xuống biển!)
+          if (Math.abs(x - c.x) > CAU_BIEN_NUA_RONG_V111) return true;
+          // 2) Kiểm tra rào chắn đầu cầu (phải đang lái xe & đã hạ Boss nếu đi sang Map tiếp theo)
+          if (dCau >= 2.6) {
+            const kqDk = kiemTraDieuKienLenCauBienV111(c, !(tuyChon && tuyChon.imLang));
+            if (!kqDk.hopLe) return true;
+          }
+          // Trong lòng mặt cầu hợp lệ -> cho xe chạy bon bon ra giữa biển!
+          return false;
+        }
+      }
+      // Giữ giới hạn bờ biển an toàn trên đất liền (ngoài lối lên cầu)
+      const coCauBac = dsCauVc.some(c => c.huong === "bac" || c.z < 0);
+      const coCauNam = dsCauVc.some(c => c.huong === "nam" || c.z > 0);
+      const zMinDat = coCauBac ? -58.5 : -74;
+      const zMaxDat = coCauNam ? 58.5 : 74;
+      if (x < -62 || x > 62 || z < zMinDat || z > zMaxDat) return true;
       if (!oTrenCauGo(x, z, bd)) {
         for (let i = 0; i < bd.hoNuoc.length; i++) {
           const h = bd.hoNuoc[i];
@@ -14573,6 +15013,8 @@
         }
       }
 
+      const trenCauTruocDi = kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z);
+      const dangTrenCauBienV111 = Boolean(trenCauTruocDi && trenCauTruocDi.distTuDauCau >= 1.5);
       let _vxLaiXeV99 = 0, _vzLaiXeV99 = 0, _tocDoLaiXeV99 = 0, _chenhLaiXeV99 = 0;
       if (dangDi) {
         TG3D.thoiGianDungYen = 0;
@@ -14588,10 +15030,12 @@
           const stXe = xhNow.soHuu[xhNow.activeCarId], dXe = DU_LIEU_XE_HOI[xhNow.activeCarId];
           if (dXe && stXe.doBen > 0) {
             const pctBen = stXe.doBen / dXe.doBenToiDa;
-            hsXe = dXe.heSoTocDo * (pctBen < 0.25 ? 0.60 : 1.0);
-            stXe.doBen = Math.max(0, stXe.doBen - dt * 0.28);
+            // Trên cầu vượt biển cao tốc: tự tăng lực đẩy cao tốc +28% và giảm hao mòn 65% để lướt qua cầu cực đã (5-9s)
+            const heSoCaoTocCau = dangTrenCauBienV111 ? 1.28 : 1.0;
+            hsXe = dXe.heSoTocDo * (pctBen < 0.25 ? 0.65 : 1.0) * heSoCaoTocCau;
+            stXe.doBen = Math.max(dangTrenCauBienV111 ? 1 : 0, stXe.doBen - dt * (dangTrenCauBienV111 ? 0.10 : 0.28));
             if (Math.random() < 0.12) capNhatUiXeHoi();
-            if (stXe.doBen <= 0) {
+            if (stXe.doBen <= 0 && !dangTrenCauBienV111) {
               xhNow.dangLaiXe = false;
               capNhatMoHinhXeDangLai3D(); capNhatUiXeHoi();
               phatAmThanh("khong_hieu_qua");
@@ -14605,21 +15049,11 @@
         const xM = TRANG_THAI.viTri3D.x + vx * tocDo * dt, zM = TRANG_THAI.viTri3D.z + vz * tocDo * dt;
         if (!kiemTraVaCham3D(xM, TRANG_THAI.viTri3D.z)) TRANG_THAI.viTri3D.x = xM;
         if (!kiemTraVaCham3D(TRANG_THAI.viTri3D.x, zM)) TRANG_THAI.viTri3D.z = zM;
-        // V87: Tự động kiểm tra khi người chơi đi/lái xe lên Cầu Đường Vượt Biển nối 2 map
+        // V111: Chỉ chuyển map khi xe thực sự lái xuyên qua 114m cầu vượt biển tới Cổng Chào Đích Đến!
         if (!TRANG_THAI.dangChuyenCanh) {
-          const bdCau = layBanDoHienTai();
-          const dsCau = (bdCau && bdCau.congDichChuyen) ? bdCau.congDichChuyen : [];
-          for (let ic = 0; ic < dsCau.length; ic++) {
-            const cV87 = dsCau[ic];
-            const laBac = (cV87.huong === "bac" || cV87.z < 0);
-            const trongLanCau = Math.abs(TRANG_THAI.viTri3D.x - cV87.x) <= 5.2;
-            const quaRanhGioiCau = laBac
-              ? (TRANG_THAI.viTri3D.z <= cV87.z - 4.2)
-              : (TRANG_THAI.viTri3D.z >= cV87.z + 4.2);
-            if (trongLanCau && quaRanhGioiCau) {
-              kiemTraVaQuaCauVuotBienV87(cV87, true);
-              break;
-            }
+          const infoCauSau = kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z);
+          if (infoCauSau && infoCauSau.distTuDauCau >= CAU_BIEN_DICH_V111) {
+            kiemTraVaQuaCauVuotBienV87(infoCauSau.cau, true, true);
           }
         }
         let chenh = Math.atan2(vx, vz) - TRANG_THAI.viTri3D.goc;
@@ -14686,21 +15120,21 @@
         let kx = pxF - Math.sin(gF) * kcMucTieu;
         let kz = pzF - Math.cos(gF) * kcMucTieu;
         // Tránh kẹt xuyên vật thể / tường nhà: nếu điểm phía sau bị chắn, tìm vị trí mở gần nhất cách nhân vật >= 1.75m
-        if (kiemTraVaCham3D(kx, kz)) {
+        if (kiemTraVaCham3D(kx, kz, { imLang: true })) {
           const gocThu = [0.75, -0.75, 1.45, -1.45, 2.25, -2.25, Math.PI];
           for (let ai = 0; ai < gocThu.length; ai++) {
             const ang = gF + Math.PI + gocThu[ai];
             const tx = pxF + Math.sin(ang) * 1.85;
             const tz = pzF + Math.cos(ang) * 1.85;
-            if (!kiemTraVaCham3D(tx, tz)) { kx = tx; kz = tz; break; }
+            if (!kiemTraVaCham3D(tx, tz, { imLang: true })) { kx = tx; kz = tz; break; }
           }
         }
         const nxQ = TG3D.viTriQuaiDiTheo.x + (kx - TG3D.viTriQuaiDiTheo.x) * Math.min(1, dt * 5.2);
         const nzQ = TG3D.viTriQuaiDiTheo.z + (kz - TG3D.viTriQuaiDiTheo.z) * Math.min(1, dt * 5.2);
-        if (!kiemTraVaCham3D(nxQ, nzQ)) {
+        if (!kiemTraVaCham3D(nxQ, nzQ, { imLang: true })) {
           TG3D.viTriQuaiDiTheo.x = nxQ;
           TG3D.viTriQuaiDiTheo.z = nzQ;
-        } else if (!kiemTraVaCham3D(kx, kz)) {
+        } else if (!kiemTraVaCham3D(kx, kz, { imLang: true })) {
           TG3D.viTriQuaiDiTheo.x = kx;
           TG3D.viTriQuaiDiTheo.z = kz;
         }
@@ -14711,7 +15145,7 @@
           const dirX = distFP > 0.05 ? (dxFP / distFP) : -Math.sin(gF);
           const dirZ = distFP > 0.05 ? (dzFP / distFP) : -Math.cos(gF);
           const pxOut = pxF + dirX * 1.55, pzOut = pzF + dirZ * 1.55;
-          if (!kiemTraVaCham3D(pxOut, pzOut)) {
+          if (!kiemTraVaCham3D(pxOut, pzOut, { imLang: true })) {
             TG3D.viTriQuaiDiTheo.x = pxOut;
             TG3D.viTriQuaiDiTheo.z = pzOut;
           }
@@ -14725,15 +15159,30 @@
         if (TG3D.canhQuaiTrai && TG3D.canhQuaiPhai) { const dap = Math.sin(TG3D.thoiGianChay * 14) * 0.55; TG3D.canhQuaiTrai.rotation.z = dap; TG3D.canhQuaiPhai.rotation.z = -dap; }
       }
 
+      // V111: Cập nhật thanh tiến độ Cầu Vượt Biển, âm thanh gió biển, sương mù trong trẻo & bầu trời bám theo xe
+      const infoCauHienTai = kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z);
+      const dangLaiTrenCauV111 = Boolean(infoCauHienTai && infoCauHienTai.distTuDauCau >= 1.5);
+      capNhatHudTienDoCauBienV111(dangLaiTrenCauV111 ? infoCauHienTai : null);
+      if (typeof AudioEngine !== "undefined" && AudioEngine.updateBridgeAmbience) {
+        AudioEngine.updateBridgeAmbience(dangLaiTrenCauV111, Math.min(1.2, _tocDoLaiXeV99 / 18));
+      }
+      if (TG3D.suongMu && TG3D.suongMu.density !== undefined && TG3D.fogDensityGocV111) {
+        const mucFog = dangLaiTrenCauV111 ? (TG3D.fogDensityGocV111 * 0.62) : TG3D.fogDensityGocV111;
+        TG3D.suongMu.density += (mucFog - TG3D.suongMu.density) * Math.min(1, dt * 3.2);
+      }
+      if (TG3D.bauTroiMesh) {
+        TG3D.bauTroiMesh.position.set(TRANG_THAI.viTri3D.x * 0.65, 0, TRANG_THAI.viTri3D.z * 0.65);
+      }
+
       // V72: Hỗ trợ 2 chế độ Camera ('third_person' 360° <-> 'top_down' 58° cổ điển) với lerp 0.4s
       const laTopDownCam = TRANG_THAI.cameraMode === "top_down";
       const P_MIN = (5 * Math.PI) / 180, P_MAX = (75 * Math.PI) / 180;
       const yaw = laTopDownCam ? 0 : (TG3D.cameraYaw || 0);
       TG3D.gocCamera = yaw;
       const pitch = laTopDownCam ? ((58 * Math.PI) / 180) : Math.max(P_MIN, Math.min(P_MAX, TG3D.cameraPitch || 0.36));
-      const heightOffset = laTopDownCam ? 0.8 : 1.55;
+      const heightOffset = laTopDownCam ? 0.8 : (dangLaiTrenCauV111 ? 1.85 : 1.55);
       const zoomScale = Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5)) / 7.5;
-      let dist = laTopDownCam ? (25.5 * zoomScale) : Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5));
+      let dist = laTopDownCam ? (25.5 * zoomScale) : (Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5)) + (dangLaiTrenCauV111 ? 1.55 : 0));
 
       const sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
       const cosPitch = Math.cos(pitch), sinPitch = Math.sin(pitch);
@@ -14787,12 +15236,26 @@
 
       for (let i = 0; i < TG3D.dsCongMesh.length; i++) {
         const c = TG3D.dsCongMesh[i];
-        if (!trong60m(c.position.x, c.position.z)) continue;
+        const ganHoacTrenCau = dangLaiTrenCauV111 || trong60m(c.position.x, c.position.z);
+        if (!ganHoacTrenCau) continue;
         if (c.userData.vong) c.userData.vong.rotation.z += dt * (c.userData.daMo ? 1.8 : 0.4);
         if (Array.isArray(c.userData.songMeshes)) {
           for (let j = 0; j < c.userData.songMeshes.length; j++) {
             const sm = c.userData.songMeshes[j];
-            sm.position.z = sm.userData.zGoc + Math.sin(TG3D.thoiGianChay * 1.9 + sm.userData.pha) * 1.1;
+            sm.position.z = sm.userData.zGoc + Math.sin(TG3D.thoiGianChay * 1.9 + sm.userData.pha) * 1.35;
+          }
+        }
+        if (Array.isArray(c.userData.dsHaiAu)) {
+          for (let h = 0; h < c.userData.dsHaiAu.length; h++) {
+            const ha = c.userData.dsHaiAu[h], uH = ha.userData;
+            const angH = TG3D.thoiGianChay * uH.tocDo + uH.pha;
+            ha.position.x = uH.tamX + Math.cos(angH) * uH.bk;
+            ha.position.z = uH.tamZ + Math.sin(angH) * uH.bk;
+            ha.position.y = uH.yGoc + Math.sin(angH * 1.7) * 0.65;
+            ha.rotation.y = -angH;
+            const dapH = Math.sin(TG3D.thoiGianChay * 9.5 + uH.pha) * 0.48;
+            if (uH.cL) uH.cL.rotation.z = dapH;
+            if (uH.cR) uH.cR.rotation.z = -dapH;
           }
         }
       }
@@ -15245,12 +15708,55 @@
       return laThietBiDiDong() ? 45 : 60;
     }
 
+    // V110: Hàm giải phóng tập trung toàn bộ trạng thái cảm ứng (Joystick + Xoay Camera + Pinch) & tự mở khóa điều khiển 3D
+    function resetDieuKhienVaCamera3D(tuyChon = {}) {
+      if (typeof TG3D !== "undefined") {
+        if (TG3D.joystick) {
+          TG3D.joystick.dangKeo = false;
+          TG3D.joystick.idCham = null;
+          TG3D.joystick.touchId = null;
+          TG3D.joystick.dx = 0;
+          TG3D.joystick.dy = 0;
+        }
+        if (TG3D.xoayCam) {
+          TG3D.xoayCam.dangKeo = false;
+          TG3D.xoayCam.idCham = null;
+          TG3D.xoayCam.cameraTouchId = null;
+          TG3D.xoayCam.pinchDistCu = null;
+          TG3D.xoayCam.lastTouchTs = 0;
+        }
+        if (tuyChon && tuyChon.xoaPhim) TG3D.phimBam = {};
+        TG3D._mocDangChuyenCanhV110 = 0;
+      }
+      if (typeof elNutJoystick !== "undefined" && elNutJoystick) {
+        elNutJoystick.style.transform = "translate(0, 0)";
+      }
+      if (tuyChon && tuyChon.moKhoaCanh && typeof TRANG_THAI !== "undefined") {
+        if (typeof TG3D === "undefined" || !TG3D.suKienHlvChay) {
+          TRANG_THAI.dangChuyenCanh = false;
+          TRANG_THAI.dangLucSoatBui = false;
+        }
+      }
+    }
+
     function vongLap3D(tg) {
       if (!TG3D.dangChay) return;
       // Đóng băng hoàn toàn thế giới 3D khi ẩn tab, vào trận đấu Battle, hoặc đang mở bất kỳ modal phụ nào
       if (document.hidden || TRANG_THAI.manHienTai !== "ban_do" || dangMoBatKyModal()) {
         tamDungVongLap3D();
         return;
+      }
+      // V110 Failsafe: Khi đang ở bản đồ tự do và không mở modal nào, không bao giờ để cờ chuyển cảnh/camera bị kẹt mãi
+      if (TRANG_THAI.dangChuyenCanh && !TG3D.suKienHlvChay) {
+        if (!TG3D._mocDangChuyenCanhV110) TG3D._mocDangChuyenCanhV110 = tg;
+        else if ((tg - TG3D._mocDangChuyenCanhV110) > 3500) {
+          TRANG_THAI.dangChuyenCanh = false;
+          TRANG_THAI.dangLucSoatBui = false;
+          TG3D._mocDangChuyenCanhV110 = 0;
+          resetDieuKhienVaCamera3D();
+        }
+      } else {
+        TG3D._mocDangChuyenCanhV110 = 0;
       }
       TG3D.idKhungHinh = requestAnimationFrame(vongLap3D);
       const targetFps = layGioiHanFpsMucTieu();
@@ -15277,7 +15783,10 @@
       }
     }
     function batVongLap3D() {
-      if (document.hidden || !TG3D.daKhoiTaoEngine || !TG3D.hoTroWebGL || TG3D.dangChay || TRANG_THAI.manHienTai !== "ban_do" || dangMoBatKyModal()) return;
+      if (document.hidden || !TG3D.daKhoiTaoEngine || !TG3D.hoTroWebGL || TRANG_THAI.manHienTai !== "ban_do" || dangMoBatKyModal()) return;
+      // V110: Tự động giải phóng mọi ngón tay "ma" & mở khóa camera mỗi khi quay về thế giới mở từ Modal / Battle / Gacha / Nhà / Gara / LAN
+      resetDieuKhienVaCamera3D({ moKhoaCanh: true });
+      if (TG3D.dangChay) return;
       TG3D.dangChay = true;
       TG3D.thoiDiemCuoi = performance.now();
       TG3D.thoiDiemRenderCuoi = 0;
@@ -15287,8 +15796,9 @@
       TG3D.dangChay = false;
       if (TG3D.idKhungHinh) { cancelAnimationFrame(TG3D.idKhungHinh); TG3D.idKhungHinh = null; }
       TG3D.thoiDiemRenderCuoi = 0;
-      TG3D.joystick.dangKeo = false; TG3D.joystick.dx = 0; TG3D.joystick.dy = 0;
-      if (elNutJoystick) elNutJoystick.style.transform = "translate(0, 0)";
+      if (typeof capNhatHudTienDoCauBienV111 === "function") capNhatHudTienDoCauBienV111(null);
+      if (typeof AudioEngine !== "undefined" && AudioEngine.stopBridgeAmbience) AudioEngine.stopBridgeAmbience();
+      resetDieuKhienVaCamera3D({ xoaPhim: true });
     }
     function capNhatKichThuoc3D() {
       if (!TG3D.daKhoiTaoEngine || !TG3D.renderer || !TG3D.camera) return;
@@ -18018,9 +18528,7 @@
       TRANG_THAI.laTranThap = false;
       TRANG_THAI.dangSanZombieDemV89 = null;
       if (typeof TG3D !== "undefined") {
-        TG3D.phimBam = {};
-        if (TG3D.joystick) { TG3D.joystick.dangGiu = false; TG3D.joystick.pointerId = null; TG3D.joystick.dx = 0; TG3D.joystick.dy = 0; }
-        if (TG3D.xoayCam) { TG3D.xoayCam.dangGiu = false; TG3D.xoayCam.pointerId = null; }
+        resetDieuKhienVaCamera3D({ xoaPhim: true, moKhoaCanh: true });
         // Đẩy các Zombie ban đêm ra xa điểm hồi sinh để không bị đánh chặn ngay khi vừa về Trạm
         if (Array.isArray(TG3D.dsZombieDem)) {
           TG3D.dsZombieDem.forEach(z => {
@@ -18988,8 +19496,26 @@
     }
 
     function dongTatCaModal() {
-      [elModalMenu, elModalTuiMap, elModalCuaHang, elModalThuLinh, elModalNpc, elModalTienHoa, elModalXacNhan, elModalDoiQuai, elModalTuiTran, elModalGoiYFps, elModalOLuu, elModalBanDoTG, elModalSaoLuu, elModalHocChieu, elModalNhiemVu, elModalSoQuai, elModalThanhTuu, elModalCaiDat, elModalHuongDan, elModalGioiThieu, document.getElementById("modal-man-moi-mo"), document.getElementById("modal-chien-thang-man"), document.getElementById("modal-ket-thuc-game"), document.getElementById("modal-thuc-tinh"), document.getElementById("modal-gacha-v92"), document.getElementById("modal-xe-hoi-v87"), document.getElementById("modal-nha-cua-toi"), document.getElementById("modal-dem-19h-v89"), document.getElementById("modal-cloud-auth")].forEach(m => m && m.classList.add("an"));
+      [
+        elModalMenu, elModalTuiMap, elModalCuaHang, elModalThuLinh, elModalNpc, elModalTienHoa, elModalXacNhan,
+        elModalDoiQuai, elModalTuiTran, elModalGoiYFps, elModalOLuu, elModalBanDoTG, elModalSaoLuu, elModalHocChieu,
+        elModalNhiemVu, elModalSoQuai, elModalThanhTuu, elModalCaiDat, elModalHuongDan, elModalGioiThieu,
+        document.getElementById("modal-man-moi-mo"), document.getElementById("modal-chien-thang-man"),
+        document.getElementById("modal-ket-thuc-game"), document.getElementById("modal-thuc-tinh"),
+        document.getElementById("modal-gacha-v92"), document.getElementById("modal-xe-hoi-v87"),
+        document.getElementById("modal-gara-xe"), document.getElementById("modal-nha-cua-toi"),
+        document.getElementById("modal-dem-19h-v89"), document.getElementById("modal-kho-pc"),
+        document.getElementById("modal-cho-pokemon"), document.getElementById("modal-trai-giu-tre"),
+        document.getElementById("modal-thap-chien-dau"), document.getElementById("modal-che-tao"),
+        document.getElementById("modal-tu-do"), document.getElementById("modal-cam-nang"),
+        document.getElementById("modal-trieu-hoi-ht"), document.getElementById("modal-bang-khac-he"),
+        document.getElementById("modal-tuy-bien-nv"), document.getElementById("modal-the-ho-so"),
+        document.getElementById("modal-dau-doi-2v2"), document.getElementById("modal-gan-trang-bi"),
+        document.getElementById("modal-relearner"), document.getElementById("modal-cloud-auth"),
+        document.getElementById("modal-cloud-merge")
+      ].forEach(m => m && m.classList.add("an"));
       if (typeof window.LAN_MP !== "undefined" && window.LAN_MP.onCloseAllModals) window.LAN_MP.onCloseAllModals();
+      resetDieuKhienVaCamera3D({ moKhoaCanh: true });
     }
     // Ủy quyền sự kiện cho các nút đóng [data-dong-modal] (kể cả các modal khai báo sau thẻ <script> như Gacha/Nhà/Xe)
     document.addEventListener("click", function (ev) {
@@ -19000,6 +19526,7 @@
       if (m && !m.classList.contains("an")) {
         phatAmThanh("bam_nut");
         m.classList.add("an");
+        resetDieuKhienVaCamera3D({ moKhoaCanh: true });
         if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal()) batVongLap3D();
       }
     });
@@ -19033,7 +19560,9 @@
           capNhatMauQuaiDiTheo();
           if (typeof capNhatMoHinhXeDangLai3D === "function") capNhatMoHinhXeDangLai3D();
         }
-        capNhatKichThuoc3D(); capNhatThanhTrangThaiBanDo(); batVongLap3D();
+        capNhatKichThuoc3D(); capNhatThanhTrangThaiBanDo();
+        resetDieuKhienVaCamera3D({ xoaPhim: true, moKhoaCanh: true });
+        batVongLap3D();
         if (DA_CHAM_LAN_DAU) batNhacNenBanDo(TRANG_THAI.banDoHienTai);
       }
     }
@@ -22025,25 +22554,29 @@
       (ud.denHauMats || []).forEach(m => m.color.setHex(batDenHau ? 0xff1e27 : (canBatPha ? 0xb91c1c : 0x5c1414)));
       (ud.denHauGlows || []).forEach(gl => { gl.material.opacity = batDenHau ? 0.72 : (canBatPha ? 0.22 : 0); });
 
-      // 5) Mở rộng Camera FOV động (60° -> 68°–72°) & hiệu ứng Luồng gió trắng tốc độ cao hai bên mép màn hình
+      const px = TRANG_THAI.viTri3D.x, pz = TRANG_THAI.viTri3D.z, py = info.yNV || 0;
+      const bdNow = layBanDoHienTai();
+      const infoCauVfx = typeof kiemTraTrenCauVuotBienV111 === "function" ? kiemTraTrenCauVuotBienV111(px, pz, bdNow) : null;
+      const trenCauBien = Boolean(infoCauVfx && infoCauVfx.distTuDauCau >= 1.5);
+      // 5) Mở rộng Camera FOV động (60° -> 68°–75° khi lướt trên Cầu Vượt Biển!) & hiệu ứng Luồng gió trắng tốc độ cao hai bên mép màn hình
       if (TG3D.camera && !info.laTopDown) {
-        const fovMax = ud.carId === "xe_rolls_royce" ? 72 : (ud.carId === "xe_cao_cap" ? 70 : 66);
-        const fovMucTieu = 60 + Math.max(0, (tiLeTocDo - 0.35) / 0.65) * (fovMax - 60);
+        const fovMax = (ud.carId === "xe_rolls_royce" ? 72 : (ud.carId === "xe_cao_cap" ? 70 : 66)) + (trenCauBien ? 4.5 : 0);
+        const fovMucTieu = (trenCauBien ? 63 : 60) + Math.max(0, (tiLeTocDo - 0.30) / 0.70) * (fovMax - (trenCauBien ? 63 : 60));
         if (Math.abs(fovMucTieu - TG3D.camera.fov) > 0.04) {
           TG3D.camera.fov += (fovMucTieu - TG3D.camera.fov) * Math.min(1, dt * 5.5);
           TG3D.camera.updateProjectionMatrix();
         }
       }
       if (elGioTocDo) {
-        const hienGio = (!dangGiamChuyenDong() && tiLeTocDo > 0.72 && dXe.heSoTocDo >= 1.8)
-          ? Math.min(0.88, (tiLeTocDo - 0.72) * 3.1)
+        const nguongGio = trenCauBien ? 0.55 : 0.72;
+        const hienGio = (!dangGiamChuyenDong() && tiLeTocDo > nguongGio && (trenCauBien || dXe.heSoTocDo >= 1.8))
+          ? Math.min(0.88, (tiLeTocDo - nguongGio) * 2.8)
           : 0;
         elGioTocDo.style.opacity = hienGio.toFixed(2);
         elGioTocDo.classList.toggle("rolls-aura", ud.carId === "xe_rolls_royce");
       }
 
       // 6) Hệ thống hạt 3D theo Địa hình (Đất/Cỏ vs Cầu Vượt Biển), Boost/Drift & Cảnh báo Độ bền xe (Zero-GC _TEMP_V100.v3)
-      const px = TRANG_THAI.viTri3D.x, pz = TRANG_THAI.viTri3D.z, py = info.yNV || 0;
       const gCar = TRANG_THAI.viTri3D.goc || 0;
       const cosG = Math.cos(gCar), sinG = Math.sin(gCar);
       const vTmpCar = damBaoTempV100() ? _TEMP_V100.v3 : { x: 0, y: 0, z: 0, set(a, b, c) { this.x = a; this.y = b; this.z = c; return this; } };
@@ -22053,8 +22586,6 @@
         pz - lx * sinG + lz * cosG
       );
 
-      const bdNow = layBanDoHienTai();
-      const trenCauBien = Math.abs(px) <= 6.2 && (pz <= -42 || pz >= 42);
       const ganHoNuoc = (bdNow && Array.isArray(bdNow.hoNuoc)) && bdNow.hoNuoc.some(h => {
         const nx = (px - h.x) / ((h.rx || 5) + 1.8), nz = (pz - h.z) / ((h.rz || 5) + 1.8);
         return (nx * nx + nz * nz) < 1.05;
@@ -22238,6 +22769,12 @@
         if (typeof AudioEngine !== "undefined" && AudioEngine.startCarEngine) AudioEngine.startCarEngine(curId);
         hienThongBaoNoi(`🚗 Đã lên ${curData.ten} (Tốc độ ×${curData.heSoTocDo})!`);
       } else {
+        const dangGiuaCau = typeof kiemTraTrenCauVuotBienV111 === "function" ? kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z) : null;
+        if (dangGiuaCau && dangGiuaCau.distTuDauCau > 4.5) {
+          phatAmThanh("khong_hieu_qua");
+          hienThongBaoNoi("⚠️ Đang chạy trên Cầu Vượt Biển cao tốc! Hãy lái vào bờ hoặc qua hết cầu rồi mới xuống xe.");
+          return;
+        }
         xh.dangLaiXe = false;
         if (typeof AudioEngine !== "undefined" && AudioEngine.stopCarEngine) AudioEngine.stopCarEngine();
         phatAmThanh("bam_nut");
@@ -22245,6 +22782,7 @@
       }
       capNhatMoHinhXeDangLai3D();
       capNhatUiXeHoi();
+      resetDieuKhienVaCamera3D({ moKhoaCanh: true });
       autoSaveGame("doi_trang_thai_xe");
     }
 
@@ -22585,29 +23123,12 @@
       auto:      "🔄 Tự động"
     };
 
-    function apDungHuongManHinhV73(thuKhoaGoc = true) {
-      const mode = ["portrait", "landscape", "auto"].includes(TRANG_THAI.screenOrientation) ? TRANG_THAI.screenOrientation : "auto";
-      try { localStorage.setItem(KHOA_LUU_HUONG_MAN, mode); } catch (_) {}
-
-      // 1) Thử Screen Orientation API gốc (khi mở PWA / toàn màn hình)
-      if (thuKhoaGoc && typeof screen !== "undefined" && screen.orientation) {
-        try {
-          if (mode === "portrait" && typeof screen.orientation.lock === "function") {
-            Promise.resolve(screen.orientation.lock("portrait")).catch(() => {});
-          } else if (mode === "landscape" && typeof screen.orientation.lock === "function") {
-            Promise.resolve(screen.orientation.lock("landscape")).catch(() => {});
-          } else if (mode === "auto" && typeof screen.orientation.unlock === "function") {
-            screen.orientation.unlock();
-          }
-        } catch (_) {}
-      }
-
-      // 2) Tính hướng hiển thị thực tế & CSS Rotation Fallback cho Safari iOS / trình duyệt không khóa xoay gốc
+    function capNhatTrangThaiCssXoayV110(mode) {
       const winW = window.innerWidth || 480, winH = window.innerHeight || 800;
       const thietBiDangNgang = winW > winH;
-      const laDienThoaiNho = Math.min(winW, winH) <= 560;
       const muonNgang = mode === "landscape" || (mode === "auto" && thietBiDangNgang);
-      const canXoayCss90 = laDienThoaiNho && ((mode === "landscape" && !thietBiDangNgang) || (mode === "portrait" && thietBiDangNgang));
+      // Fallback xoay CSS 90° bất cứ khi nào người chơi chủ động chọn hướng ngược với khung hiện tại (kể cả điện thoại màn lớn, iOS Safari hoặc trình duyệt từ chối orientation.lock)
+      const canXoayCss90 = (mode === "landscape" && !thietBiDangNgang) || (mode === "portrait" && thietBiDangNgang);
 
       if (document.body) {
         document.body.classList.toggle("huong-ngang", muonNgang);
@@ -22626,8 +23147,48 @@
       document.querySelectorAll("[data-seg-huong]").forEach(btn => {
         btn.classList.toggle("dang-chon", btn.dataset.segHuong === mode);
       });
+      return { thietBiDangNgang, muonNgang, canXoayCss90 };
+    }
 
-      // Cập nhật tỷ lệ Camera 3D ngay lập tức & đồng bộ lại sau 150ms / 350ms để khớp hiệu ứng xoay trình duyệt mobile
+    function apDungHuongManHinhV73(thuKhoaGoc = true) {
+      const mode = ["portrait", "landscape", "auto"].includes(TRANG_THAI.screenOrientation) ? TRANG_THAI.screenOrientation : "auto";
+      try { localStorage.setItem(KHOA_LUU_HUONG_MAN, mode); } catch (_) {}
+
+      // Reset ngay toàn bộ cảm ứng đang chạm để không bao giờ bị lệch trục Joystick/Camera giữa lúc xoay
+      if (typeof resetDieuKhienVaCamera3D === "function") resetDieuKhienVaCamera3D();
+
+      // 1) Áp dụng ngay lập tức giao diện & CSS Rotation Fallback để phản hồi tức thì (không bao giờ đơ nút Xoay)
+      const st = capNhatTrangThaiCssXoayV110(mode);
+
+      // 2) Thử xin Fullscreen (trên thiết bị cảm ứng) + Screen Orientation API gốc với try/catch thông minh
+      if (thuKhoaGoc && typeof screen !== "undefined" && screen.orientation) {
+        (async () => {
+          try {
+            if (mode === "auto") {
+              if (typeof screen.orientation.unlock === "function") screen.orientation.unlock();
+            } else {
+              const dangKhopGoc = (mode === "landscape") === st.thietBiDangNgang;
+              if (!dangKhopGoc && typeof laThietBiDiDong === "function" && laThietBiDiDong() && !document.fullscreenElement && document.documentElement && typeof document.documentElement.requestFullscreen === "function") {
+                try { await document.documentElement.requestFullscreen(); } catch (_) {}
+              }
+              if (typeof screen.orientation.lock === "function") {
+                await screen.orientation.lock(mode);
+              }
+            }
+          } catch (_) {
+            // Trình duyệt / iOS Safari / chính sách bảo mật từ chối -> tự động giữ nguyên chế độ xoay CSS 90° + chuyển đổi trục cảm ứng
+          } finally {
+            // Đồng bộ lại sau khi hệ điều hành xoay thật (nếu thành công, ep-xoay-90 tự động tắt để không xoay chồng 2 lần)
+            const curMode = ["portrait", "landscape", "auto"].includes(TRANG_THAI.screenOrientation) ? TRANG_THAI.screenOrientation : "auto";
+            capNhatTrangThaiCssXoayV110(curMode);
+            if (typeof resetDieuKhienVaCamera3D === "function") resetDieuKhienVaCamera3D();
+            capNhatKichThuoc3D();
+            if (typeof veMiniMap === "function") veMiniMap(true);
+          }
+        })();
+      }
+
+      // 3) Cập nhật tỷ lệ Camera 3D ngay lập tức & đồng bộ lại sau 150ms / 350ms để khớp hiệu ứng xoay trình duyệt mobile
       requestAnimationFrame(() => {
         capNhatKichThuoc3D();
         if (typeof veMiniMap === "function") veMiniMap(true);
@@ -22637,12 +23198,13 @@
     }
 
     function chuyenCheDoHuongManHinh() {
-      const thuTu = ["auto", "portrait", "landscape"];
-      const idx = thuTu.indexOf(TRANG_THAI.screenOrientation || "auto");
-      TRANG_THAI.screenOrientation = thuTu[(idx + 1) % thuTu.length];
+      // Đảo trực tiếp giữa Dọc <-> Ngang so với hướng đang hiển thị để mỗi lần bấm nút Xoay đều xoay tức thì, không bị "bấm hụt" từ Auto -> Dọc
+      const dangHienThiNgang = Boolean(document.body && document.body.classList.contains("huong-ngang"));
+      const cheDoMoi = dangHienThiNgang ? "portrait" : "landscape";
+      TRANG_THAI.screenOrientation = cheDoMoi;
       phatAmThanh("bam_nut");
       apDungHuongManHinhV73(true);
-      hienThongBaoNoi(`Chế độ màn hình: ${NHAN_HUONG_MAN[TRANG_THAI.screenOrientation]}`);
+      hienThongBaoNoi(cheDoMoi === "landscape" ? "🖥️ Đã xoay sang Màn hình Ngang!" : "📱 Đã xoay sang Màn hình Dọc!");
       autoSaveGame("doi_huong_man_hinh");
     }
 
@@ -22699,14 +23261,23 @@
         TG3D.joystick.dy = ny;
       }
       function resetJoystickVaCam() {
+        resetDieuKhienVaCamera3D();
+        joystickRectCache = null;
+      }
+      function touchConTonTai(touchList, id) {
+        if (id === null || id === undefined || !touchList) return false;
+        for (let i = 0; i < touchList.length; i++) {
+          if (touchList[i].identifier === id) return true;
+        }
+        return false;
+      }
+      function resetRiengJoystick() {
         TG3D.joystick.dangKeo = false;
         TG3D.joystick.idCham = null;
+        TG3D.joystick.touchId = null;
         TG3D.joystick.dx = 0;
         TG3D.joystick.dy = 0;
         if (elNutJoystick) elNutJoystick.style.transform = "translate(0, 0)";
-        TG3D.xoayCam.cameraTouchId = null;
-        TG3D.xoayCam.dangKeo = false;
-        joystickRectCache = null;
       }
       elVungJoystick.addEventListener("pointerdown", e => {
         e.preventDefault();
@@ -22717,17 +23288,42 @@
         try { elVungJoystick.setPointerCapture(e.pointerId); } catch (_) {}
         capNhatJoystick(e.clientX, e.clientY);
       });
-      elVungJoystick.addEventListener("touchstart", () => { lamMoiTamJoystick(); }, { passive: true });
+      elVungJoystick.addEventListener("touchstart", e => {
+        lamMoiTamJoystick();
+        if (TG3D.joystick.touchId !== null && !touchConTonTai(e.touches, TG3D.joystick.touchId)) {
+          TG3D.joystick.touchId = null;
+        }
+        if (TG3D.joystick.touchId === null && e.changedTouches && e.changedTouches.length > 0) {
+          TG3D.joystick.touchId = e.changedTouches[0].identifier;
+        }
+      }, { passive: true });
       elVungJoystick.addEventListener("pointermove", e => { if (TG3D.joystick.dangKeo && e.pointerId === TG3D.joystick.idCham) capNhatJoystick(e.clientX, e.clientY); });
       function thaJ(e) {
-        if (!TG3D.joystick.dangKeo || (e && e.pointerId !== undefined && e.pointerId !== TG3D.joystick.idCham)) return;
-        TG3D.joystick.dangKeo = false;
-        TG3D.joystick.idCham = null;
-        TG3D.joystick.dx = 0;
-        TG3D.joystick.dy = 0;
-        elNutJoystick.style.transform = "translate(0, 0)";
+        if (!TG3D.joystick.dangKeo) {
+          if (e && e.type === "pointercancel") resetRiengJoystick();
+          return;
+        }
+        if (e && e.pointerId !== undefined && TG3D.joystick.idCham !== null && e.pointerId !== TG3D.joystick.idCham) return;
+        resetRiengJoystick();
       }
-      elVungJoystick.addEventListener("pointerup", thaJ); elVungJoystick.addEventListener("pointercancel", thaJ);
+      elVungJoystick.addEventListener("pointerup", thaJ);
+      elVungJoystick.addEventListener("pointercancel", thaJ);
+      window.addEventListener("pointerup", e => {
+        thaJ(e);
+        if (TG3D.xoayCam.dangKeo && (TG3D.xoayCam.idCham === null || e.pointerId === TG3D.xoayCam.idCham)) {
+          TG3D.xoayCam.dangKeo = false;
+          TG3D.xoayCam.idCham = null;
+        }
+      });
+      window.addEventListener("pointercancel", e => {
+        thaJ(e);
+        if (e.pointerType === "touch") {
+          TG3D.xoayCam.cameraTouchId = null;
+          TG3D.xoayCam.pinchDistCu = null;
+        }
+        TG3D.xoayCam.dangKeo = false;
+        TG3D.xoayCam.idCham = null;
+      });
 
       const PITCH_MIN = (5 * Math.PI) / 180, PITCH_MAX = (75 * Math.PI) / 180;
       function capNhatGocXoayCamera(dx, dy) {
@@ -22742,60 +23338,98 @@
       }
 
       function laPhanTuNutDieuKhien(target) {
-        return Boolean(target && target.closest && target.closest("button, input, select, textarea, a, .hop-modal, #cum-nut-hanh-dong-phai, .vung-joystick, .hang-nut-map-3d, .hud-tren-3d"));
+        return Boolean(target && target.closest && target.closest("button, input, select, textarea, a, .hop-modal, .lop-phu-modal, .vung-joystick, .khung-minimap, .the-theo-doi-nv, .thanh-trang-thai-3d"));
       }
 
-      // Multi-touch độc lập trên vùng 3D/canvas (vừa kéo Joystick trái vừa vuốt xoay camera 360° ở nửa phải mà không vô tình bấm nút)
-      let pinchDistCu = null;
+      // Multi-touch độc lập trên vùng 3D/canvas (Stale Touch Failsafe chống kẹt ngón tay "ma" + giữ Joystick trái vẫn xoay Camera phải mượt)
       elKhung3D.addEventListener("touchstart", e => {
         if (laPhanTuNutDieuKhien(e.target)) return;
-        if (e.touches.length === 2) {
-          pinchDistCu = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        // Stale Touch Failsafe: kiểm tra ID ngón tay cũ còn thực sự tồn tại trong e.touches không -> nếu không còn lập tức giải phóng
+        if (TG3D.xoayCam.cameraTouchId !== null && !touchConTonTai(e.touches, TG3D.xoayCam.cameraTouchId)) {
+          TG3D.xoayCam.cameraTouchId = null;
+          TG3D.xoayCam.dangKeo = false;
+        }
+        if (TG3D.joystick.touchId !== null && !touchConTonTai(e.touches, TG3D.joystick.touchId)) {
+          resetRiengJoystick();
+        }
+        // Chỉ Pinch-Zoom khi KHÔNG giữ Joystick và có đúng 2 ngón trên vùng 3D
+        if (!TG3D.joystick.dangKeo && e.touches.length === 2) {
+          TG3D.xoayCam.pinchDistCu = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
           return;
         }
+        TG3D.xoayCam.pinchDistCu = null;
         if (TG3D.xoayCam.cameraTouchId === null && e.changedTouches && e.changedTouches.length > 0) {
           for (let i = 0; i < e.changedTouches.length; i++) {
             const t = e.changedTouches[i];
-            if (TG3D.joystick.dangKeo && t.identifier === TG3D.joystick.idCham) continue;
+            if (TG3D.joystick.touchId !== null && t.identifier === TG3D.joystick.touchId) continue;
             TG3D.xoayCam.cameraTouchId = t.identifier;
             TG3D.xoayCam.xCu = t.clientX;
             TG3D.xoayCam.yCu = t.clientY;
+            TG3D.xoayCam.lastTouchTs = performance.now();
             break;
           }
         }
       }, { passive: true });
       elKhung3D.addEventListener("touchmove", e => {
-        if (e.touches.length === 2 && pinchDistCu) {
-          const dMoi = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-          TG3D.cameraDistance = Math.max(4, Math.min(12, TG3D.cameraDistance * (pinchDistCu / Math.max(10, dMoi))));
-          pinchDistCu = dMoi;
+        if (!e.touches || e.touches.length === 0) {
+          resetJoystickVaCam();
           return;
         }
-        if (TG3D.xoayCam.cameraTouchId !== null && e.changedTouches) {
-          for (let i = 0; i < e.changedTouches.length; i++) {
-            const t = e.changedTouches[i];
+        if (!TG3D.joystick.dangKeo && e.touches.length === 2 && TG3D.xoayCam.pinchDistCu) {
+          const dMoi = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          TG3D.cameraDistance = Math.max(4, Math.min(12, TG3D.cameraDistance * (TG3D.xoayCam.pinchDistCu / Math.max(10, dMoi))));
+          TG3D.xoayCam.pinchDistCu = dMoi;
+          return;
+        }
+        TG3D.xoayCam.pinchDistCu = null;
+        // Stale Touch Failsafe ngay trong touchmove
+        if (TG3D.xoayCam.cameraTouchId !== null && !touchConTonTai(e.touches, TG3D.xoayCam.cameraTouchId)) {
+          TG3D.xoayCam.cameraTouchId = null;
+        }
+        // Tự nhận lại ngón tay nếu touchstart ban đầu bị phần tử viền bỏ sót
+        if (TG3D.xoayCam.cameraTouchId === null && !laPhanTuNutDieuKhien(e.target)) {
+          for (let i = 0; i < e.touches.length; i++) {
+            const t = e.touches[i];
+            if (TG3D.joystick.touchId !== null && t.identifier === TG3D.joystick.touchId) continue;
+            TG3D.xoayCam.cameraTouchId = t.identifier;
+            TG3D.xoayCam.xCu = t.clientX;
+            TG3D.xoayCam.yCu = t.clientY;
+            TG3D.xoayCam.lastTouchTs = performance.now();
+            return;
+          }
+        }
+        if (TG3D.xoayCam.cameraTouchId !== null) {
+          for (let i = 0; i < e.touches.length; i++) {
+            const t = e.touches[i];
             if (t.identifier === TG3D.xoayCam.cameraTouchId) {
               capNhatGocXoayCamera(t.clientX - TG3D.xoayCam.xCu, t.clientY - TG3D.xoayCam.yCu);
               TG3D.xoayCam.xCu = t.clientX;
               TG3D.xoayCam.yCu = t.clientY;
+              TG3D.xoayCam.lastTouchTs = performance.now();
               break;
             }
           }
         }
       }, { passive: true });
       function ketThucTouchCamera(e) {
-        if (e.touches.length < 2) pinchDistCu = null;
-        if (TG3D.xoayCam.cameraTouchId !== null && e.changedTouches) {
-          for (let i = 0; i < e.changedTouches.length; i++) {
-            if (e.changedTouches[i].identifier === TG3D.xoayCam.cameraTouchId) {
-              TG3D.xoayCam.cameraTouchId = null;
-              break;
-            }
-          }
+        if (!e || !e.touches || e.touches.length === 0) {
+          resetJoystickVaCam();
+          return;
+        }
+        if (e.touches.length < 2) TG3D.xoayCam.pinchDistCu = null;
+        if (TG3D.xoayCam.cameraTouchId !== null && !touchConTonTai(e.touches, TG3D.xoayCam.cameraTouchId)) {
+          TG3D.xoayCam.cameraTouchId = null;
+          TG3D.xoayCam.dangKeo = false;
+        }
+        if (TG3D.joystick.touchId !== null && !touchConTonTai(e.touches, TG3D.joystick.touchId)) {
+          resetRiengJoystick();
         }
       }
       elKhung3D.addEventListener("touchend", ketThucTouchCamera, { passive: true });
       elKhung3D.addEventListener("touchcancel", ketThucTouchCamera, { passive: true });
+      window.addEventListener("touchend", ketThucTouchCamera, { passive: true });
+      window.addEventListener("touchcancel", ketThucTouchCamera, { passive: true });
+      window.addEventListener("blur", () => resetDieuKhienVaCamera3D({ xoaPhim: true }));
 
       // Máy tính: giữ chuột trái hoặc phải kéo xoay 360° + Pitch, lăn chuột thu phóng 4..12
       elKhung3D.addEventListener("wheel", e => {
@@ -22844,7 +23478,7 @@
         screen.orientation.addEventListener("change", dongBoXoayVaKichThuocV91);
       }
       if (window.visualViewport) window.visualViewport.addEventListener("resize", dongBoXoayVaKichThuocV91);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) luuGame(true); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { resetDieuKhienVaCamera3D({ xoaPhim: true }); luuGame(true); } else if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal()) { batVongLap3D(); } });
       window.addEventListener("pagehide", () => { luuGame(true); tamDungVongLap3D(); if (TG3D.renderer) TG3D.renderer.dispose(); });
     }
 
@@ -24717,8 +25351,6 @@
           }
         };
       });
-      window.addEventListener("resize", () => apDungHuongManHinhV73(false));
-      window.addEventListener("orientationchange", () => setTimeout(() => apDungHuongManHinhV73(false), 120));
       apDungHuongManHinhV73(false); capNhatThongTinNutTiepTucV65();
       TRANG_THAI.coTheLuu = kiemTraStorageDungDuoc();
       try {
@@ -24959,8 +25591,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.0.9"></script>
-  <script src="./cloud-sync.js?v=1.0.9"></script>
-  <script src="./lan-multiplayer.js?v=1.0.9"></script>
+  <script src="./supabase-config.js?v=1.1.1"></script>
+  <script src="./cloud-sync.js?v=1.1.1"></script>
+  <script src="./lan-multiplayer.js?v=1.1.1"></script>
 </body>
 </html>
