@@ -17,17 +17,24 @@
   const DISCOVERY_CHANNEL = "qv3d_lan_discovery_v1";
   const POS_SEND_INTERVAL_MS = 67; // 15 Hz tối ưu băng thông 4G/Wi-Fi & pin, kết hợp nội suy lerp mượt 60FPS (chỉ gửi khi di chuyển)
 
-  // Danh sách STUN/TURN công cộng của Google & Metered OpenRelay để xuyên NAT 4G/Wi-Fi/Internet
+  // Danh sách STUN/TURN công cộng xuyên NAT 4G/5G/Wi-Fi (Google STUN + Cloudflare STUN + Metered OpenRelay UDP/TCP/TLS)
+  const MAX_RECONNECT_ATTEMPTS = 3;
   const WEBRTC_ICE_SERVERS = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun2.l.google.com:19302" },
     { urls: "stun:stun3.l.google.com:19302" },
     { urls: "stun:stun4.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
     { urls: "stun:stun.relay.metered.ca:80" },
     { urls: "stun:openrelay.metered.ca:80" },
     {
       urls: "turn:openrelay.metered.ca:80",
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    },
+    {
+      urls: "turn:openrelay.metered.ca:80?transport=tcp",
       username: "openrelayproject",
       credential: "openrelayproject"
     },
@@ -40,6 +47,11 @@
       urls: "turn:openrelay.metered.ca:443?transport=tcp",
       username: "openrelayproject",
       credential: "openrelayproject"
+    },
+    {
+      urls: "turns:openrelay.metered.ca:443?transport=tcp",
+      username: "openrelayproject",
+      credential: "openrelayproject"
     }
   ];
 
@@ -47,7 +59,9 @@
     debug: 0,
     config: {
       iceServers: WEBRTC_ICE_SERVERS,
-      iceCandidatePoolSize: 6
+      iceTransportPolicy: "all",
+      bundlePolicy: "max-bundle",
+      iceCandidatePoolSize: 8
     }
   };
 
@@ -111,7 +125,14 @@
     preSessionPos: null,
     pingSeq: 0,
     myPingMs: 0,
-    myConnType: "lan", // "lan" | "remote"
+    myConnType: "direct", // "lan" | "direct" | "relay"
+    reconnecting: false,
+    reconnectAttempts: 0,
+    reconnectTimer: null,
+    reconnectTimeoutTimer: null,
+    iceGraceTimer: null,
+    hostPeerReconnectAttempts: 0,
+    manualLeaving: false,
 
     // 3D objects
     kioskGroup: null,
@@ -1076,6 +1097,9 @@
       }
     }
     if (state.joinTimer) { clearTimeout(state.joinTimer); state.joinTimer = null; }
+    if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
+    if (state.reconnectTimeoutTimer) { clearTimeout(state.reconnectTimeoutTimer); state.reconnectTimeoutTimer = null; }
+    if (state.iceGraceTimer) { clearTimeout(state.iceGraceTimer); state.iceGraceTimer = null; }
     if (state.heartbeatInterval) { clearInterval(state.heartbeatInterval); state.heartbeatInterval = null; }
     if (state.discoveryInterval) { clearInterval(state.discoveryInterval); state.discoveryInterval = null; }
     if (state.pvpTimerInterval) { clearInterval(state.pvpTimerInterval); state.pvpTimerInterval = null; }
@@ -1094,6 +1118,9 @@
 
     state.peerReady = false;
     state.transport = "none";
+    state.reconnecting = false;
+    state.reconnectAttempts = 0;
+    state.hostPeerReconnectAttempts = 0;
   }
 
   function generateRoomCode() {
@@ -1138,41 +1165,118 @@
   function formatConnBadge(slot, isHostSlot) {
     if (!slot) return { text: "", cls: "" };
     if (slot.isAI) return { text: "🤖 Máy (AI)", cls: "ai" };
+    if (slot.id === myId && state.reconnecting) {
+      return { text: `🔄 Khôi phục (${state.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`, cls: "warn" };
+    }
     if (isHostSlot) {
-      if (state.transport === "dual" || state.transport === "webrtc") {
-        return { text: "🌍 LAN & Online • 0ms", cls: "" };
+      const anyRelay = state.slots.some((s, idx) => idx > 0 && s && !s.isAI && s.connType === "relay");
+      if (state.reconnecting) {
+        return { text: `🔄 Khôi phục (${state.hostPeerReconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`, cls: "warn" };
       }
-      return { text: "📶 LAN • 0ms", cls: "" };
+      if (anyRelay) return { text: "🟡 Chủ phòng • Relay • 0ms", cls: "relay" };
+      if (state.transport === "dual" || state.transport === "webrtc") {
+        return { text: "🟢 Trực tiếp P2P • 0ms", cls: "direct" };
+      }
+      return { text: "🟢 Trực tiếp LAN • 0ms", cls: "direct" };
     }
-    const ms = Math.max(1, Math.round(Number(slot.pingMs) || (slot.connType === "remote" ? 38 : 4)));
-    const isRemote = slot.connType === "remote";
-    const qualityCls = ms >= 180 ? "bad" : (ms >= 90 ? "warn" : (isRemote ? "remote" : ""));
-    if (isRemote) {
-      return { text: `🌍 Từ xa • Ping ${ms}ms`, cls: qualityCls };
+    const isRelay = slot.connType === "relay";
+    const isLan = slot.connType === "lan";
+    const fallbackMs = isRelay ? 65 : (isLan ? 4 : 32);
+    const ms = Math.max(1, Math.round(Number(slot.pingMs) || fallbackMs));
+    const qualityCls = ms >= 210 ? "bad" : (isRelay ? "relay" : (ms >= 110 ? "warn" : "direct"));
+    if (isRelay) {
+      return { text: `🟡 Relay • ${ms}ms`, cls: qualityCls };
     }
-    return { text: `📶 LAN • ${ms}ms`, cls: qualityCls };
+    if (isLan) {
+      return { text: `🟢 P2P LAN • ${ms}ms`, cls: qualityCls };
+    }
+    return { text: `🟢 Trực tiếp P2P • ${ms}ms`, cls: qualityCls };
+  }
+
+  function getRoomSignalSummary() {
+    if (state.reconnecting) {
+      const curTry = state.isHost ? Math.max(1, state.hostPeerReconnectAttempts) : Math.max(1, state.reconnectAttempts);
+      return {
+        mode: "reconnecting",
+        cls: "reconnecting",
+        label: `🔄 Đang khôi phục kết nối phòng... (Lần ${curTry}/${MAX_RECONNECT_ATTEMPTS})`,
+        shortLabel: `🔄 Khôi phục (${curTry}/${MAX_RECONNECT_ATTEMPTS})`
+      };
+    }
+    if (state.isHost) {
+      const peers = state.slots.filter((s, idx) => idx > 0 && s && !s.isAI);
+      const relayPeers = peers.filter(s => s.connType === "relay");
+      const avgMs = peers.length ? Math.max(1, Math.round(peers.reduce((acc, s) => acc + (Number(s.pingMs) || 12), 0) / peers.length)) : 0;
+      if (relayPeers.length > 0) {
+        return {
+          mode: "relay",
+          cls: "relay",
+          label: `🟡 Kết nối qua trạm chuyển tiếp Relay • Ping ${avgMs}ms`,
+          shortLabel: `🟡 Relay • ${avgMs}ms`
+        };
+      }
+      if (state.transport === "dual" || state.transport === "webrtc") {
+        const pingTxt = peers.length ? ` • Ping ${avgMs}ms` : " • STUN/TURN sẵn sàng";
+        return {
+          mode: "direct",
+          cls: "",
+          label: `🟢 Kết nối trực tiếp P2P${pingTxt}`,
+          shortLabel: peers.length ? `🟢 P2P • ${avgMs}ms` : "🟢 P2P sẵn sàng"
+        };
+      }
+      return {
+        mode: "lan",
+        cls: "local",
+        label: "🟢 Kết nối trực tiếp P2P (LAN cục bộ)",
+        shortLabel: "🟢 P2P LAN"
+      };
+    }
+    const ms = Math.max(1, Math.round(Number(state.myPingMs) || (state.myConnType === "relay" ? 65 : (state.myConnType === "lan" ? 4 : 32))));
+    if (state.myConnType === "relay") {
+      return {
+        mode: "relay",
+        cls: "relay",
+        label: `🟡 Kết nối qua trạm chuyển tiếp Relay • Ping ${ms}ms`,
+        shortLabel: `🟡 Relay • ${ms}ms`
+      };
+    }
+    return {
+      mode: state.myConnType === "lan" ? "lan" : "direct",
+      cls: "",
+      label: `🟢 Kết nối trực tiếp P2P • Ping ${ms}ms`,
+      shortLabel: `🟢 P2P • ${ms}ms`
+    };
   }
 
   function probeWebRtcConnType(conn, onDetected) {
-    try {
-      const pc = conn && conn.peerConnection;
-      if (!pc || typeof pc.getStats !== "function") return;
-      pc.getStats(null).then(stats => {
-        let activePair = null;
-        stats.forEach(rep => {
-          if (rep.type === "candidate-pair" && (rep.state === "succeeded" || rep.selected || rep.nominated)) {
-            activePair = rep;
+    const runProbe = () => {
+      try {
+        const pc = conn && conn.peerConnection;
+        if (!pc || typeof pc.getStats !== "function") return;
+        pc.getStats(null).then(stats => {
+          let activePair = null;
+          stats.forEach(rep => {
+            if (rep.type === "candidate-pair" && (rep.state === "succeeded" || rep.selected || rep.nominated)) {
+              if (!activePair || rep.nominated || rep.selected) activePair = rep;
+            }
+          });
+          if (!activePair) return;
+          const localCand = stats.get(activePair.localCandidateId);
+          const remoteCand = stats.get(activePair.remoteCandidateId);
+          const lType = localCand ? String(localCand.candidateType || "").toLowerCase() : "";
+          const rType = remoteCand ? String(remoteCand.candidateType || "").toLowerCase() : "";
+          if (lType === "relay" || rType === "relay") {
+            onDetected("relay");
+          } else if (lType === "host" && rType === "host") {
+            onDetected("lan");
+          } else {
+            onDetected("direct");
           }
-        });
-        if (!activePair) return;
-        const localCand = stats.get(activePair.localCandidateId);
-        const remoteCand = stats.get(activePair.remoteCandidateId);
-        const lType = localCand ? localCand.candidateType : "";
-        const rType = remoteCand ? remoteCand.candidateType : "";
-        const isLan = (lType === "host" && rType === "host");
-        onDetected(isLan ? "lan" : "remote");
-      }).catch(() => {});
-    } catch (_) {}
+        }).catch(() => {});
+      } catch (_) {}
+    };
+    runProbe();
+    setTimeout(runProbe, 1600);
   }
 
   function attachHostPeerJs(code, attempt) {
@@ -1182,9 +1286,37 @@
       state.peer = peer;
       peer.on("open", function () {
         if (state.peer !== peer) return;
+        const wasRecovering = state.reconnecting && state.hostPeerReconnectAttempts > 0;
         state.peerReady = true;
         state.transport = "dual";
+        state.reconnecting = false;
+        state.hostPeerReconnectAttempts = 0;
+        if (wasRecovering) safeToast("🟢 Đã khôi phục tín hiệu phòng P2P thành công!");
         if (state.phase === "lobby") renderLobbyModal();
+        else if (state.phase === "coop") updateIngameHud();
+      });
+      peer.on("disconnected", function () {
+        if (state.peer !== peer || state.manualLeaving || !state.isHost || state.phase === "idle" || peer.destroyed) return;
+        if (state.hostPeerReconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+          state.hostPeerReconnectAttempts += 1;
+          state.reconnecting = true;
+          safeToast(`🔄 Đang khôi phục tín hiệu phòng P2P... (Lần ${state.hostPeerReconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+          if (state.phase === "lobby") renderLobbyModal();
+          else if (state.phase === "coop") updateIngameHud();
+          if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+          state.reconnectTimer = setTimeout(() => {
+            state.reconnectTimer = null;
+            if (state.peer === peer && !peer.destroyed && peer.disconnected && !state.manualLeaving) {
+              try { peer.reconnect(); } catch (_) {}
+            }
+          }, 1800);
+        } else {
+          state.reconnecting = false;
+          state.peerReady = false;
+          safeToast("⚠️ Mất tín hiệu máy chủ PeerJS — phòng vẫn duy trì kết nối LAN cục bộ.");
+          if (state.phase === "lobby") renderLobbyModal();
+          else if (state.phase === "coop") updateIngameHud();
+        }
       });
       peer.on("connection", function (conn) {
         if (state.peer !== peer) return;
@@ -1243,7 +1375,7 @@
           return;
         }
         state.peerReady = false;
-        state.transport = "bc";
+        if (state.transport !== "dual") state.transport = "bc";
         if (state.phase === "lobby") renderLobbyModal();
       });
     } catch (_) {
@@ -1253,6 +1385,7 @@
 
   function createRoom(retryCount) {
     const attempt = retryCount || 0;
+    state.manualLeaving = false;
     closeNetworkTransport(false);
 
     const code = generateRoomCode();
@@ -1322,6 +1455,131 @@
     openLobbyModal();
   }
 
+  function bindClientWebRtcConnection(conn, myProf, isRejoin, onAckReady) {
+    state.hostConn = conn;
+    conn.on("open", function () {
+      try {
+        const pc = conn.peerConnection;
+        if (pc) {
+          pc.oniceconnectionstatechange = function () {
+            if (state.hostConn !== conn || state.manualLeaving || state.phase === "idle") return;
+            const st = pc.iceConnectionState;
+            if (st === "connected" || st === "completed") {
+              if (state.iceGraceTimer) { clearTimeout(state.iceGraceTimer); state.iceGraceTimer = null; }
+              probeWebRtcConnType(conn, cType => {
+                state.myConnType = cType;
+                const meSlot = state.slots.find(x => x && x.id === myId);
+                if (meSlot) meSlot.connType = cType;
+                refreshLivePingBadges();
+              });
+            } else if (st === "disconnected") {
+              if (state.iceGraceTimer) clearTimeout(state.iceGraceTimer);
+              state.iceGraceTimer = setTimeout(() => {
+                state.iceGraceTimer = null;
+                if (state.hostConn === conn && (pc.iceConnectionState === "disconnected" || pc.iceConnectionState === "failed")) {
+                  attemptClientReconnect("📡 Tín hiệu 4G/Wi-Fi bị gián đoạn!");
+                }
+              }, 2400);
+            } else if (st === "failed" || st === "closed") {
+              if (state.iceGraceTimer) { clearTimeout(state.iceGraceTimer); state.iceGraceTimer = null; }
+              attemptClientReconnect("📡 Kết nối P2P từ xa bị rớt (ICE mất tín hiệu)!");
+            }
+          };
+        }
+      } catch (_) {}
+      conn.send({ type: "join_req", rejoin: Boolean(isRejoin), profile: myProf, _from: myId });
+    });
+    conn.on("data", function (data) {
+      if (!data || typeof data !== "object") return;
+      if (data.type === "join_ack" && typeof onAckReady === "function") onAckReady("webrtc");
+      handleClientReceive(data);
+    });
+    conn.on("close", function () {
+      if (state.hostConn !== conn || state.manualLeaving || state.phase === "idle" || state.transport !== "webrtc") return;
+      attemptClientReconnect("📡 Mất kết nối với Chủ phòng!");
+    });
+    conn.on("error", function () {
+      if (state.hostConn !== conn || state.manualLeaving || state.phase === "idle" || state.transport !== "webrtc") return;
+      attemptClientReconnect("📡 Kết nối P2P từ xa bị gián đoạn!");
+    });
+  }
+
+  function attemptClientReconnect(reason) {
+    if (state.isHost || state.manualLeaving || state.phase === "idle" || !state.roomCode) return;
+    if (state.reconnecting) return;
+
+    if (state.iceGraceTimer) { clearTimeout(state.iceGraceTimer); state.iceGraceTimer = null; }
+    if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
+    if (state.reconnectTimeoutTimer) { clearTimeout(state.reconnectTimeoutTimer); state.reconnectTimeoutTimer = null; }
+
+    state.reconnectAttempts += 1;
+    if (state.reconnectAttempts > MAX_RECONNECT_ATTEMPTS) {
+      state.reconnecting = false;
+      leaveRoom((reason ? reason + " " : "") + `Không thể khôi phục sau ${MAX_RECONNECT_ATTEMPTS} lần thử — đã đưa bạn về trước Quầy Chơi Chung.`);
+      return;
+    }
+
+    state.reconnecting = true;
+    const tryNo = state.reconnectAttempts;
+    const code = state.roomCode;
+    safeToast(`🔄 Đang khôi phục kết nối phòng ${code}... (Lần ${tryNo}/${MAX_RECONNECT_ATTEMPTS})`);
+    refreshLivePingBadges();
+    if (state.phase === "lobby") renderLobbyModal();
+
+    // Đóng kết nối WebRTC cũ nhưng GIỮ NGUYÊN phòng, cảnh 3D và trạng thái trận
+    try { if (state.hostConn) state.hostConn.close(); } catch (_) {}
+    state.hostConn = null;
+    try { if (state.peer && !state.peer.destroyed) state.peer.destroy(); } catch (_) {}
+    state.peer = null;
+
+    const backoffMs = 1400 + (tryNo - 1) * 1000;
+    state.reconnectTimer = setTimeout(() => {
+      state.reconnectTimer = null;
+      if (state.manualLeaving || state.phase === "idle" || state.roomCode !== code) return;
+
+      const myProf = buildMyProfile();
+      let recovered = false;
+      const markRecovered = (via) => {
+        if (recovered) return;
+        recovered = true;
+        state.transport = via;
+        state.reconnecting = false;
+        state.reconnectAttempts = 0;
+        state.lastHostPing = Date.now();
+        if (state.reconnectTimeoutTimer) { clearTimeout(state.reconnectTimeoutTimer); state.reconnectTimeoutTimer = null; }
+      };
+
+      // Thử gửi rejoin qua BroadcastChannel nếu cùng trình duyệt
+      if (state.roomBC) {
+        try { state.roomBC.postMessage({ type: "join_req", rejoin: true, profile: myProf, _to: "HOST", _from: myId }); } catch (_) {}
+      }
+
+      // Khởi tạo PeerJS STUN/TURN mới để nối lại xuyên NAT 4G/Wi-Fi
+      if (typeof window.Peer === "function") {
+        try {
+          const peer = new window.Peer(undefined, PEER_OPTIONS);
+          state.peer = peer;
+          peer.on("open", function () {
+            if (recovered || state.peer !== peer || state.manualLeaving || state.phase === "idle") return;
+            const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+            bindClientWebRtcConnection(conn, myProf, true, markRecovered);
+          });
+          peer.on("error", function () {
+            // Hết hạn reconnectTimeoutTimer bên dưới sẽ tự thử lần kế tiếp
+          });
+        } catch (_) {}
+      }
+
+      state.reconnectTimeoutTimer = setTimeout(() => {
+        state.reconnectTimeoutTimer = null;
+        if (state.reconnecting && !recovered && !state.manualLeaving && state.phase !== "idle") {
+          state.reconnecting = false;
+          attemptClientReconnect(reason);
+        }
+      }, 6500);
+    }, backoffMs);
+  }
+
   function joinRoom(rawInput) {
     const code = normalizeRoomCode(rawInput);
     if (!code) {
@@ -1330,6 +1588,7 @@
       return;
     }
 
+    state.manualLeaving = false;
     closeNetworkTransport(false);
     state.isHost = false;
     state.roomCode = code;
@@ -1338,7 +1597,7 @@
 
     const statusEl = document.getElementById("lan-join-status");
     if (statusEl) {
-      statusEl.textContent = `⏳ Đang kết nối tới phòng ${code} (LAN & Internet P2P)...`;
+      statusEl.textContent = `⏳ Đang kết nối tới phòng ${code} (LAN & Internet P2P STUN/TURN)...`;
       statusEl.classList.remove("an");
     }
 
@@ -1349,7 +1608,9 @@
       if (connected) return;
       connected = true;
       state.transport = via;
-      state.myConnType = (via === "bc") ? "lan" : "remote";
+      state.myConnType = (via === "bc") ? "lan" : "direct";
+      state.reconnecting = false;
+      state.reconnectAttempts = 0;
       if (state.joinTimer) { clearTimeout(state.joinTimer); state.joinTimer = null; }
       if (statusEl) statusEl.classList.add("an");
     };
@@ -1388,41 +1649,7 @@
             statusEl.textContent = `🌍 Đang xuyên NAT (STUN/TURN) vào phòng ${code}...`;
           }
           const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
-          state.hostConn = conn;
-          conn.on("open", function () {
-            if (connected) { try { conn.close(); } catch (_) {} return; }
-            try {
-              const pc = conn.peerConnection;
-              if (pc) {
-                pc.oniceconnectionstatechange = function () {
-                  if ((pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed") && state.phase !== "idle" && state.transport === "webrtc") {
-                    leaveRoom("📡 Kết nối từ xa bị gián đoạn (ICE mất tín hiệu)! Đã đưa bạn về trước Quầy Chơi Chung.");
-                  } else if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
-                    probeWebRtcConnType(conn, cType => {
-                      state.myConnType = cType;
-                      refreshLivePingBadges();
-                    });
-                  }
-                };
-              }
-            } catch (_) {}
-            conn.send({ type: "join_req", profile: myProf, _from: myId });
-          });
-          conn.on("data", function (data) {
-            if (!data || typeof data !== "object") return;
-            if (data.type === "join_ack") onConnected("webrtc");
-            handleClientReceive(data);
-          });
-          conn.on("close", function () {
-            if (state.phase !== "idle" && state.transport === "webrtc") {
-              leaveRoom("📡 Mất kết nối với Chủ phòng! Đã đưa bạn về trước Quầy Chơi Chung.");
-            }
-          });
-          conn.on("error", function () {
-            if (state.phase !== "idle" && state.transport === "webrtc") {
-              leaveRoom("📡 Kết nối P2P từ xa bị lỗi! Đã đưa bạn về trước Quầy Chơi Chung.");
-            }
-          });
+          bindClientWebRtcConnection(conn, myProf, false, onConnected);
         });
         peer.on("error", function () {
           // Timeout timer below will report cleanly
@@ -1430,7 +1657,7 @@
       } catch (_) {}
     }, 420);
 
-    // Timeout chung 12 giây (đủ thời gian xuyên NAT STUN/TURN trên 4G)
+    // Timeout chung 12 giây (đủ thời gian xuyên NAT STUN/TURN trên 4G/5G)
     state.joinTimer = setTimeout(function () {
       clearTimeout(peerDelayTimer);
       if (!connected) {
@@ -1444,12 +1671,14 @@
       }
     }, 12000);
 
-    // Client heartbeat monitor
+    // Client heartbeat monitor (tự động khôi phục 3 lần khi 4G/Wi-Fi chập chờn thay vì đá văng ngay)
     state.heartbeatInterval = setInterval(function () {
-      if (state.isHost || state.phase === "idle") return;
-      sendToHost({ type: "keepalive", ts: Date.now() });
-      if (Date.now() - state.lastHostPing > 10500) {
-        leaveRoom("📡 Chủ phòng đã ngắt kết nối hoặc rớt mạng!");
+      if (state.isHost || state.phase === "idle" || state.manualLeaving) return;
+      if (!state.reconnecting) {
+        sendToHost({ type: "keepalive", ts: Date.now() });
+        if (Date.now() - state.lastHostPing > 9500) {
+          attemptClientReconnect("📡 Chủ phòng không phản hồi hoặc mạng 4G/Wi-Fi chập chờn!");
+        }
       }
     }, 2000);
   }
@@ -1472,7 +1701,9 @@
     if (!state.isHost || !senderId || !msg) return;
 
     if (msg.type === "join_req") {
-      if (state.phase !== "lobby") {
+      const isRejoin = Boolean(msg.rejoin);
+      const allowInCoop = isRejoin && state.phase === "coop";
+      if (state.phase !== "lobby" && !allowInCoop) {
         const rejectPayload = { type: "join_rejected", reason: "Phòng này đang trong trận, không thể vào giữa chừng!" };
         if (via === "peer" && conn && conn.open) { try { conn.send(rejectPayload); } catch (_) {} }
         else if (state.roomBC) { try { state.roomBC.postMessage({ ...rejectPayload, _to: senderId, _from: myId }); } catch (_) {} }
@@ -1499,8 +1730,8 @@
       prof.deviceType = prof.deviceType || (prof.platform && prof.platform.short) || "PC";
       prof.isAI = false;
       prof.teamSide = slotIdx % 2 === 0 ? "red" : "blue";
-      const initConnType = (via === "bc") ? "lan" : "remote";
-      const initPing = (via === "bc") ? 3 : 35;
+      const initConnType = (via === "bc") ? "lan" : "direct";
+      const initPing = (via === "bc") ? 3 : 32;
       prof.connType = initConnType;
       prof.pingMs = initPing;
       state.slots[slotIdx] = prof;
@@ -1516,12 +1747,36 @@
         });
       }
 
-      sendToPeer(senderId, { type: "join_ack", slotIndex: slotIdx, lobby: getLobbySyncPayload() });
-      const connLabel = initConnType === "remote" ? "🌍 Từ xa" : "📶 LAN";
-      pushLobbyChat("Hệ thống", `👋 ${prof.name} (${connLabel} • ${(prof.platform && prof.platform.short) || "PC"}) đã vào Slot ${slotIdx + 1}!`);
-      broadcastToAll(getLobbySyncPayload());
-      renderLobbyModal();
-      announceRoomToDiscovery();
+      const ackPayload = {
+        type: "join_ack",
+        rejoined: isRejoin,
+        phase: state.phase,
+        slotIndex: slotIdx,
+        lobby: getLobbySyncPayload()
+      };
+      if (allowInCoop) {
+        ackPayload.coopSnapshot = {
+          mode: "coop",
+          mapId: state.mapId,
+          slots: state.slots,
+          boss: state.raidBoss ? stripBossMesh(state.raidBoss) : null,
+          zombies: state.coopZombies.map(z => ({ id: z.id, x: z.x, z: z.z, goc: z.goc, hp: z.hp, hpMax: z.hpMax, isBoss: z.isBoss, alive: z.alive }))
+        };
+      }
+      sendToPeer(senderId, ackPayload);
+      const connLabel = initConnType === "relay" ? "🟡 Relay" : (initConnType === "lan" ? "🟢 P2P LAN" : "🟢 Trực tiếp P2P");
+      if (allowInCoop) {
+        safeToast(`🟢 ${prof.name} đã khôi phục kết nối vào phiên Hợp Cảnh!`);
+        broadcastToAll({ type: "lobby_sync", ...getLobbySyncPayload() });
+        updateIngameHud();
+      } else {
+        pushLobbyChat("Hệ thống", isRejoin
+          ? `🔄 ${prof.name} (${connLabel}) đã khôi phục kết nối thành công!`
+          : `👋 ${prof.name} (${connLabel} • ${(prof.platform && prof.platform.short) || "PC"}) đã vào Slot ${slotIdx + 1}!`);
+        broadcastToAll(getLobbySyncPayload());
+        renderLobbyModal();
+        announceRoomToDiscovery();
+      }
       safeSfx("ting");
       return;
     }
@@ -1539,7 +1794,7 @@
         const sl = state.slots.find(x => x && x.id === senderId);
         if (sl) {
           sl.pingMs = rtt;
-          sl.connType = entry.connType || (entry.via === "bc" ? "lan" : "remote");
+          sl.connType = entry.connType || (entry.via === "bc" ? "lan" : "direct");
         }
         refreshLivePingBadges();
       }
@@ -1650,6 +1905,10 @@
     }
     if (msg.type === "join_rejected") {
       const reason = msg.reason || "Không thể vào phòng!";
+      if (state.reconnecting || state.phase !== "idle") {
+        leaveRoom("❌ " + reason);
+        return;
+      }
       closeNetworkTransport(false);
       state.roomCode = "";
       const statusEl = document.getElementById("lan-join-status");
@@ -1658,6 +1917,28 @@
       return;
     }
     if (msg.type === "join_ack") {
+      state.reconnecting = false;
+      state.reconnectAttempts = 0;
+      if (state.reconnectTimer) { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; }
+      if (state.reconnectTimeoutTimer) { clearTimeout(state.reconnectTimeoutTimer); state.reconnectTimeoutTimer = null; }
+      if (msg.rejoined) {
+        if (msg.lobby) applyLobbySync(msg.lobby);
+        if (msg.phase === "coop" && msg.coopSnapshot) {
+          if (Array.isArray(msg.coopSnapshot.slots)) state.slots = msg.coopSnapshot.slots;
+          if (state.phase === "coop") {
+            if (msg.coopSnapshot.boss) applyBossSyncFromHost(msg.coopSnapshot.boss, null);
+            if (Array.isArray(msg.coopSnapshot.zombies)) syncCoopZombiesFromHost(msg.coopSnapshot.zombies);
+            updateIngameHud();
+          } else {
+            enterCoopSession(msg.coopSnapshot.boss, msg.coopSnapshot.zombies || []);
+          }
+        } else if (state.phase === "lobby") {
+          renderLobbyModal();
+        }
+        safeToast(`🟢 Đã khôi phục kết nối phòng ${state.roomCode} thành công!`);
+        safeSfx("ting");
+        return;
+      }
       state.phase = "lobby";
       if (msg.lobby) applyLobbySync(msg.lobby);
       openLobbyModal();
@@ -2420,6 +2701,7 @@
   // ==================== RỜI PHÒNG & DỌN DẸP AN TOÀN ====================
   function leaveRoom(reasonMsg) {
     const wasActive = state.phase !== "idle" || Boolean(state.roomCode);
+    state.manualLeaving = true;
     closeNetworkTransport(true);
     stopLobbyPreview();
     clearAllLanWorldMeshes();
@@ -2440,6 +2722,7 @@
     state.ingameChatOpen = false;
     state.lastSentPosSnap = null;
     state.myPingMs = 0;
+    state.manualLeaving = false;
 
     const prevMap = state.preSessionMapId;
     const prevPos = state.preSessionPos;
@@ -3056,13 +3339,9 @@
 
     const elTrans = document.getElementById("lan-lobby-transport");
     if (elTrans) {
-      if (state.transport === "dual" || state.transport === "webrtc") {
-        elTrans.textContent = "🌍 P2P LAN & Online (STUN/TURN)";
-        elTrans.className = "lan-transport-tag";
-      } else {
-        elTrans.textContent = "📶 LAN Cục Bộ (Fallback)";
-        elTrans.className = "lan-transport-tag local";
-      }
+      const sig = getRoomSignalSummary();
+      elTrans.textContent = sig.label;
+      elTrans.className = "lan-transport-tag" + (sig.cls ? " " + sig.cls : "");
     }
 
     // Mode & map controls
@@ -3208,6 +3487,12 @@
 
   function refreshLivePingBadges() {
     if (state.phase === "lobby") {
+      const elTrans = document.getElementById("lan-lobby-transport");
+      if (elTrans) {
+        const sig = getRoomSignalSummary();
+        elTrans.textContent = sig.label;
+        elTrans.className = "lan-transport-tag" + (sig.cls ? " " + sig.cls : "");
+      }
       for (let i = 0; i < 4; i++) {
         const s = state.slots[i];
         const badge = document.querySelector(`[data-ping-slot="${i}"]`);
@@ -3225,10 +3510,8 @@
     if (state.phase !== "coop") return;
     const info = document.getElementById("lan-hud-room-info");
     const count = state.slots.filter(Boolean).length;
-    const pingBadge = state.isHost
-      ? (state.transport === "dual" ? "🌍 P2P" : "📶 LAN")
-      : (state.myConnType === "remote" ? `🌍 ${Math.max(1, state.myPingMs || 35)}ms` : `📶 ${Math.max(1, state.myPingMs || 4)}ms`);
-    if (info) info.textContent = `🌐 ${state.roomCode} • 👥 ${count}/4 • ${pingBadge}`;
+    const sig = getRoomSignalSummary();
+    if (info) info.textContent = `🌐 ${state.roomCode} • 👥 ${count}/4 • ${sig.label}`;
 
     const bar = document.getElementById("lan-coop-boss-bar");
     const bName = document.getElementById("lan-hud-boss-name");
@@ -3858,6 +4141,17 @@
   }
   window.addEventListener("beforeunload", handlePageUnloadLeave);
   window.addEventListener("pagehide", handlePageUnloadLeave);
+  window.addEventListener("online", function () {
+    if (!state.isHost && !state.manualLeaving && state.phase !== "idle" && state.roomCode && state.reconnecting) {
+      if (state.reconnectTimer) {
+        clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = null;
+        state.reconnecting = false;
+        state.reconnectAttempts = Math.max(0, state.reconnectAttempts - 1);
+        attemptClientReconnect("📶 Mạng đã trở lại!");
+      }
+    }
+  });
 
   function onTrainerNameChanged(newName) {
     if (!document.getElementById("modal-lan-hub")?.classList.contains("an")) {
@@ -3881,25 +4175,10 @@
     return null;
   }
 
-  function getDebugStats() {
-    const prof = buildMyProfile();
-    return {
-      accountId: prof.accountId,
-      trainerName: prof.trainerName,
-      deviceType: prof.deviceType,
-      phase: state.phase,
-      roomCode: state.roomCode,
-      posIntervalMs: POS_SEND_INTERVAL_MS,
-      posPacketsSent: state.posPacketsSent
-    };
-  }
-
-  // Expose public bridge
+  // Expose public production bridge only
   window.LAN_MP = {
     KIOSK_POS: LAN_KIOSK_POS,
     RETURN_POS: LAN_RETURN_POS,
-    ICE_SERVERS: WEBRTC_ICE_SERVERS,
-    state: state,
     onBuildMap: onBuildMap,
     onClearMap: onClearMap,
     checkInteract: checkInteract,
@@ -3910,7 +4189,6 @@
     onCloseAllModals: onCloseAllModals,
     onTrainerNameChanged: onTrainerNameChanged,
     getPreSessionMapSnapshot: getPreSessionMapSnapshot,
-    getDebugStats: getDebugStats,
     openHub: openLanHubModal,
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
