@@ -1,0 +1,942 @@
+/* ==========================================================================
+   V93: QUẦY CHƠI CHUNG MẠNG LAN / P2P (2–4 MÁY XUYÊN NỀN TẢNG)
+   WebRTC (PeerJS) + BroadcastChannel Fallback • Co-op Boss & PvP 2v2/Hỗn Chiến
+   ========================================================================== */
+
+/* ----- MODALS CHUNG LAN ----- */
+#modal-lan-hub .hop-modal,
+#modal-lan-lobby .hop-modal,
+#modal-lan-pvp .hop-modal,
+#modal-lan-boss .hop-modal {
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.97), rgba(11, 17, 36, 0.98));
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  box-shadow: 0 20px 55px rgba(2, 6, 23, 0.85), 0 0 28px rgba(14, 165, 233, 0.25);
+  color: #f8fafc;
+}
+
+.lan-header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(14, 165, 233, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+
+.lan-profile-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(30, 41, 59, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  margin-bottom: 10px;
+}
+
+.lan-profile-info {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.lan-profile-name {
+  font-size: 14px;
+  font-weight: 900;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lan-profile-sub {
+  font-size: 11.5px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.lan-platform-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.lan-platform-pill.ai {
+  background: rgba(168, 85, 247, 0.25);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.lan-hub-card {
+  background: rgba(30, 41, 59, 0.68);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.lan-hub-card.join-card {
+  border-color: rgba(250, 204, 21, 0.42);
+}
+
+.lan-hub-card-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #e0f2fe;
+  margin-bottom: 4px;
+}
+
+.lan-hub-card-desc {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.lan-code-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.lan-code-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2px solid rgba(250, 204, 21, 0.55);
+  background: #0f172a;
+  color: #fde047;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-align: center;
+  outline: none;
+}
+
+.lan-code-input::placeholder {
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.lan-code-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+}
+
+.lan-nearby-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px dashed rgba(52, 211, 153, 0.55);
+  font-size: 11.5px;
+  color: #a7f3d0;
+}
+
+.lan-nearby-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+}
+
+/* ----- LOBBY 4 SLOTS ----- */
+.lan-room-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(79, 70, 229, 0.24));
+  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.lan-room-code-digits {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.lan-copy-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+.lan-mini-btn.invite {
+  background: linear-gradient(135deg, #0284c7, #4f46e5);
+  border-color: rgba(125, 211, 252, 0.72);
+  color: #ffffff;
+}
+
+.lan-slot-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.lan-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.52);
+  white-space: nowrap;
+}
+
+.lan-conn-pill.remote {
+  background: rgba(59, 130, 246, 0.24);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+.lan-conn-pill.warn {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.lan-conn-pill.bad {
+  background: rgba(239, 68, 68, 0.24);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
+.lan-conn-pill.ai {
+  background: rgba(168, 85, 247, 0.24);
+  color: #e9d5ff;
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.lan-transport-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.48);
+}
+
+.lan-transport-tag.local {
+  background: rgba(245, 158, 11, 0.22);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.5);
+}
+
+.lan-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lan-slot-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 8px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 2px solid rgba(71, 85, 105, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 174px;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.lan-slot-card.is-host {
+  border-color: rgba(250, 204, 21, 0.78);
+  background: linear-gradient(170deg, rgba(30, 41, 59, 0.92), rgba(66, 32, 6, 0.35));
+}
+
+.lan-slot-card.is-me {
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.55);
+}
+
+.lan-slot-card.team-red {
+  border-color: rgba(248, 113, 113, 0.85);
+}
+
+.lan-slot-card.team-blue {
+  border-color: rgba(56, 189, 248, 0.85);
+}
+
+.lan-slot-card.empty {
+  justify-content: center;
+  border-style: dashed;
+  border-color: rgba(100, 116, 139, 0.55);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.lan-slot-top-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.lan-slot-role {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.lan-slot-role.host {
+  background: linear-gradient(135deg, #ca8a04, #f59e0b);
+  color: #0f172a;
+}
+
+.lan-slot-role.ai {
+  background: rgba(139, 92, 246, 0.35);
+  color: #e9d5ff;
+}
+
+.lan-slot-kick-btn {
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  background: rgba(127, 29, 29, 0.75);
+  color: #fecaca;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lan-slot-3d-wrap {
+  width: 100%;
+  height: 76px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.25), rgba(15, 23, 42, 0.85));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.lan-slot-3d-cv {
+  width: 96px;
+  height: 76px;
+  display: block;
+}
+
+.lan-slot-lead-mini {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.lan-slot-lead-mini img,
+.lan-slot-lead-mini svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.lan-slot-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lan-slot-lead-txt {
+  font-size: 10.5px;
+  color: #bae6fd;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.lan-slot-team-btn {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lan-slot-team-btn.red {
+  background: rgba(220, 38, 38, 0.72);
+  color: #fee2e2;
+}
+
+.lan-slot-team-btn.blue {
+  background: rgba(2, 132, 199, 0.72);
+  color: #e0f2fe;
+}
+
+.lan-add-ai-btn {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(192, 132, 252, 0.75);
+  background: rgba(88, 28, 135, 0.35);
+  color: #e9d5ff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lan-add-ai-btn:hover {
+  background: rgba(107, 33, 168, 0.55);
+}
+
+/* ----- LOBBY SETTINGS ----- */
+.lan-settings-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 13px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.lan-setting-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+.lan-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lan-mode-btn {
+  padding: 8px 6px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: center;
+}
+
+.lan-mode-btn.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.35), rgba(37, 99, 235, 0.45));
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+.lan-mode-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.lan-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.lan-lobby-chat-log {
+  max-height: 70px;
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #e2e8f0;
+  text-align: left;
+  margin-bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* ----- IN-GAME LAN CO-OP HUD & CHAT BAR ----- */
+#lan-ingame-hud {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 52px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  width: min(94%, 360px);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#lan-ingame-hud.an {
+  display: none !important;
+}
+
+.lan-hud-bar {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  border-radius: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.lan-hud-room {
+  font-size: 11px;
+  font-weight: 900;
+  color: #7dd3fc;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.lan-hud-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lan-mini-btn {
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.92);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lan-mini-btn.danger {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: rgba(153, 27, 27, 0.85);
+  color: #fee2e2;
+}
+
+.lan-mini-btn.boss {
+  border-color: rgba(251, 146, 60, 0.8);
+  background: linear-gradient(135deg, #c2410c, #dc2626);
+  color: #fff;
+}
+
+.lan-coop-boss-bar {
+  pointer-events: auto;
+  background: rgba(69, 10, 10, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(248, 113, 113, 0.75);
+  border-radius: 13px;
+  padding: 6px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.lan-boss-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #fecaca;
+  margin-bottom: 4px;
+}
+
+.lan-boss-hp-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.lan-boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f97316, #facc15);
+  transition: width 0.25s ease;
+}
+
+.lan-chat-feed {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: center;
+}
+
+.lan-chat-toast {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  max-width: 96%;
+  text-align: center;
+  animation: lanFadeIn 0.2s ease;
+}
+
+@keyframes lanFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ----- QUICK CHAT & EMOJI DOCK ----- */
+#lan-chat-drawer {
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+#lan-chat-drawer.an {
+  display: none !important;
+}
+
+.lan-emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.lan-emoji-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(30, 41, 59, 0.9);
+  font-size: 17px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lan-emoji-btn:active {
+  transform: scale(0.92);
+}
+
+.lan-quick-phrase-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.lan-phrase-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(14, 165, 233, 0.18);
+  color: #e0f2fe;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lan-chat-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.lan-chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: #0f172a;
+  color: #fff;
+  font-size: 12px;
+  outline: none;
+}
+
+/* ----- CO-OP RAID BOSS BATTLE MODAL ----- */
+.lan-boss-stage {
+  background: radial-gradient(circle at 50% 35%, rgba(220, 38, 38, 0.28), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(248, 113, 113, 0.55);
+  border-radius: 16px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.lan-boss-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.lan-raid-feed {
+  max-height: 82px;
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 11px;
+  color: #e2e8f0;
+  text-align: left;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lan-moves-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lan-move-btn {
+  padding: 8px 8px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.lan-move-btn:active {
+  transform: scale(0.97);
+}
+
+.lan-move-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* ----- PVP ARENA MODAL (2v2 & FFA) ----- */
+.lan-pvp-arena {
+  background: linear-gradient(180deg, rgba(30, 27, 75, 0.72), rgba(15, 23, 42, 0.92));
+  border: 1.5px solid rgba(99, 102, 241, 0.55);
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.lan-pvp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.lan-pvp-fighter {
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid rgba(71, 85, 105, 0.65);
+  border-radius: 12px;
+  padding: 6px;
+  text-align: left;
+  transition: border-color 0.18s ease, transform 0.15s ease;
+}
+
+.lan-pvp-fighter.team-red {
+  border-color: rgba(248, 113, 113, 0.72);
+}
+
+.lan-pvp-fighter.team-blue {
+  border-color: rgba(56, 189, 248, 0.72);
+}
+
+.lan-pvp-fighter.is-target {
+  box-shadow: 0 0 0 2px #facc15, 0 0 14px rgba(250, 204, 21, 0.4);
+  cursor: pointer;
+}
+
+.lan-pvp-fighter.selectable {
+  cursor: pointer;
+}
+
+.lan-pvp-fighter.fainted {
+  opacity: 0.45;
+  filter: grayscale(0.75);
+}
+
+.lan-pvp-fighter.hit-shake {
+  animation: lanHitShake 0.35s ease;
+}
+
+@keyframes lanHitShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  65% { transform: translateX(6px); }
+}
+
+.lan-pvp-log {
+  max-height: 84px;
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  color: #f1f5f9;
+  text-align: left;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.lan-pvp-switch-row {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-top: 6px;
+}
+
+.lan-pvp-switch-pill {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.lan-pvp-switch-pill.active {
+  border-color: #fde047;
+  color: #fde047;
+}
+
+.lan-pvp-switch-pill:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.lan-acc-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
+.lan-rename-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+
+.lan-rename-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+.lan-rename-input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+@media (max-width: 390px) {
+  .lan-slots-grid {
+    gap: 6px;
+  }
+  .lan-slot-card {
+    padding: 6px;
+    min-height: 164px;
+  }
+  .lan-room-code-digits {
+    font-size: 20px;
+    letter-spacing: 3px;
+  }
+}

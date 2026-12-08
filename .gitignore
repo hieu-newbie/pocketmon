@@ -1,0 +1,18 @@
+# Dependencies & build
+node_modules/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# Heavy local archives
+*.zip
