@@ -1,12 +1,12 @@
-const CACHE_NAME = 'quaivat-3d-pwa-v1.6.3-qa-autofix';
+const CACHE_NAME = 'pokemon-3d-v1.0-final';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './lan-multiplayer.css?v=1.6.3-qa',
-  './lan-multiplayer.js?v=1.6.3-qa',
-  './cloud-sync.css?v=1.6.3-qa',
-  './cloud-sync.js?v=1.6.3-qa',
-  './supabase-config.js?v=1.6.3-qa',
+  './lan-multiplayer.css?v=1.0-final',
+  './lan-multiplayer.js?v=1.0-final',
+  './cloud-sync.css?v=1.0-final',
+  './cloud-sync.js?v=1.0-final',
+  './supabase-config.js?v=1.0-final',
   './lan-multiplayer.css',
   './lan-multiplayer.js',
   './cloud-sync.css',
@@ -46,22 +46,40 @@ self.addEventListener('activate', event => {
   );
 });
 
+function isCoreCodeAsset(request) {
+  try {
+    const url = new URL(request.url);
+    if (url.origin !== self.location.origin) return false;
+    const p = url.pathname.toLowerCase();
+    return p === '/' || p.endsWith('/') || p.endsWith('.html') || p.endsWith('.js') || p.endsWith('.css') || p.endsWith('manifest.json');
+  } catch (e) {
+    return false;
+  }
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  // Không lưu cache các yêu cầu Auth / REST API tới Supabase
+  // Không lưu cache các yêu cầu Auth / REST API tới Supabase hoặc PeerJS signaling
   if (event.request.url.includes('.supabase.co')) return;
-  if (event.request.mode === 'navigate') {
+
+  // Chiến lược Network-First cho trang chính và toàn bộ tệp mã nguồn cốt lõi (.html, .js, .css, manifest.json)
+  if (event.request.mode === 'navigate' || isCoreCodeAsset(event.request)) {
     event.respondWith(
       fetch(event.request).then(resp => {
         if (resp && resp.ok) {
           const copy = resp.clone();
-          caches.open(CACHE_NAME).then(c => c.put('./index.html', copy)).catch(() => {});
+          const cacheKey = event.request.mode === 'navigate' ? './index.html' : event.request;
+          caches.open(CACHE_NAME).then(c => c.put(cacheKey, copy)).catch(() => {});
         }
         return resp;
-      }).catch(() => caches.match(event.request).then(c => c || caches.match('./index.html')))
+      }).catch(() =>
+        caches.match(event.request).then(c => c || (event.request.mode === 'navigate' ? caches.match('./index.html') : new Response('', { status: 503, statusText: 'Offline' })))
+      )
     );
     return;
   }
+
+  // Stale-While-Revalidate cho biểu tượng & thư viện CDN
   event.respondWith(
     caches.match(event.request).then(cached => {
       const networkFetch = fetch(event.request).then(resp => {

@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.6.3-qa" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.6.3-qa" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.0-final" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.0-final" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -2842,6 +2842,101 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
       text-align: left;
     }
+    /* V98: Khung Thua Trận tách bạch hoàn toàn (không bao giờ tràn đáy hay hiện nhầm bảng thắng) */
+    .bang-dieu-khien-tran.dang-thua-tran .dong-dien-bien-tran,
+    .bang-dieu-khien-tran.dang-thua-tran #bang-len-cap,
+    .bang-dieu-khien-tran.dang-thua-tran #bang-tong-ket-thang,
+    .bang-dieu-khien-tran.dang-thua-tran #hang-nut-sau-tran,
+    .bang-dieu-khien-tran.dang-thua-tran #khu-nut-chien-dau {
+      display: none !important;
+    }
+    .khung-thua-tran-v98 {
+      background: linear-gradient(160deg, rgba(69, 10, 10, 0.96), rgba(15, 23, 42, 0.98));
+      border: 2px solid rgba(248, 113, 113, 0.88);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(254, 202, 202, 0.18);
+      touch-action: manipulation;
+    }
+    .thua-tran-tieu-de-v98 {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fecaca;
+      line-height: 1.25;
+    }
+    .thua-tran-mo-ta-v98 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde047;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .thua-tran-nut-hang-v98 {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nut-ve-tram-hoi-suc-v98 {
+      flex: 1 1 180px;
+      min-height: 44px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(110, 231, 183, 0.9);
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      touch-action: manipulation;
+    }
+    .nut-ve-tram-hoi-suc-v98:active { transform: scale(0.98); }
+    .nut-thu-lai-boss-thua-v98 {
+      flex: 0 1 165px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .thua-tran-dem-nguoc-v98 {
+      font-size: 11px;
+      color: #cbd5e1;
+      text-align: center;
+      font-weight: 600;
+    }
+    body.huong-ngang .bang-dieu-khien-tran,
+    body.ep-xoay-90 .bang-dieu-khien-tran {
+      max-height: 56dvh !important;
+      overflow-y: auto !important;
+      padding: 6px 10px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+      gap: 5px !important;
+    }
+    body.ep-xoay-90 .bang-dieu-khien-tran {
+      max-height: 54vw !important;
+    }
+    body.huong-ngang .khung-thua-tran-v98,
+    body.ep-xoay-90 .khung-thua-tran-v98 {
+      padding: 8px 10px !important;
+      gap: 6px !important;
+    }
+    body.huong-ngang .nut-ve-tram-hoi-suc-v98,
+    body.huong-ngang .nut-thu-lai-boss-thua-v98,
+    body.ep-xoay-90 .nut-ve-tram-hoi-suc-v98,
+    body.ep-xoay-90 .nut-thu-lai-boss-thua-v98 {
+      min-height: 40px !important;
+      padding: 7px 12px !important;
+      font-size: 13px !important;
+    }
     .tieu-de-tong-ket-thang {
       font-size: 13.5px;
       font-weight: 900;
@@ -4445,10 +4540,21 @@
         </div>
       </div>
 
-      <div class="bang-dieu-khien-tran">
+      <div class="bang-dieu-khien-tran" id="bang-dieu-khien-tran">
         <div class="dong-dien-bien-tran" role="status" aria-live="polite">
           <div id="chu-dien-bien" class="chu-dien-bien"></div>
           <div id="chu-dien-bien-phu" class="chu-dien-bien-phu"></div>
+        </div>
+        <div id="khung-thua-tran-v98" class="khung-thua-tran-v98 an" role="alertdialog" aria-live="assertive">
+          <div>
+            <div id="thua-tran-tieu-de-v98" class="thua-tran-tieu-de-v98">💔 Bạn đã gục ngã...</div>
+            <div id="thua-tran-mo-ta-v98" class="thua-tran-mo-ta-v98">Không mất vàng! Đội hình hồi đầy 100% HP &amp; PP và về Trạm Hồi Sức.</div>
+          </div>
+          <div class="thua-tran-nut-hang-v98">
+            <button type="button" id="nut-ve-tram-hoi-suc-ngay" class="nut-ve-tram-hoi-suc-v98">🏥 Về Trạm Hồi Sức Ngay</button>
+            <button type="button" id="nut-thu-lai-boss-thua" class="nut-thu-lai-boss-thua-v98 an">🔄 Thử lại Thủ Lĩnh</button>
+          </div>
+          <div id="thua-tran-dem-nguoc-v98" class="thua-tran-dem-nguoc-v98">⏳ Tự động về Trạm Hồi Sức sau 2.5 giây • Chạm vào khung này để về ngay</div>
         </div>
         <div id="bang-len-cap" class="bang-len-cap an"></div>
         <div id="hang-nut-sau-tran" class="hang-hai-nut an">
@@ -5188,7 +5294,8 @@
         <button type="button" class="nut-tab-cn" data-tab-cn="xe_hoi">🚗 Xe hơi &amp; Qua Map</button>
         <button type="button" class="nut-tab-cn" data-tab-cn="nha_zombie">🏠 Nhà riêng &amp; Zombie đêm</button>
         <button type="button" class="nut-tab-cn" data-tab-cn="thuc_tinh">🌟 Thức tỉnh &amp; Endgame</button>
-        <button type="button" class="nut-tab-cn" data-tab-cn="choi_chung" style="grid-column:1/-1;border-color:rgba(56,189,248,0.65);color:#7dd3fc;">🌐 Quầy Chơi Chung LAN &amp; Online (2–4 Máy)</button>
+        <button type="button" class="nut-tab-cn" data-tab-cn="choi_chung" style="border-color:rgba(56,189,248,0.65);color:#7dd3fc;">🌐 Quầy Chơi Chung LAN/Online</button>
+        <button type="button" class="nut-tab-cn" data-tab-cn="gacha_gmail" style="border-color:rgba(244,114,182,0.65);color:#f5d0fe;">🎰 Gacha &amp; ☁️ Gmail</button>
       </div>
       <div id="noi-dung-cam-nang" class="noi-dung-cam-nang"></div>
       <button type="button" id="nut-dong-cam-nang" class="nut-phu-lon">Đã hiểu</button>
@@ -6672,8 +6779,8 @@
 
     const DU_LIEU_BAN_DO = {
       dong_co: {
-        soThuTu: 1, id: "dong_co", ten: "🌿 Khu 1: Đồng Cỏ Khởi Đầu", khoangCap3Khu: [3, 12], moTa: "Cấp 1–6 • Hệ Cỏ & Thường • Nắng ấm",
-        capKhuyenNghi: 5, thoiTiet: "nang", diaHinhTran: "co", khoangCap: [1, 6], heUaThich: ["co", "thuong"], choPhepCucHiem: false,
+        soThuTu: 1, id: "dong_co", ten: "🌿 Khu 1: Đồng Cỏ Khởi Đầu", khoangCap3Khu: [2, 8], moTa: "Cấp 2–8 • Hệ Cỏ & Thường • Nắng ấm",
+        capKhuyenNghi: 5, thoiTiet: "nang", diaHinhTran: "co", khoangCap: [2, 8], heUaThich: ["co", "thuong"], choPhepCucHiem: true,
         chuDe: { mauCo: 0x66a847, mauCoDam: 0x4b8f3f, mauCoSang: 0x7dbb4e, mauCoCao: 0x28662c, mauDuong: 0xd9b987, mauNuoc: 0x2ea6b8, mauTroiTren: "#38bdf8", mauTroiGiua: "#93c5fd", mauChanTroi: "#fef3c7", mauSuong: 0xfff3c4, mauCay: 0x15803d, mauNui: 0x4b778d, mauMinimapNen: "#14532d", loaiCay: "hon_hop" },
         diemXuatPhat: { x: 0, z: 26, goc: Math.PI }, diemHoiSuc: { x: 10, z: 24, goc: Math.PI },
         tramHoiSuc: { x: 11, z: 19, banKinh: 3.6, tuongTac: 5.5 }, cuaHang: { x: -11, z: 19, banKinh: 3.6, tuongTac: 5.5 },
@@ -6704,8 +6811,8 @@
       },
 
       rung_suong: {
-        soThuTu: 3, id: "rung_suong", ten: "🌫️ Khu 3: Rừng Sương Mù Cổ Đại", thoiTietMacDinh: "suong_mu", moTa: "Cấp 22–32 • Hệ Cỏ & Nước • Sương mù dày",
-        capKhuyenNghi: 28, thoiTiet: "suong_mu", diaHinhTran: "rung", khoangCap: [22, 32], heUaThich: ["co", "nuoc"], choPhepCucHiem: true,
+        soThuTu: 3, id: "rung_suong", ten: "🌫️ Khu 3: Rừng Sương Mù Cổ Đại", thoiTietMacDinh: "suong_mu", moTa: "Cấp 20–30 • Hệ Cỏ & Điện • Sương mù dày",
+        capKhuyenNghi: 26, thoiTiet: "suong_mu", diaHinhTran: "rung", khoangCap: [20, 30], heUaThich: ["co", "dien", "nuoc"], choPhepCucHiem: true,
         chuDe: { mauCo: 0x15803d, mauCoDam: 0x14532d, mauCoSang: 0x22c55e, mauCoCao: 0x064e3b, mauDuong: 0x78716c, mauNuoc: 0x0e7490, mauTroiTren: "#1e293b", mauTroiGiua: "#475569", mauChanTroi: "#cbd5e1", mauSuong: 0x94a3b8, mauCay: 0x065f46, mauNui: 0x334155, mauMinimapNen: "#064e3b", loaiCay: "thong" },
         diemXuatPhat: { x: 0, z: 25, goc: Math.PI }, diemHoiSuc: { x: 11, z: 23, goc: Math.PI },
         tramHoiSuc: { x: 12, z: 18, banKinh: 3.6, tuongTac: 5.5 }, cuaHang: { x: -12, z: 18, banKinh: 3.6, tuongTac: 5.5 },
@@ -6907,8 +7014,8 @@
       },
 
       nui_lua_ruc: {
-        soThuTu: 2, id: "nui_lua_ruc", ten: "🌋 Khu 2: Hẻm Núi Dung Nham", thoiTietMacDinh: "nang_gat", moTa: "Cấp 14–24 • Hệ Lửa & Đất • Dung nham",
-        capKhuyenNghi: 20, thoiTiet: "dung_nham", diaHinhTran: "rung", khoangCap: [14, 24], heUaThich: ["lua", "dat"], choPhepCucHiem: true,
+        soThuTu: 2, id: "nui_lua_ruc", ten: "🌋 Khu 2: Hẻm Núi Dung Nham", thoiTietMacDinh: "nang_gat", moTa: "Cấp 10–18 • Hệ Lửa & Đất • Dung nham",
+        capKhuyenNghi: 16, thoiTiet: "dung_nham", diaHinhTran: "rung", khoangCap: [10, 18], heUaThich: ["lua", "dat"], choPhepCucHiem: true,
         chuDe: { mauCo: 0x9a3412, mauCoDam: 0x7c2d12, mauCoSang: 0xb45309, mauCoCao: 0x57534e, mauDuong: 0x78716c, mauNuoc: 0xf97316, laDungNham: true, mauTroiTren: "#450a0a", mauTroiGiua: "#9a3412", mauChanTroi: "#fb923c", mauSuong: 0x9a3412, mauCay: 0x78350f, mauNui: 0x44403c, mauMinimapNen: "#7c2d12", loaiCay: "thong" },
         diemXuatPhat: { x: 0, z: 25, goc: Math.PI }, diemHoiSuc: { x: 11, z: 23, goc: Math.PI },
         tramHoiSuc: { x: 12, z: 18, banKinh: 3.6, tuongTac: 5.5 }, cuaHang: { x: -12, z: 18, banKinh: 3.6, tuongTac: 5.5 },
@@ -7660,11 +7767,27 @@
         // ===== V76: MỞ RỘNG THẾ GIỚI MỞ 2.5x CHO 3 VÙNG ĐẤT (124x148) =====
     (function moRongTheGioiMoV76() {
       const dsMoRong = ["dong_co", "nui_lua_ruc", "rung_suong", "dinh_tuyet", "sa_mac_lua", "dinh_may"];
-      // Cập nhật tên & khoảng cấp cho 3 khu vực mới (Map 4, 5, 6) và mạng lưới cổng liên kết 6 vùng
+      // Cập nhật tên & khoảng cấp chuẩn xác cho 6 khu vực (Map 1 -> Map 6) và mạng lưới cổng liên kết 6 vùng
+      if (DU_LIEU_BAN_DO.dong_co) {
+        DU_LIEU_BAN_DO.dong_co.khoangCap = [2, 8];
+        DU_LIEU_BAN_DO.dong_co.moTa = "Cấp 2–8 • Hệ Cỏ & Thường • Nắng ấm";
+        DU_LIEU_BAN_DO.dong_co.capKhuyenNghi = 6;
+      }
+      if (DU_LIEU_BAN_DO.nui_lua_ruc) {
+        DU_LIEU_BAN_DO.nui_lua_ruc.khoangCap = [10, 18];
+        DU_LIEU_BAN_DO.nui_lua_ruc.moTa = "Cấp 10–18 • Hệ Lửa & Đất • Dung nham";
+        DU_LIEU_BAN_DO.nui_lua_ruc.capKhuyenNghi = 16;
+      }
+      if (DU_LIEU_BAN_DO.rung_suong) {
+        DU_LIEU_BAN_DO.rung_suong.khoangCap = [20, 30];
+        DU_LIEU_BAN_DO.rung_suong.moTa = "Cấp 20–30 • Hệ Cỏ & Điện • Sương mù dày";
+        DU_LIEU_BAN_DO.rung_suong.capKhuyenNghi = 26;
+      }
       if (DU_LIEU_BAN_DO.dinh_tuyet) {
         DU_LIEU_BAN_DO.dinh_tuyet.ten = "Đỉnh Tuyết Vĩnh Cửu";
-        DU_LIEU_BAN_DO.dinh_tuyet.khoangCap = [40, 55];
-        DU_LIEU_BAN_DO.dinh_tuyet.capKhuyenNghi = 48;
+        DU_LIEU_BAN_DO.dinh_tuyet.khoangCap = [32, 44];
+        DU_LIEU_BAN_DO.dinh_tuyet.moTa = "Cấp 32–44 • Hệ Nước & Băng • Tuyết rơi";
+        DU_LIEU_BAN_DO.dinh_tuyet.capKhuyenNghi = 38;
         if (!DU_LIEU_BAN_DO.dinh_tuyet.hoNuoc || DU_LIEU_BAN_DO.dinh_tuyet.hoNuoc.length === 0) {
           DU_LIEU_BAN_DO.dinh_tuyet.hoNuoc = [{ x: 16, z: -6, rx: 8.5, rz: 7.0 }];
         }
@@ -7675,8 +7798,9 @@
       }
       if (DU_LIEU_BAN_DO.sa_mac_lua) {
         DU_LIEU_BAN_DO.sa_mac_lua.ten = "Sa Mạc Tàn Tích Cổ";
-        DU_LIEU_BAN_DO.sa_mac_lua.khoangCap = [55, 72];
-        DU_LIEU_BAN_DO.sa_mac_lua.capKhuyenNghi = 64;
+        DU_LIEU_BAN_DO.sa_mac_lua.khoangCap = [46, 60];
+        DU_LIEU_BAN_DO.sa_mac_lua.moTa = "Cấp 46–60 • Hệ Đất & Lửa • Bão cát";
+        DU_LIEU_BAN_DO.sa_mac_lua.capKhuyenNghi = 54;
         if (!DU_LIEU_BAN_DO.sa_mac_lua.hoNuoc || DU_LIEU_BAN_DO.sa_mac_lua.hoNuoc.length === 0) {
           DU_LIEU_BAN_DO.sa_mac_lua.hoNuoc = [{ x: -18, z: -4, rx: 8.0, rz: 6.5 }];
         }
@@ -7687,8 +7811,9 @@
       }
       if (DU_LIEU_BAN_DO.dinh_may) {
         DU_LIEU_BAN_DO.dinh_may.ten = "Đảo Thiên Đường & Đền Bầu Trời";
-        DU_LIEU_BAN_DO.dinh_may.khoangCap = [70, 90];
-        DU_LIEU_BAN_DO.dinh_may.capKhuyenNghi = 82;
+        DU_LIEU_BAN_DO.dinh_may.khoangCap = [62, 80];
+        DU_LIEU_BAN_DO.dinh_may.moTa = "Cấp 62–80 • Tinh Anh Mọi Hệ • Đảo Thiên Đường";
+        DU_LIEU_BAN_DO.dinh_may.capKhuyenNghi = 72;
         if (!DU_LIEU_BAN_DO.dinh_may.hoNuoc || DU_LIEU_BAN_DO.dinh_may.hoNuoc.length === 0) {
           DU_LIEU_BAN_DO.dinh_may.hoNuoc = [{ x: 18, z: -8, rx: 9.0, rz: 7.5 }, { x: -18, z: -8, rx: 8.0, rz: 6.5 }];
         }
@@ -9778,68 +9903,93 @@
       return true;
     }
 
-    // ===== V92: HỆ THỐNG CỬA HÀNG QUAY RANDOM POKÉMON (POKÉMON GACHA ĐỘC LẬP 6 MAP) =====
+    // ===== V92 + V95: HỆ THỐNG CỬA HÀNG QUAY RANDOM POKÉMON (POKÉMON GACHA ĐỘC LẬP 6 MAP — CUMULATIVE WEIGHT CHUẨN) =====
+    const GACHA_HARD_PITY_LIMIT_V92 = 100;
+
+    // Nguồn chân lý duy nhất cho cả thuật toán quay số tích lũy lẫn bảng "Xem tỷ lệ" (tổng = 100.0%)
+    const THU_TU_TY_LE_GACHA_V92 = [
+      { key: "common", nhanBang: "Phổ thông / Phèn (Common)", nhan: "Phổ thông (C/B)", cls: "r-common", mau: "#cbd5e1", tyLe: 65.0, uuTienIv: false, sanIv: 0  },
+      { key: "rare",   nhanBang: "Khá / Hiếm (Rare)",         nhan: "Hiếm (A)",        cls: "r-rare",   mau: "#38bdf8", tyLe: 25.0, uuTienIv: false, sanIv: 8  },
+      { key: "epic",   nhanBang: "Sử Thi (Epic)",             nhan: "Sử Thi (S)",      cls: "r-epic",   mau: "#c084fc", tyLe: 8.9,  uuTienIv: true,  sanIv: 15 },
+      { key: "mythic", nhanBang: "Cực Hiếm (Mythic)",         nhan: "Cực Hiếm (SS)",   cls: "r-mythic", mau: "#f87171", tyLe: 1.0,  uuTienIv: true,  sanIv: 22 },
+      { key: "legend", nhanBang: "Huyền Thoại (Legend Map)",  nhan: "👑 LEGEND (SSS)", cls: "r-legend", mau: "#facc15", tyLe: 0.1,  uuTienIv: true,  sanIv: 27 }
+    ];
+
+    const DO_HIEM_GACHA_V92 = THU_TU_TY_LE_GACHA_V92.reduce(function (acc, item) {
+      acc[item.key] = item;
+      return acc;
+    }, {});
+
+    // Bể Pokémon Gacha độc lập từng Map (Map 1 -> Map 6):
+    // - Mỗi Map sở hữu 1 Thần Thú Legend ĐỘC QUYỀN (không rò rỉ sang bậc Mythic/Epic của Map khác)
+    // - Cấp độ khởi điểm & hệ số chỉ số (heSoChiSo) tăng dần rõ rệt từ Map 1 đến Map 6
     const CAU_HINH_GACHA_THEO_MAP_V92 = {
       dong_co: {
-        tenTram: "Trạm Quay Map 1: Đồng Cỏ", gia1: 200, gia10: 1800, capMin: 6, capMax: 12,
+        tenTram: "Trạm Quay Map 1: Đồng Cỏ", gia1: 200, gia10: 1800, capMin: 6, capMax: 12, heSoChiSo: 1.00,
         legendId: "thanh_thu_rung_xanh",
-        mythicIds: ["hoa_ho_vuong", "huyen_vu_thuy", "cao_dem"],
-        epicIds: ["meo_la", "rua_suoi", "ho_lua", "chuot_chop"],
-        rareIds: ["buom_hoa", "nhim_gai", "nam_lun", "tho_bong"],
-        commonIds: ["mam_xanh", "gau_meo_nho", "ong_set", "cat_bo"]
+        mythicIds: ["than_moc_vuong", "co_thu_linh", "cao_dem"],
+        epicIds: ["meo_la", "buom_hoa", "rua_suoi", "chuot_chop"],
+        rareIds: ["nhim_gai", "nam_lun", "ho_lua", "tho_bong"],
+        commonIds: ["mam_xanh", "gau_meo_nho", "ong_set", "ca_ngoc"]
       },
       nui_lua_ruc: {
-        tenTram: "Trạm Quay Map 2: Hẻm Núi Dung Nham", gia1: 500, gia10: 4500, capMin: 16, capMax: 24,
+        tenTram: "Trạm Quay Map 2: Hẻm Núi Dung Nham", gia1: 500, gia10: 4500, capMin: 15, capMax: 23, heSoChiSo: 1.06,
         legendId: "than_lua_phuong_hoang",
         mythicIds: ["phuong_hoang_diem", "viem_su_vuong", "cuu_vi_hoa"],
         epicIds: ["su_tu_hoa_diem", "long_diem", "hoa_tuoc", "ky_da_nham"],
-        rareIds: ["than_hong", "tuoc_tro", "su_tu_con_lua", "da_gau"],
-        commonIds: ["ho_lua", "tinh_linh_tro", "de_da", "cat_bo"]
+        rareIds: ["hoa_ho_vuong", "than_hong", "tuoc_tro", "da_gau"],
+        commonIds: ["ho_lua", "su_tu_con_lua", "tinh_linh_tro", "de_da"]
       },
       rung_suong: {
-        tenTram: "Trạm Quay Map 3: Rừng Sương Mù", gia1: 1200, gia10: 10800, capMin: 26, capMax: 36,
+        tenTram: "Trạm Quay Map 3: Rừng Sương Mù", gia1: 1200, gia10: 10800, capMin: 25, capMax: 35, heSoChiSo: 1.12,
         legendId: "loi_than_bao_to",
-        mythicIds: ["loi_dieu", "cu_sam", "cao_dem"],
-        epicIds: ["loi_ho", "chop_meo", "buom_hoa", "bach_tuoc_song"],
-        rareIds: ["ong_set", "chuot_chop", "meo_la", "tho_bong"],
-        commonIds: ["nhim_gai", "nam_lun", "mam_xanh", "gau_meo_nho"]
+        mythicIds: ["loi_ho", "than_moc_vuong", "cao_dem"],
+        epicIds: ["loi_dieu", "cu_sam", "co_thu_linh", "bach_tuoc_song"],
+        rareIds: ["chop_meo", "buom_hoa", "sua_da_quang", "meo_la"],
+        commonIds: ["ong_set", "chuot_chop", "nam_lun", "nhim_gai"]
       },
       dinh_tuyet: {
-        tenTram: "Trạm Quay Map 4: Đỉnh Tuyết Vĩnh Cửu", gia1: 2500, gia10: 22500, capMin: 40, capMax: 52,
+        tenTram: "Trạm Quay Map 4: Đỉnh Tuyết Vĩnh Cửu", gia1: 2500, gia10: 22500, capMin: 38, capMax: 50, heSoChiSo: 1.18,
         legendId: "thuy_than_bien_sau",
-        mythicIds: ["huyen_vu_thuy", "rong_ca_ngoc", "loi_dieu"],
-        epicIds: ["thuy_giap_quy", "bach_tuoc_song", "son_vuong", "cu_sam"],
-        rareIds: ["rua_suoi", "da_gau", "chop_meo", "chuot_chui_vang"],
-        commonIds: ["tho_bong", "gau_meo_nho", "nhim_gai", "de_da"]
+        mythicIds: ["huyen_vu_thuy", "rong_ca_ngoc", "quy_dia_chan"],
+        epicIds: ["thuy_giap_quy", "bach_tuoc_song", "son_vuong", "sua_da_quang"],
+        rareIds: ["hai_cau_bang", "ca_ngoc", "cu_sam", "chuot_chui_vang"],
+        commonIds: ["rua_suoi", "tho_bong", "gau_meo_nho", "da_gau"]
       },
       sa_mac_lua: {
-        tenTram: "Trạm Quay Map 5: Sa Mạc Tàn Tích Cổ", gia1: 5000, gia10: 45000, capMin: 55, capMax: 68,
+        tenTram: "Trạm Quay Map 5: Sa Mạc Tàn Tích Cổ", gia1: 5000, gia10: 45000, capMin: 52, capMax: 66, heSoChiSo: 1.25,
         legendId: "hoa_long_dung_nham",
-        mythicIds: ["thai_duong_linh", "viem_su_vuong", "quy_dia_chan"],
-        epicIds: ["son_vuong", "phuong_hoang_diem", "cuu_vi_hoa", "chuot_chui_vang"],
-        rareIds: ["su_tu_hoa_diem", "hoa_tuoc", "da_gau", "ky_da_nham"],
-        commonIds: ["cat_bo", "de_da", "than_hong", "tinh_linh_tro"]
+        mythicIds: ["viem_su_vuong", "quy_dia_chan", "son_vuong"],
+        epicIds: ["thai_duong_linh", "phuong_hoang_diem", "cuu_vi_hoa", "chuot_chui_vang"],
+        rareIds: ["su_tu_hoa_diem", "hoa_tuoc", "ky_da_nham", "cat_bo"],
+        commonIds: ["long_diem", "than_hong", "da_gau", "de_da"]
       },
       dinh_may: {
-        tenTram: "Trạm Quay Map 6: Đảo Thiên Đường", gia1: 10000, gia10: 90000, capMin: 70, capMax: 85,
+        tenTram: "Trạm Quay Map 6: Đảo Thiên Đường", gia1: 10000, gia10: 90000, capMin: 68, capMax: 84, heSoChiSo: 1.32,
         legendId: "long_vuong_tu_he",
-        mythicIds: ["than_lua_phuong_hoang", "thuy_than_bien_sau", "loi_than_bao_to", "thanh_thu_rung_xanh"],
-        epicIds: ["thai_duong_linh", "hoa_long_dung_nham", "rong_ca_ngoc", "phuong_hoang_diem"],
-        rareIds: ["viem_su_vuong", "quy_dia_chan", "huyen_vu_thuy", "cuu_vi_hoa"],
-        commonIds: ["loi_dieu", "son_vuong", "cao_dem", "su_tu_hoa_diem"]
+        mythicIds: ["cuu_vi_hoa", "huyen_vu_thuy", "than_moc_vuong", "phuong_hoang_diem"],
+        epicIds: ["viem_su_vuong", "rong_ca_ngoc", "loi_ho", "quy_dia_chan"],
+        rareIds: ["thai_duong_linh", "son_vuong", "su_tu_hoa_diem", "loi_dieu"],
+        commonIds: ["co_thu_linh", "thuy_giap_quy", "cu_sam", "hoa_ho_vuong"]
       }
-    };
-
-    const DO_HIEM_GACHA_V92 = {
-      common: { key: "common", nhan: "Phổ thông (C/B)", cls: "r-common", mau: "#cbd5e1", tyLe: 65.0, uuTienIv: false },
-      rare:   { key: "rare",   nhan: "Hiếm (A)",        cls: "r-rare",   mau: "#38bdf8", tyLe: 25.0, uuTienIv: false },
-      epic:   { key: "epic",   nhan: "Sử Thi (S)",      cls: "r-epic",   mau: "#c084fc", tyLe: 8.9,  uuTienIv: true },
-      mythic: { key: "mythic", nhan: "Cực Hiếm (SS)",   cls: "r-mythic", mau: "#f87171", tyLe: 1.0,  uuTienIv: true },
-      legend: { key: "legend", nhan: "👑 LEGEND (SSS)", cls: "r-legend", mau: "#facc15", tyLe: 0.1,  uuTienIv: true }
     };
 
     let _boQuaHoatAnhGachaV92 = false;
     let _dangQuayGachaV92 = false;
+
+    function quayBacDoHiemGachaTheoTrongSoV92() {
+      // Cộng dồn trọng số nguyên (phần vạn: 6500 + 2500 + 890 + 100 + 10 = 10000 ứng với 100.00%)
+      let tongTrongSo = 0;
+      const bangTichLuy = THU_TU_TY_LE_GACHA_V92.map(function (item) {
+        tongTrongSo += Math.round(item.tyLe * 100);
+        return { key: item.key, mocTichLuy: tongTrongSo };
+      });
+      const roll = Math.random() * tongTrongSo; // [0, 10000)
+      for (let i = 0; i < bangTichLuy.length; i++) {
+        if (roll < bangTichLuy[i].mocTichLuy) return bangTichLuy[i].key;
+      }
+      return bangTichLuy[bangTichLuy.length - 1].key;
+    }
 
     function damBaoDuLieuGachaV92() {
       if (!TRANG_THAI.gachaPityByMap || typeof TRANG_THAI.gachaPityByMap !== "object") {
@@ -9847,7 +9997,7 @@
       }
       Object.keys(CAU_HINH_GACHA_THEO_MAP_V92).forEach(function (id) {
         const v = Math.floor(Number(TRANG_THAI.gachaPityByMap[id]) || 0);
-        TRANG_THAI.gachaPityByMap[id] = Math.max(0, Math.min(99, v));
+        TRANG_THAI.gachaPityByMap[id] = Math.max(0, Math.min(GACHA_HARD_PITY_LIMIT_V92 - 1, v));
       });
       if (!Array.isArray(TRANG_THAI.gachaHistory)) TRANG_THAI.gachaHistory = [];
       return TRANG_THAI.gachaPityByMap;
@@ -9866,30 +10016,28 @@
       return allKeys[0] || "mam_xanh";
     }
 
-    function quayMotLuotGachaV92(mapId) {
+    function quayMotLuotGachaV92(mapId, tuyChon) {
+      const opts = tuyChon || {};
       const pityMap = damBaoDuLieuGachaV92();
       const { mapId: mId, cfg } = layCauHinhGachaHienTaiV92(mapId);
+
+      // Mỗi lượt quay tăng bộ đếm bảo hiểm độc lập của Map hiện tại thêm 1
       const luotThu = (pityMap[mId] || 0) + 1;
+      pityMap[mId] = luotThu;
       let bac = "common";
       let laBaoHiem = false;
 
-      // Bảo hiểm Hard Pity: Lượt thứ 100 chắc chắn 100% nổ Legend của Map đó!
-      if (luotThu >= 100) {
+      // Bảo hiểm Hard Pity: Chạm mốc 100 lượt (pity >= 100) chắc chắn 100% nổ Pokémon Legend của Map đó!
+      if (pityMap[mId] >= GACHA_HARD_PITY_LIMIT_V92) {
         bac = "legend";
         laBaoHiem = true;
       } else {
-        const r = Math.random() * 100;
-        if (r < 0.1) bac = "legend";
-        else if (r < 1.1) bac = "mythic";
-        else if (r < 10.0) bac = "epic";
-        else if (r < 35.0) bac = "rare";
-        else bac = "common";
+        bac = quayBacDoHiemGachaTheoTrongSoV92();
       }
 
+      // Ngay khi trúng Legend (dù nổ sớm 0.1% hay bảo hiểm lượt 100, kể cả giữa chuỗi x10) -> lập tức reset về 0
       if (bac === "legend") {
-        pityMap[mId] = 0; // Reset bảo hiểm Map này về 0/100 ngay khi trúng Legend
-      } else {
-        pityMap[mId] = luotThu;
+        pityMap[mId] = 0;
       }
 
       const poolByTier = {
@@ -9903,37 +10051,60 @@
       const capQuai = cfg.capMin + Math.floor(Math.random() * (cfg.capMax - cfg.capMin + 1));
       const infoTier = DO_HIEM_GACHA_V92[bac];
       const qMoi = taoQuai(quaiId, capQuai, undefined, infoTier.uuTienIv);
-      // Tăng nhẹ IVs cho Mythic/Legend (và map cao)
-      if (qMoi && qMoi.ivs && (bac === "legend" || bac === "mythic")) {
-        const sanIv = bac === "legend" ? 26 : 20;
-        ["hp", "atk", "def", "spd"].forEach(k => {
-          if (typeof qMoi.ivs[k] === "number" && qMoi.ivs[k] < sanIv) qMoi.ivs[k] = sanIv + Math.floor(Math.random() * (32 - sanIv));
-        });
+
+      // Chuẩn hóa IV (hp, tc, pt, td) theo bậc hiếm & tính lại chỉ số + hệ số sức mạnh theo Map (Map sau mạnh hơn Map trước)
+      if (qMoi && DU_LIEU_QUAI[quaiId]) {
+        const sanIv = infoTier.sanIv || 0;
+        if (qMoi.ivs && sanIv > 0) {
+          ["hp", "tc", "pt", "td"].forEach(function (k) {
+            if (typeof qMoi.ivs[k] === "number" && qMoi.ivs[k] < sanIv) {
+              qMoi.ivs[k] = sanIv + Math.floor(Math.random() * (32 - sanIv));
+            }
+          });
+        }
+        const mGoc = DU_LIEU_QUAI[quaiId];
+        const baseCs = {
+          hpToiDa: tinhChiSoTheoCap(mGoc.hp, qMoi.cap, 0.12),
+          tanCong: tinhChiSoTheoCap(mGoc.tanCong, qMoi.cap, 0.1),
+          phongThu: tinhChiSoTheoCap(mGoc.phongThu, qMoi.cap, 0.1),
+          tocDo: tinhChiSoTheoCap(mGoc.tocDo, qMoi.cap, 0.1)
+        };
+        const csIv = apDungNatureVaIvChoChiSo(baseCs, qMoi.cap, qMoi.nature, qMoi.ivs);
+        const hsMap = Number(cfg.heSoChiSo) || 1.0;
+        qMoi.hpToiDa = Math.max(1, Math.round(csIv.hpToiDa * hsMap));
+        qMoi.hpHienTai = qMoi.hpToiDa;
+        qMoi.tanCong = Math.max(1, Math.round(csIv.tanCong * hsMap));
+        qMoi.phongThu = Math.max(1, Math.round(csIv.phongThu * hsMap));
+        qMoi.tocDo = Math.max(1, Math.round(csIv.tocDo * hsMap));
+        qMoi.bacGacha = bac;
+        qMoi.mapGacha = mId;
       }
 
-      // Chuyển tự động vào Đội hình (nếu < 6 con) hoặc Kho PC
+      // Chuyển tự động vào Đội hình (nếu < 6 con) hoặc Kho PC (bỏ qua nếu chỉ mô phỏng kiểm thử)
       let noiChua = "Đội hình";
-      if (TRANG_THAI.doiHinh.length < SO_QUAI_TOI_DA) {
-        TRANG_THAI.doiHinh.push(qMoi);
-      } else {
-        if (!Array.isArray(TRANG_THAI.pcStorage)) TRANG_THAI.pcStorage = [];
-        TRANG_THAI.pcStorage.push(qMoi);
-        noiChua = "Kho PC";
+      if (!opts.chiMoPhong) {
+        if (TRANG_THAI.doiHinh.length < SO_QUAI_TOI_DA) {
+          TRANG_THAI.doiHinh.push(qMoi);
+        } else {
+          if (!Array.isArray(TRANG_THAI.pcStorage)) TRANG_THAI.pcStorage = [];
+          TRANG_THAI.pcStorage.push(qMoi);
+          noiChua = "Kho PC";
+        }
+        if (typeof ghiNhanSoQuai === "function") ghiNhanSoQuai(quaiId, true);
+
+        TRANG_THAI.gachaHistory.unshift({
+          mapId: mId,
+          quaiId: quaiId,
+          ten: qMoi.ten,
+          cap: qMoi.cap,
+          bac: bac,
+          laBaoHiem: laBaoHiem,
+          ts: Date.now()
+        });
+        if (TRANG_THAI.gachaHistory.length > 30) TRANG_THAI.gachaHistory.length = 30;
       }
-      if (typeof ghiNhanSoQuai === "function") ghiNhanSoQuai(quaiId, true);
 
-      TRANG_THAI.gachaHistory.unshift({
-        mapId: mId,
-        quaiId: quaiId,
-        ten: qMoi.ten,
-        cap: qMoi.cap,
-        bac: bac,
-        laBaoHiem: laBaoHiem,
-        ts: Date.now()
-      });
-      if (TRANG_THAI.gachaHistory.length > 30) TRANG_THAI.gachaHistory.length = 30;
-
-      return { quai: qMoi, tier: infoTier, laBaoHiem: laBaoHiem, noiChua: noiChua, pitySau: pityMap[mId] };
+      return { quai: qMoi, tier: infoTier, bac: bac, laBaoHiem: laBaoHiem, luotPityTruocReset: luotThu, noiChua: noiChua, pitySau: pityMap[mId] };
     }
 
     function layToaDoTramGachaV92(bd) {
@@ -9993,12 +10164,35 @@
 
       const elBanner = document.getElementById("banner-gacha-v92");
       if (elBanner) {
+        const hsTxt = cfg.heSoChiSo > 1.0 ? ` • Chỉ số ×${cfg.heSoChiSo.toFixed(2)}` : "";
         elBanner.innerHTML = `
-          <div style="font-size:12px;color:#e9d5ff;font-weight:700;">🌟 THẦN THÚ ĐỘC QUYỀN MAP NÀY (0.1% / Pity 100)</div>
-          <div style="font-size:16px;font-weight:900;color:#fde047;margin:3px 0;">👑 ${tenLegend} (Lv.${cfg.capMin}–${cfg.capMax})</div>
-          <div style="font-size:12px;color:#bae6fd;font-weight:700;">🛡️ Bảo hiểm Legend Map này: <strong style="color:#fde047;">${pityNow} / 100 lượt</strong></div>
+          <div style="font-size:12px;color:#e9d5ff;font-weight:700;">🌟 THẦN THÚ ĐỘC QUYỀN MAP NÀY (${DO_HIEM_GACHA_V92.legend.tyLe.toFixed(1)}% / Pity ${GACHA_HARD_PITY_LIMIT_V92})</div>
+          <div style="font-size:16px;font-weight:900;color:#fde047;margin:3px 0;">👑 ${tenLegend} (Lv.${cfg.capMin}–${cfg.capMax}${hsTxt})</div>
+          <div style="font-size:12px;color:#bae6fd;font-weight:700;">🛡️ Bảo hiểm Legend Map này: <strong style="color:#fde047;">${pityNow} / ${GACHA_HARD_PITY_LIMIT_V92} lượt</strong></div>
           <div class="gacha-pity-bar-wrap-v92"><div class="gacha-pity-bar-fill-v92" style="width:${Math.min(100, pityNow)}%;"></div></div>
-          <div style="font-size:11px;color:#94a3b8;">Còn <strong>${Math.max(1, 100 - pityNow)}</strong> lượt nữa chắc chắn nổ Legend (tách riêng từng Map)</div>
+          <div style="font-size:11px;color:#94a3b8;">Còn <strong>${Math.max(1, GACHA_HARD_PITY_LIMIT_V92 - pityNow)}</strong> lượt nữa chắc chắn nổ Legend (tách riêng từng Map)</div>
+        `;
+      }
+      // Đồng bộ 100% bảng "Xem tỷ lệ" trực tiếp từ THU_TU_TY_LE_GACHA_V92 & bể Pokémon của Map hiện tại
+      const elTyLe = document.getElementById("bang-ty-le-gacha-v92");
+      if (elTyLe) {
+        const tenDs = function (ds) {
+          return (ds || []).map(function (id) { return (DU_LIEU_QUAI && DU_LIEU_QUAI[id]) ? DU_LIEU_QUAI[id].ten : id; }).join(", ");
+        };
+        const mapPools = {
+          common: tenDs(cfg.commonIds),
+          rare: tenDs(cfg.rareIds),
+          epic: tenDs(cfg.epicIds),
+          mythic: tenDs(cfg.mythicIds),
+          legend: tenLegend
+        };
+        const dongTyLe = THU_TU_TY_LE_GACHA_V92.map(function (t) {
+          return `<div>• <span style="color:${t.mau};font-weight:${t.key === "legend" ? "800" : "700"};">${t.nhanBang}:</span> <strong>${t.tyLe.toFixed(1)}%</strong> <span style="color:#94a3b8;font-size:10.5px;">(${mapPools[t.key]})</span></div>`;
+        }).join("");
+        elTyLe.innerHTML = `
+          <div style="font-weight:800;color:#fde047;margin-bottom:4px;">📊 Bảng Tỷ Lệ Rơi Thực Tế — ${cfg.tenTram} (Lv.${cfg.capMin}–${cfg.capMax})</div>
+          ${dongTyLe}
+          <div style="margin-top:5px;color:#86efac;">🛡️ <strong>Bảo hiểm ${GACHA_HARD_PITY_LIMIT_V92} lượt (Hard Pity):</strong> Quay đủ ${GACHA_HARD_PITY_LIMIT_V92} lượt trên cùng Map chắc chắn 100% nổ <strong>${tenLegend}</strong>! Trúng Legend (nổ sớm ${DO_HIEM_GACHA_V92.legend.tyLe.toFixed(1)}% hoặc lượt ${GACHA_HARD_PITY_LIMIT_V92}) sẽ lập tức reset bộ đếm Map này về 0/${GACHA_HARD_PITY_LIMIT_V92}.</div>
         `;
       }
       const b1 = document.getElementById("btn-quay-x1-v92");
@@ -12331,14 +12525,14 @@
           ...(bd.quaiNuoc || []),
           ...(bd.quaiCo || [])
         ].filter(id => Boolean(DU_LIEU_QUAI[id]));
-        const dsHiemUuTien = poolHiem.filter(id => ["hiem", "su_thi", "cuc_hiem", "huyen_thoai"].includes(DU_LIEU_QUAI[id].doHiem));
+        const dsHiemUuTien = (bd.quaiHiem || []).filter(id => Boolean(DU_LIEU_QUAI[id]));
         const nguonChon = dsHiemUuTien.length ? dsHiemUuTien : (poolHiem.length ? poolHiem : ["chop_meo", "ho_lua", "rua_suoi"]);
-        const capCoBan = Math.max(4, Math.min(CAP_TOI_DA, ((bd.soThuTu || 1) * 4) + 1));
+        const [capMinMap, capMaxMap] = (bd.khoangCap && bd.khoangCap.length === 2) ? bd.khoangCap : [2, 8];
 
         diemGocKhuat.forEach((pt, idx) => {
           const idChon = nguonChon[Math.floor(Math.random() * nguonChon.length)];
           const isShiny = Math.random() < 0.08; // 8% cơ hội Shiny ở góc khuất
-          const capQ = Math.max(3, Math.min(CAP_TOI_DA, capCoBan + (idx % 3)));
+          const capQ = Math.max(capMinMap, Math.min(capMaxMap, capMinMap + Math.floor(Math.random() * (capMaxMap - capMinMap + 1))));
           const qData = taoQuai(idChon, capQ, isShiny, true);
           const mauHex = isShiny ? 0xfacc15 : parseInt(((DU_LIEU_HE[qData.he]?.mau) || "#38bdf8").replace("#", "0x"), 16);
 
@@ -15126,23 +15320,16 @@
       return Math.max(0.2, Math.min(0.95, xs));
     }
 
-    function tinhKhoangCapHoangDaDuKien() {
-      const bd = layBanDoHienTai();
+    function tinhKhoangCapHoangDaDuKien(mapId) {
+      const bd = (mapId && DU_LIEU_BAN_DO[mapId]) ? DU_LIEU_BAN_DO[mapId] : layBanDoHienTai();
       if (TRANG_THAI.cheDoThuThach) return [50, 50];
-      const [cMin, cMax] = bd.khoangCap, sm = tinhSucManhDoi();
-      const lechMan = Math.floor(((bd.soThuTu || 1) - 1) / 3) * 0.5;
-      const dkCfg = CAN_BANG_GAME.DO_KHO[TRANG_THAI.doKho] || CAN_BANG_GAME.DO_KHO.thuong;
-      const lechMode = dkCfg.lechCap;
-      const tam = Math.round(sm + lechMan + (TRANG_THAI.dieuChinhDong || 0) + lechMode);
-      let minDuKien = Math.max(1, Math.min(cMax, Math.max(cMin + Math.min(0, lechMode), tam - 2)));
-      let maxDuKien = Math.max(1, Math.min(cMax, tam + 1));
-      // Hai bản đồ đầu: quái hoang dã cấp <= cấp quái người chơi (không cao hơn)
-      const capNv = (layQuaiDangDau() && layQuaiDangDau().cap) || CAN_BANG_GAME.CAP_KHOI_DAU;
-      if ((bd.soThuTu || 1) <= 2) {
-        maxDuKien = Math.min(maxDuKien, Math.max(1, capNv + Math.min(0, lechMode)));
-        minDuKien = Math.min(minDuKien, maxDuKien);
-      }
-      return [Math.min(minDuKien, maxDuKien), Math.max(minDuKien, maxDuKien)];
+      const cfgWild = (typeof BANG_XUAT_HIEN_HOANG_DA_V95 !== "undefined" && BANG_XUAT_HIEN_HOANG_DA_V95[bd.id])
+        ? BANG_XUAT_HIEN_HOANG_DA_V95[bd.id]
+        : null;
+      const khoang = (cfgWild && cfgWild.khoangCap) ? cfgWild.khoangCap : (bd.khoangCap || [2, 8]);
+      const cMin = Math.max(1, Math.min(CAP_TOI_DA, Math.floor(khoang[0] || 2)));
+      const cMax = Math.max(cMin, Math.min(CAP_TOI_DA, Math.floor(khoang[1] || cMin)));
+      return [cMin, cMax];
     }
 
     function chuoiSaoDoKho() {
@@ -15473,37 +15660,236 @@
       q.tanCong = cs.tanCong; q.phongThu = cs.phongThu; q.tocDo = cs.tocDo;
     }
 
-    function taoQuaiHoangDaTheoBanDo() {
-      const bd = layBanDoHienTai(), [cMin, cMax] = bd.khoangCap;
-      // Huyền thoại Long Vương Tứ Hệ: chỉ xuất hiện 1 lần duy nhất ở bản đồ cuối (Đỉnh Mây Hoàng Hôn), cấp 35
-      if (bd.id === "dinh_may" && !TRANG_THAI.daGapHuyenThoai && Math.random() < 0.08) {
-        TRANG_THAI.daGapHuyenThoai = true;
-        const ht = taoQuai("long_vuong_tu_he", 35, false);
-        ht.chieu = ["bao_lua", "song_than", "bao_la", "sam_set"];
-        ht.pp = taoPpDayDu(ht.chieu);
-        return ht;
+    // ===== V95: BẢNG TỶ LỆ XUẤT HIỆN POKÉMON HOANG DÃ CHUẨN 6 MAP (BỤI CỎ TRÊN CẠN & BỤI RONG DƯỚI NƯỚC) =====
+    // Tổng spawnWeight mỗi bảng = 100.0%: Common 60% • Uncommon 28% • Rare 10% • Ultra Rare 2%
+    const TY_LE_BAC_HOANG_DA_V95 = {
+      common:     { key: "common",     nhan: "Phổ thông (Common)",      tyLe: 60.0 },
+      uncommon:   { key: "uncommon",   nhan: "Khá / Ít gặp (Uncommon)", tyLe: 28.0 },
+      rare:       { key: "rare",       nhan: "Hiếm (Rare)",             tyLe: 10.0 },
+      ultra_rare: { key: "ultra_rare", nhan: "Cực hiếm (Ultra Rare)",   tyLe: 2.0  }
+    };
+
+    const BANG_XUAT_HIEN_HOANG_DA_V95 = {
+      dong_co: {
+        khoangCap: [2, 8],
+        can: [
+          { id: "mam_xanh",     tier: "common",     spawnWeight: 16 },
+          { id: "nhim_gai",     tier: "common",     spawnWeight: 15 },
+          { id: "tho_bong",     tier: "common",     spawnWeight: 15 },
+          { id: "gau_meo_nho",  tier: "common",     spawnWeight: 14 },
+          { id: "meo_la",       tier: "uncommon",   spawnWeight: 10 },
+          { id: "nam_lun",      tier: "uncommon",   spawnWeight: 9  },
+          { id: "ho_lua",       tier: "uncommon",   spawnWeight: 9  },
+          { id: "buom_hoa",     tier: "rare",       spawnWeight: 5  },
+          { id: "chuot_chop",   tier: "rare",       spawnWeight: 5  },
+          { id: "cao_dem",      tier: "ultra_rare", spawnWeight: 1  },
+          { id: "co_thu_linh",  tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "rua_suoi",       tier: "common",     spawnWeight: 32 },
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 28 },
+          { id: "hai_cau_bang",   tier: "uncommon",   spawnWeight: 14 },
+          { id: "sua_da_quang",   tier: "uncommon",   spawnWeight: 14 },
+          { id: "bach_tuoc_song", tier: "rare",       spawnWeight: 6  },
+          { id: "thuy_giap_quy",  tier: "rare",       spawnWeight: 4  },
+          { id: "rong_ca_ngoc",   tier: "ultra_rare", spawnWeight: 1  },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 1  }
+        ]
+      },
+      nui_lua_ruc: {
+        khoangCap: [10, 18],
+        can: [
+          { id: "ho_lua",         tier: "common",     spawnWeight: 16 },
+          { id: "than_hong",      tier: "common",     spawnWeight: 15 },
+          { id: "tuoc_tro",       tier: "common",     spawnWeight: 15 },
+          { id: "de_da",          tier: "common",     spawnWeight: 14 },
+          { id: "su_tu_con_lua",  tier: "uncommon",   spawnWeight: 10 },
+          { id: "tinh_linh_tro",  tier: "uncommon",   spawnWeight: 9  },
+          { id: "da_gau",         tier: "uncommon",   spawnWeight: 9  },
+          { id: "long_diem",      tier: "rare",       spawnWeight: 4  },
+          { id: "hoa_tuoc",       tier: "rare",       spawnWeight: 3  },
+          { id: "ky_da_nham",     tier: "rare",       spawnWeight: 3  },
+          { id: "su_tu_hoa_diem", tier: "ultra_rare", spawnWeight: 1  },
+          { id: "hoa_ho_vuong",   tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 30 },
+          { id: "rua_suoi",       tier: "common",     spawnWeight: 30 },
+          { id: "sua_da_quang",   tier: "uncommon",   spawnWeight: 15 },
+          { id: "bach_tuoc_song", tier: "uncommon",   spawnWeight: 13 },
+          { id: "thuy_giap_quy",  tier: "rare",       spawnWeight: 6  },
+          { id: "hai_cau_bang",   tier: "rare",       spawnWeight: 4  },
+          { id: "rong_ca_ngoc",   tier: "ultra_rare", spawnWeight: 1  },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 1  }
+        ]
+      },
+      rung_suong: {
+        khoangCap: [20, 30],
+        can: [
+          { id: "nam_lun",        tier: "common",     spawnWeight: 16 },
+          { id: "meo_la",         tier: "common",     spawnWeight: 15 },
+          { id: "ong_set",        tier: "common",     spawnWeight: 15 },
+          { id: "chuot_chop",     tier: "common",     spawnWeight: 14 },
+          { id: "buom_hoa",       tier: "uncommon",   spawnWeight: 10 },
+          { id: "chop_meo",       tier: "uncommon",   spawnWeight: 9  },
+          { id: "nhim_gai",       tier: "uncommon",   spawnWeight: 9  },
+          { id: "co_thu_linh",    tier: "rare",       spawnWeight: 4  },
+          { id: "cu_sam",         tier: "rare",       spawnWeight: 3  },
+          { id: "loi_dieu",       tier: "rare",       spawnWeight: 3  },
+          { id: "loi_ho",         tier: "ultra_rare", spawnWeight: 1  },
+          { id: "than_moc_vuong", tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "sua_da_quang",   tier: "common",     spawnWeight: 22 },
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 20 },
+          { id: "rua_suoi",       tier: "common",     spawnWeight: 18 },
+          { id: "bach_tuoc_song", tier: "uncommon",   spawnWeight: 15 },
+          { id: "hai_cau_bang",   tier: "uncommon",   spawnWeight: 13 },
+          { id: "thuy_giap_quy",  tier: "rare",       spawnWeight: 6  },
+          { id: "rong_ca_ngoc",   tier: "rare",       spawnWeight: 4  },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 2  }
+        ]
+      },
+      dinh_tuyet: {
+        khoangCap: [32, 44],
+        can: [
+          { id: "hai_cau_bang",    tier: "common",     spawnWeight: 16 },
+          { id: "tho_bong",        tier: "common",     spawnWeight: 15 },
+          { id: "gau_meo_nho",     tier: "common",     spawnWeight: 15 },
+          { id: "da_gau",          tier: "common",     spawnWeight: 14 },
+          { id: "cao_dem",         tier: "uncommon",   spawnWeight: 10 },
+          { id: "chop_meo",        tier: "uncommon",   spawnWeight: 9  },
+          { id: "chuot_chui_vang", tier: "uncommon",   spawnWeight: 9  },
+          { id: "cu_sam",          tier: "rare",       spawnWeight: 4  },
+          { id: "thuy_giap_quy",   tier: "rare",       spawnWeight: 3  },
+          { id: "son_vuong",       tier: "rare",       spawnWeight: 3  },
+          { id: "rong_ca_ngoc",    tier: "ultra_rare", spawnWeight: 1  },
+          { id: "huyen_vu_thuy",   tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "hai_cau_bang",   tier: "common",     spawnWeight: 24 },
+          { id: "rua_suoi",       tier: "common",     spawnWeight: 18 },
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 18 },
+          { id: "sua_da_quang",   tier: "uncommon",   spawnWeight: 14 },
+          { id: "bach_tuoc_song", tier: "uncommon",   spawnWeight: 14 },
+          { id: "thuy_giap_quy",  tier: "rare",       spawnWeight: 6  },
+          { id: "rong_ca_ngoc",   tier: "rare",       spawnWeight: 4  },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 2  }
+        ]
+      },
+      sa_mac_lua: {
+        khoangCap: [46, 60],
+        can: [
+          { id: "cat_bo",          tier: "common",     spawnWeight: 16 },
+          { id: "da_gau",          tier: "common",     spawnWeight: 15 },
+          { id: "than_hong",       tier: "common",     spawnWeight: 15 },
+          { id: "de_da",           tier: "common",     spawnWeight: 14 },
+          { id: "hoa_tuoc",        tier: "uncommon",   spawnWeight: 10 },
+          { id: "ky_da_nham",      tier: "uncommon",   spawnWeight: 9  },
+          { id: "chuot_chui_vang", tier: "uncommon",   spawnWeight: 9  },
+          { id: "son_vuong",       tier: "rare",       spawnWeight: 4  },
+          { id: "thai_duong_linh", tier: "rare",       spawnWeight: 3  },
+          { id: "su_tu_hoa_diem",  tier: "rare",       spawnWeight: 3  },
+          { id: "quy_dia_chan",    tier: "ultra_rare", spawnWeight: 1  },
+          { id: "viem_su_vuong",   tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 22 },
+          { id: "sua_da_quang",   tier: "common",     spawnWeight: 20 },
+          { id: "rua_suoi",       tier: "common",     spawnWeight: 18 },
+          { id: "bach_tuoc_song", tier: "uncommon",   spawnWeight: 14 },
+          { id: "thuy_giap_quy",  tier: "uncommon",   spawnWeight: 14 },
+          { id: "hai_cau_bang",   tier: "rare",       spawnWeight: 5  },
+          { id: "rong_ca_ngoc",   tier: "rare",       spawnWeight: 5  },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 2  }
+        ]
+      },
+      dinh_may: {
+        khoangCap: [62, 80],
+        can: [
+          { id: "loi_dieu",          tier: "common",     spawnWeight: 16 },
+          { id: "co_thu_linh",       tier: "common",     spawnWeight: 15 },
+          { id: "hoa_ho_vuong",      tier: "common",     spawnWeight: 15 },
+          { id: "cu_sam",            tier: "common",     spawnWeight: 14 },
+          { id: "loi_ho",            tier: "uncommon",   spawnWeight: 10 },
+          { id: "son_vuong",         tier: "uncommon",   spawnWeight: 9  },
+          { id: "thai_duong_linh",   tier: "uncommon",   spawnWeight: 9  },
+          { id: "cuu_vi_hoa",        tier: "rare",       spawnWeight: 4  },
+          { id: "quy_dia_chan",      tier: "rare",       spawnWeight: 3  },
+          { id: "su_tu_hoa_diem",    tier: "rare",       spawnWeight: 3  },
+          { id: "phuong_hoang_diem", tier: "ultra_rare", spawnWeight: 1  },
+          { id: "than_moc_vuong",    tier: "ultra_rare", spawnWeight: 1  }
+        ],
+        nuoc: [
+          { id: "hai_cau_bang",   tier: "common",     spawnWeight: 20 },
+          { id: "sua_da_quang",   tier: "common",     spawnWeight: 20 },
+          { id: "ca_ngoc",        tier: "common",     spawnWeight: 20 },
+          { id: "bach_tuoc_song", tier: "uncommon",   spawnWeight: 14 },
+          { id: "thuy_giap_quy",  tier: "uncommon",   spawnWeight: 14 },
+          { id: "rong_ca_ngoc",   tier: "rare",       spawnWeight: 10 },
+          { id: "huyen_vu_thuy",  tier: "ultra_rare", spawnWeight: 2  }
+        ]
       }
-      const [dkMin, dkMax] = tinhKhoangCapHoangDaDuKien(); const capDT = Math.floor(Math.random() * (dkMax - dkMin + 1)) + dkMin;
-      const uv = []; let tong = 0;
-      Object.keys(DU_LIEU_QUAI).forEach(id => {
-        const m = DU_LIEU_QUAI[id];
-        if (m.doHiem === "huyen_thoai") return;
-        if (m.doHiem === "cuc_hiem" && !bd.choPhepCucHiem) return;
-        const sttMap = bd.soThuTu || 1;
-        if (m.dang === 2 && sttMap < 2) return;
-        if (m.dang === 3 && sttMap < 4) return;
-        const hsDang = m.dang === 3 ? 0.25 : m.dang === 2 ? 0.5 : 1;
-        const hsHuong = ((TRANG_THAI.huongDanDuConLai || 0) > 0 && (m.doHiem === "hiem" || m.doHiem === "cuc_hiem" || m.doHiem === "su_thi")) ? 2.0 : 1.0;
-        const ts = (DU_LIEU_DO_HIEM[m.doHiem] ? DU_LIEU_DO_HIEM[m.doHiem].trongSo : 10) * (bd.heUaThich.includes(m.he) ? 3.2 : 1) * hsDang * hsHuong;
-        if (ts > 0) { uv.push({ id: id, ts: ts }); tong += ts; }
+    };
+
+    // Đồng bộ danh sách loài quaiCo / quaiNuoc / quaiHiem vào DU_LIEU_BAN_DO để Pokédex & Quái ẩn nấp hiển thị chính xác theo từng Map
+    (function dongBoBangXuatHienVaoBanDoV95() {
+      Object.keys(BANG_XUAT_HIEN_HOANG_DA_V95).forEach(function (mapId) {
+        const bd = DU_LIEU_BAN_DO[mapId];
+        const cfg = BANG_XUAT_HIEN_HOANG_DA_V95[mapId];
+        if (!bd || !cfg) return;
+        bd.khoangCap = [cfg.khoangCap[0], cfg.khoangCap[1]];
+        bd.quaiCo = cfg.can.map(function (e) { return e.id; });
+        bd.quaiNuoc = cfg.nuoc.map(function (e) { return e.id; });
+        bd.quaiHiem = cfg.can.concat(cfg.nuoc)
+          .filter(function (e) { return e.tier === "rare" || e.tier === "ultra_rare"; })
+          .map(function (e) { return e.id; });
       });
-      let moc = Math.random() * tong, idChon = uv[0].id;
-      for (let i = 0; i < uv.length; i++) { moc -= uv[i].ts; if (moc <= 0) { idChon = uv[i].id; break; } }
-      const q = taoQuai(idChon, capDT, Math.random() < TI_LE_ANH_KIM);
+    })();
+
+    function chonQuaiHoangDaTheoTrongSoV95(mapId, moiTruong) {
+      const bd = (mapId && DU_LIEU_BAN_DO[mapId]) ? DU_LIEU_BAN_DO[mapId] : layBanDoHienTai();
+      const mId = (bd && BANG_XUAT_HIEN_HOANG_DA_V95[bd.id]) ? bd.id : "dong_co";
+      const cfg = BANG_XUAT_HIEN_HOANG_DA_V95[mId];
+      const loaiMt = moiTruong === "nuoc" ? "nuoc" : "can";
+      const dsGoc = (cfg[loaiMt] || cfg.can || []).filter(function (e) {
+        return e && e.spawnWeight > 0 && DU_LIEU_QUAI && DU_LIEU_QUAI[e.id];
+      });
+      const coHuong = (TRANG_THAI.huongDanDuConLai || 0) > 0;
+      let tong = 0;
+      const bang = dsGoc.map(function (e) {
+        const hsHuong = (coHuong && (e.tier === "rare" || e.tier === "ultra_rare")) ? 1.5 : 1.0;
+        const w = Math.round(e.spawnWeight * hsHuong * 100);
+        tong += w;
+        return { entry: e, mocTichLuy: tong };
+      });
+      let chon = bang[0] ? bang[0].entry : { id: loaiMt === "nuoc" ? "rua_suoi" : "mam_xanh", tier: "common", spawnWeight: 100 };
+      if (tong > 0) {
+        const roll = Math.random() * tong;
+        for (let i = 0; i < bang.length; i++) {
+          if (roll < bang[i].mocTichLuy) { chon = bang[i].entry; break; }
+        }
+      }
+      const [dkMin, dkMax] = tinhKhoangCapHoangDaDuKien(mId);
+      const capDT = dkMin + Math.floor(Math.random() * (dkMax - dkMin + 1));
+      const laUltra = chon.tier === "ultra_rare";
+      const laRare = chon.tier === "rare";
+      const tiLeShiny = laUltra ? 0.15 : (laRare ? 0.04 : (loaiMt === "nuoc" ? 0.03 : TI_LE_ANH_KIM));
+      const q = taoQuai(chon.id, capDT, Math.random() < tiLeShiny, laUltra || laRare);
       const hs = heSoChiSoMan(bd);
-      q.hpToiDa = Math.floor(q.hpToiDa * hs); q.hpHienTai = q.hpToiDa;
-      q.tanCong = Math.floor(q.tanCong * hs); q.phongThu = Math.floor(q.phongThu * hs); q.tocDo = Math.floor(q.tocDo * hs);
+      q.hpToiDa = Math.max(1, Math.floor(q.hpToiDa * hs));
+      q.hpHienTai = q.hpToiDa;
+      q.tanCong = Math.max(1, Math.floor(q.tanCong * hs));
+      q.phongThu = Math.max(1, Math.floor(q.phongThu * hs));
+      q.tocDo = Math.max(1, Math.floor(q.tocDo * hs));
+      q.bacHoangDa = chon.tier;
+      q.moiTruongSinh = loaiMt;
+      q.mapSinh = mId;
       return q;
+    }
+
+    function taoQuaiHoangDaTheoBanDo(mapId) {
+      return chonQuaiHoangDaTheoTrongSoV95(mapId, "can");
     }
 
     function tocDoThucTe(q) {
@@ -16293,6 +16679,212 @@
       }
     }
 
+    // ===== V98: LUỒNG THUA TRẬN TÁCH BẠCH (DEFEAT) & TỰ ĐỘNG VỀ TRẠM HỒI SỨC AN TOÀN =====
+    let _timerTuDongVeTramV98 = null;
+    let _intervalDemNguocVeTramV98 = null;
+    let _daThoatTranThuaV98 = false;
+
+    function huyTimerThoatTranThuaV98() {
+      if (_timerTuDongVeTramV98) { clearTimeout(_timerTuDongVeTramV98); _timerTuDongVeTramV98 = null; }
+      if (_intervalDemNguocVeTramV98) { clearInterval(_intervalDemNguocVeTramV98); _intervalDemNguocVeTramV98 = null; }
+    }
+
+    function anKhungThuaTranV98() {
+      huyTimerThoatTranThuaV98();
+      const box = document.getElementById("khung-thua-tran-v98");
+      if (box) box.classList.add("an");
+      const deck = document.getElementById("bang-dieu-khien-tran");
+      if (deck) deck.classList.remove("dang-thua-tran");
+    }
+
+    function tinhDiemHoiSinhAnToanV98() {
+      const bd = layBanDoHienTai();
+      const curPos = (typeof TG3D !== "undefined" && TG3D.viTri) ? TG3D.viTri : (TRANG_THAI.viTri3D || { x: 0, z: 26 });
+      // Nếu đang ở Map 1 gần Nhà Của Tôi (trong bán kính 22m) -> ưu tiên về thẳng cửa Nhà Của Tôi
+      if (bd && bd.id === "dong_co" && typeof TOA_DO_NHA_CUA_TOI !== "undefined") {
+        const kcNha = Math.hypot((curPos.x || 0) - TOA_DO_NHA_CUA_TOI.x, (curPos.z || 0) - TOA_DO_NHA_CUA_TOI.z);
+        if (kcNha <= 22) {
+          return {
+            banDo: "dong_co",
+            viTri: { x: TOA_DO_NHA_CUA_TOI.x, z: TOA_DO_NHA_CUA_TOI.z - 6.5, goc: Math.PI },
+            tenDiem: "🏠 Nhà Của Tôi"
+          };
+        }
+      }
+      // Mặc định: về đúng trước cửa Trạm Hồi Sức của Map hiện tại
+      const diemTram = (bd && bd.diemHoiSuc) ? { ...bd.diemHoiSuc } : { x: 10, z: 24, goc: Math.PI };
+      return {
+        banDo: (bd && bd.id) ? bd.id : "dong_co",
+        viTri: diemTram,
+        tenDiem: "🏥 Trạm Hồi Sức"
+      };
+    }
+
+    async function thoatTranThuaVeTramHoiSucV98(tuyChon = {}) {
+      if (_daThoatTranThuaV98) return;
+      _daThoatTranThuaV98 = true;
+      huyTimerThoatTranThuaV98();
+      tatAutoBattle();
+      tatNhacBoss();
+      if (typeof donSachVfxTranChien === "function") donSachVfxTranChien();
+      dongBangDoiQuai();
+      dongTuiTrongTran();
+      anBangLenCapVaNutSauTran();
+
+      // Nuzlocke toàn đội đã hy sinh (0 quái còn lại) -> về Menu chính an toàn
+      if (tuyChon.laNuzlockeHetQuai || !Array.isArray(TRANG_THAI.doiHinh) || TRANG_THAI.doiHinh.length === 0) {
+        TRANG_THAI.battleState = "IDLE";
+        TRANG_THAI.dangXuLyLuot = false;
+        TRANG_THAI.dangChuyenCanh = false;
+        TRANG_THAI.dangSanZombieDemV89 = null;
+        await chuyenMan("menu_chinh");
+        return;
+      }
+
+      // Hồi đầy 100% HP & PP toàn đội + xóa mọi trạng thái/Mega còn sót
+      hoiDayMauVaPpToanDoi();
+      TRANG_THAI.doiHinh.forEach(q => {
+        huyTrangThaiMega(q);
+        xoaTrangThaiTran(q);
+      });
+
+      // Dịch chuyển về đúng trước cửa Trạm Hồi Sức (hoặc Nhà Của Tôi nếu gần nhà)
+      const dich = tinhDiemHoiSinhAnToanV98();
+      TRANG_THAI.banDoHienTai = dich.banDo;
+      TRANG_THAI.viTri3D = { x: dich.viTri.x, z: dich.viTri.z, goc: dich.viTri.goc || Math.PI };
+
+      // Reset toàn bộ trạng thái trận đấu, chuyển cảnh, điều khiển di chuyển & chạm cảm ứng
+      TRANG_THAI.battleState = "IDLE";
+      TRANG_THAI.tranDaKetThuc = true;
+      TRANG_THAI.dangXuLyLuot = false;
+      TRANG_THAI.dangChuyenCanh = false;
+      TRANG_THAI.laTranThuLinh = false;
+      TRANG_THAI.laTranHlv = false;
+      TRANG_THAI.laTranThap = false;
+      TRANG_THAI.dangSanZombieDemV89 = null;
+      if (typeof TG3D !== "undefined") {
+        TG3D.phimBam = {};
+        if (TG3D.joystick) { TG3D.joystick.dangGiu = false; TG3D.joystick.pointerId = null; TG3D.joystick.dx = 0; TG3D.joystick.dy = 0; }
+        if (TG3D.xoayCam) { TG3D.xoayCam.dangGiu = false; TG3D.xoayCam.pointerId = null; }
+        // Đẩy các Zombie ban đêm ra xa điểm hồi sinh để không bị đánh chặn ngay khi vừa về Trạm
+        if (Array.isArray(TG3D.dsZombieDem)) {
+          TG3D.dsZombieDem.forEach(z => {
+            if (!z) return;
+            const dZ = Math.hypot((z.x || 0) - dich.viTri.x, (z.z || 0) - dich.viTri.z);
+            if (dZ < 15) {
+              const angZ = Math.atan2((z.z || 0) - dich.viTri.z, (z.x || 0) - dich.viTri.x) || 0;
+              z.x = Math.max(-52, Math.min(52, dich.viTri.x + Math.cos(angZ) * 18));
+              z.z = Math.max(-56, Math.min(56, dich.viTri.z + Math.sin(angZ) * 18));
+              if (z.mesh) z.mesh.position.set(z.x, layDoCaoDiaHinh(z.x, z.z), z.z);
+            }
+          });
+        }
+      }
+
+      if (typeof StorageManager !== "undefined" && typeof StorageManager.save === "function") {
+        StorageManager.save("ve_tram_hoi_suc");
+      } else {
+        autoSaveGame("ve_tram_hoi_suc");
+      }
+
+      await chuyenMan("ban_do");
+      if (typeof TG3D !== "undefined" && TG3D.viTri) {
+        TG3D.viTri.x = dich.viTri.x;
+        TG3D.viTri.z = dich.viTri.z;
+        TG3D.viTri.goc = dich.viTri.goc || Math.PI;
+        if (TG3D.nguoiChoi) {
+          TG3D.nguoiChoi.position.x = dich.viTri.x;
+          TG3D.nguoiChoi.position.z = dich.viTri.z;
+          TG3D.nguoiChoi.rotation.y = TG3D.viTri.goc;
+        }
+      }
+      if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+      hienThongBaoNoi(`${dich.tenDiem}: Đội hình đã hồi đầy 100% HP & PP!`);
+    }
+
+    function hienKhungThuaTranV98({ tieuDe, moTa, laThuaBoss = false, laNuzlockeHetQuai = false } = {}) {
+      // 1) Dọn sạch mọi hàng đợi, timer, auto-battle và TUYỆT ĐỐI xóa khung Bảng Tổng Kết Chiến Thắng
+      huyTimerThoatTranThuaV98();
+      _daThoatTranThuaV98 = false;
+      TRANG_THAI.battleState = "DEFEAT";
+      TRANG_THAI.tranDaKetThuc = true;
+      TRANG_THAI.dangXuLyLuot = false;
+      TRANG_THAI.tongKetTran = { exp: 0, vang: 0, bp: 0 };
+      TRANG_THAI.nguyenLieuVuaNhat = [];
+      tatAutoBattle();
+      tatNhacBoss();
+      if (typeof donSachVfxTranChien === "function") donSachVfxTranChien();
+      dongBangDoiQuai();
+      dongTuiTrongTran();
+      TRANG_THAI.doiHinh.forEach(huyTrangThaiMega);
+      if (TRANG_THAI.quaiDoiThu) huyTrangThaiMega(TRANG_THAI.quaiDoiThu);
+
+      const oldWin = document.getElementById("bang-tong-ket-thang");
+      if (oldWin) oldWin.remove();
+      if (elBangLenCap) { elBangLenCap.innerHTML = ""; elBangLenCap.classList.add("an"); }
+      if (elHangNutSauTran) elHangNutSauTran.classList.add("an");
+      if (elKhuNutChienDau) elKhuNutChienDau.classList.add("an");
+
+      const deck = document.getElementById("bang-dieu-khien-tran");
+      const box = document.getElementById("khung-thua-tran-v98");
+      const elTd = document.getElementById("thua-tran-tieu-de-v98");
+      const elMt = document.getElementById("thua-tran-mo-ta-v98");
+      const btnVe = document.getElementById("nut-ve-tram-hoi-suc-ngay");
+      const btnRetry = document.getElementById("nut-thu-lai-boss-thua");
+      const elDem = document.getElementById("thua-tran-dem-nguoc-v98");
+
+      if (deck) deck.classList.add("dang-thua-tran");
+      if (elTd) elTd.textContent = tieuDe || "💔 Bạn đã gục ngã...";
+      if (elMt) elMt.textContent = moTa || "Không mất vàng! Đội hình hồi đầy 100% HP & PP và về Trạm Hồi Sức.";
+      if (btnVe) {
+        btnVe.textContent = laNuzlockeHetQuai ? "🏠 Về Menu Chính" : "🏥 Về Trạm Hồi Sức Ngay";
+        btnVe.onclick = (ev) => {
+          ev.stopPropagation();
+          phatAmThanh("bam_nut");
+          thoatTranThuaVeTramHoiSucV98({ laNuzlockeHetQuai });
+        };
+      }
+      if (btnRetry) {
+        btnRetry.classList.toggle("an", !laThuaBoss || laNuzlockeHetQuai);
+        btnRetry.onclick = (ev) => {
+          ev.stopPropagation();
+          phatAmThanh("bam_nut");
+          huyTimerThoatTranThuaV98();
+          _daThoatTranThuaV98 = true;
+          anKhungThuaTranV98();
+          hoiDayMauVaPpToanDoi();
+          batDauTranChien("thu_linh");
+        };
+      }
+      if (box) {
+        box.classList.remove("an");
+        // Chạm vào bất kỳ đâu trên bảng thông báo thua trận đều thoát an toàn ngay
+        box.onclick = () => {
+          phatAmThanh("bam_nut");
+          thoatTranThuaVeTramHoiSucV98({ laNuzlockeHetQuai });
+        };
+      }
+
+      // Cơ chế tự động thoát an toàn sau 2.5 giây (Fallback chống treo cứng)
+      let conLaiMs = 2500;
+      const capNhatChuDem = () => {
+        if (!elDem) return;
+        const giay = Math.max(0, conLaiMs / 1000).toFixed(1);
+        elDem.textContent = laNuzlockeHetQuai
+          ? `⏳ Tự động về Menu sau ${giay} giây • Chạm vào khung này để về ngay`
+          : `⏳ Tự động về Trạm Hồi Sức sau ${giay} giây • Chạm vào khung này để về ngay`;
+      };
+      capNhatChuDem();
+      _intervalDemNguocVeTramV98 = setInterval(() => {
+        conLaiMs = Math.max(0, conLaiMs - 500);
+        capNhatChuDem();
+        if (conLaiMs <= 0) clearInterval(_intervalDemNguocVeTramV98);
+      }, 500);
+      _timerTuDongVeTramV98 = setTimeout(() => {
+        thoatTranThuaVeTramHoiSucV98({ laNuzlockeHetQuai });
+      }, 2500);
+    }
+
     async function xuLyKhiQuaiNguoiChoiGuc() {
       const qg = layQuaiDangDau(); huyTrangThaiMega(qg); thayDoiThanMat(qg, -2, false);
       if (TRANG_THAI.isNuzlocke && qg) {
@@ -16307,27 +16899,65 @@
           hienDienBien(`💀 ${tenRaDi} đã hy sinh (Nuzlocke)!`, `${TRANG_THAI.doiHinh[0].ten} lên thay thế!`);
           await choNhanh(950); TRANG_THAI.dangXuLyLuot = false; veTatCaNutChienDau(); return;
         }
-        TRANG_THAI.tranDaKetThuc = true; TRANG_THAI.dangXuLyLuot = false; tatNhacBoss(); veTatCaNutChienDau(); phatAmThanh("thua");
-        hienDienBien("💀 THỬ THÁCH NUZLOCKE THẤT BẠI!", "Toàn bộ đội hình đã hy sinh. Bạn có thể tạo hành trình mới từ Menu.");
-        hienNutSauTran(false); return;
+        veTatCaNutChienDau(); phatAmThanh("thua");
+        hienKhungThuaTranV98({
+          tieuDe: "💀 THỬ THÁCH NUZLOCKE THẤT BẠI!",
+          moTa: "Toàn bộ đội hình đã hy sinh. Bạn có thể tạo hành trình mới từ Menu.",
+          laThuaBoss: false,
+          laNuzlockeHetQuai: true
+        });
+        return;
       }
       if (conQuaiKhacConMau()) { hienDienBien(`${qg.ten} đã gục!`, "Chọn quái khác thay thế."); await choNhanh(800); TRANG_THAI.dangXuLyLuot = false; moBangDoiQuai(true); return; }
-      TRANG_THAI.tranDaKetThuc = true; TRANG_THAI.dangXuLyLuot = false; tatNhacBoss(); ghiNhanKetQuaTran(false); veTatCaNutChienDau(); phatAmThanh("thua");
+
+      // Toàn bộ đội hình đã gục ngã -> chuyển sang luồng DEFEAT độc lập
+      TRANG_THAI.battleState = "DEFEAT";
+      TRANG_THAI.tranDaKetThuc = true;
+      TRANG_THAI.dangXuLyLuot = false;
+      tatNhacBoss();
+      ghiNhanKetQuaTran(false);
+      veTatCaNutChienDau();
+      phatAmThanh("thua");
+
       const bdThua = layBanDoHienTai(), sttThua = bdThua.soThuTu || 1;
       const laHlvDau = TRANG_THAI.laTranHlv && TRANG_THAI.hlvDangDau && TRANG_THAI.hlvDangDau.id === "dc_hlv_1";
-      const tyLeMat = (sttThua <= 3 || laHlvDau) ? CAN_BANG_GAME.TI_LE_MAT_VANG_MAN_1_3 : CAN_BANG_GAME.TI_LE_MAT_VANG_MAN_4_PLUS;
+      const laZombieDem = Boolean((TRANG_THAI.quaiDoiThu && TRANG_THAI.quaiDoiThu.laZombieDemV89) || TRANG_THAI.dangSanZombieDemV89);
+      const tyLeMat = (sttThua <= 3 || laHlvDau || laZombieDem) ? CAN_BANG_GAME.TI_LE_MAT_VANG_MAN_1_3 : CAN_BANG_GAME.TI_LE_MAT_VANG_MAN_4_PLUS;
       const matVang = TRANG_THAI.laTranThap ? 0 : Math.floor(TRANG_THAI.vang * tyLeMat);
       TRANG_THAI.vang = Math.max(0, TRANG_THAI.vang - matVang);
-      if (TRANG_THAI.laTranThuLinh) {
-        hienDienBien("Thua Thủ Lĩnh! Đội đã hồi đầy máu.", `Gợi ý: Cấp khuyến nghị ${bdThua.capKhuyenNghi} • Khắc hệ: ${bdThua.thuLinh.heKhacGoiY || "Đa hệ"}! Bấm "Thử lại" để đấu tiếp.`);
+
+      let tieuDeThua = "💔 Bạn đã gục ngã...";
+      let moTaThua = "Không mất vàng! Đội hình hồi đầy 100% HP & PP và về Trạm Hồi Sức.";
+      const laThuaBoss = Boolean(TRANG_THAI.laTranThuLinh);
+
+      if (TRANG_THAI.laTranThap) {
+        TRANG_THAI.laTranThap = false;
+        TRANG_THAI.towerResumeFloor = 1;
+        tieuDeThua = "🏰 Kết thúc lượt leo Tháp!";
+        moTaThua = `Kỷ lục cao nhất: Tầng ${TRANG_THAI.bestTowerFloor || 0}. Đội hình hồi đầy 100% HP & PP và về Trạm Hồi Sức.`;
+      } else if (laZombieDem) {
+        tieuDeThua = "🧟 Bạn đã bị Zombie ban đêm đánh gục!";
+        moTaThua = "Không mất vàng! Đội hình hồi đầy 100% HP & PP và rút an toàn về Trạm Hồi Sức / Nhà Của Tôi.";
+      } else if (laThuaBoss) {
+        tieuDeThua = "💔 Thua Thủ Lĩnh! Đội hình đã gục ngã...";
+        moTaThua = `Gợi ý: Cấp khuyến nghị ${bdThua.capKhuyenNghi} • Khắc hệ: ${bdThua.thuLinh.heKhacGoiY || "Đa hệ"}. Hồi đầy 100% HP & PP và về Trạm Hồi Sức.`;
       } else if (matVang > 0) {
-        hienDienBien("Bạn đã thua trận!", `Mất ${matVang} vàng (5%). Về Trạm Hồi Sức với đội đầy máu!`);
-      } else {
-        hienDienBien("Bạn đã gục ngã...", "Không mất vàng! Đội hình hồi đầy HP & PP và về Trạm Hồi Sức.");
+        tieuDeThua = "💔 Bạn đã gục ngã...";
+        moTaThua = `Mất ${matVang} vàng (5%). Đội hình hồi đầy 100% HP & PP và về Trạm Hồi Sức!`;
       }
-      hoiDayMauVaPpToanDoi(); if (TRANG_THAI.diemHoiSinhCuoi && DU_LIEU_BAN_DO[TRANG_THAI.diemHoiSinhCuoi.banDo]) { TRANG_THAI.banDoHienTai = TRANG_THAI.diemHoiSinhCuoi.banDo; TRANG_THAI.viTri3D = { x: TRANG_THAI.diemHoiSinhCuoi.x, z: TRANG_THAI.diemHoiSinhCuoi.z, goc: TRANG_THAI.diemHoiSinhCuoi.goc || Math.PI }; } else { TRANG_THAI.viTri3D = { ...bdThua.diemHoiSuc }; }
-      if (TRANG_THAI.laTranThap) { TRANG_THAI.laTranThap = false; TRANG_THAI.towerResumeFloor = 1; hienDienBien("Kết thúc lượt leo Tháp!", `Kỷ lục cao nhất: Tầng ${TRANG_THAI.bestTowerFloor || 0}. Đội hình đã hồi đầy máu (không mất vàng).`); autoSaveGame("thap_thua"); hienNutSauTran(false); return; }
-      luuGame(true); hienNutSauTran(TRANG_THAI.laTranThuLinh);
+
+      // Hồi đầy HP & PP và lưu an toàn ngay trước khi hiện khung thua trận tách bạch
+      hoiDayMauVaPpToanDoi();
+      const dichTam = tinhDiemHoiSinhAnToanV98();
+      TRANG_THAI.banDoHienTai = dichTam.banDo;
+      TRANG_THAI.viTri3D = { ...dichTam.viTri };
+      if (typeof StorageManager !== "undefined" && typeof StorageManager.save === "function") {
+        StorageManager.save("thua_tran");
+      } else {
+        luuGame(true);
+      }
+
+      hienKhungThuaTranV98({ tieuDe: tieuDeThua, moTa: moTaThua, laThuaBoss: laThuaBoss, laNuzlockeHetQuai: false });
     }
 
     async function doiThuRaDonPhanCong() {
@@ -16349,7 +16979,8 @@
             TRANG_THAI.tranDaKetThuc = true; TRANG_THAI.dangXuLyLuot = false; TRANG_THAI.dangGapQuaiAnNap = false;
             phatAmThanh("truot"); veTatCaNutChienDau();
             hienDienBien(`🍃 ${dtAn.ten} quá nhút nhát nên đã bỏ chạy khỏi trận đấu!`, "Mẹo: Đánh yếu máu nhanh hoặc gây Ngủ/Tê liệt để giữ chân.");
-            autoSaveGame("quai_an_nap_chay"); hienNutSauTran(); return;
+            TRANG_THAI.battleState = "ESCAPED";
+            autoSaveGame("quai_an_nap_chay"); hienNutSauTran(false, "ESCAPED"); return;
           }
         }
         TRANG_THAI.soLuotTrongTran += 1; TRANG_THAI.dangXuLyLuot = false; hienDienBien("Chọn chiêu cho lượt tiếp theo!", ""); veTatCaNutChienDau();
@@ -16434,7 +17065,8 @@
         const dsNlRoi = roiNguyenLieuSauTran(dtGuc, "hoang_da");
         if (dsNlRoi.length) roiChu = (roiChu ? roiChu + " • " : "") + dsNlRoi.map(r => `+${r.sl} ${r.emoji}${r.ten}`).join(", ");
         hienDienBien("Bạn thắng!", roiChu); await choNhanh(700); await thuongSauKhiHaMotQuai(dtGuc); hienKhungRoiNguyenLieuSauTran(dsNlRoi); thuRotTrangTri("quai_hoang_da", { tangBac: dtGuc.laAnhKim || dtGuc.doHiem === "hiem" || dtGuc.doHiem === "cuc_hiem" });
-        kiemTraThanhTuu(); luuGame(true); hienNutSauTran(); return;
+        TRANG_THAI.battleState = "VICTORY";
+        kiemTraThanhTuu(); luuGame(true); hienNutSauTran(false, "VICTORY"); return;
       }
       await thuongSauKhiHaMotQuai(dtGuc);
       const idxKe = TRANG_THAI.doiHinhDoiThuNhieu.findIndex(q => q.hpHienTai > 0);
@@ -16469,8 +17101,9 @@
           TRANG_THAI.laTranThap = false;
           hoi50PhanTramHpVaPpToanDoi();
           hienDienBien(`🏰 Vượt qua Tầng ${tang}! Nhận +${bpNhan} BP${laBossT ? " (×3 Trùm Tầng!)" : ""}`, "Đội hình tự hồi 50% HP & 50% PP. Về bản đồ hoặc mở Tháp để leo Tầng " + (tang + 1) + "!");
+          TRANG_THAI.battleState = "VICTORY";
           autoSaveGame("thap_thang");
-          hienNutSauTran(false);
+          hienNutSauTran(false, "VICTORY");
           return;
         }
         danhDauThangHlv(bd.id, h.id);
@@ -16526,7 +17159,8 @@
           }
         }, 650);
       }
-      capNhatHudNhiemVu(); kiemTraThanhTuu(); luuGame(true); hienNutSauTran();
+      TRANG_THAI.battleState = "VICTORY";
+      capNhatHudNhiemVu(); kiemTraThanhTuu(); luuGame(true); hienNutSauTran(false, "VICTORY");
     }
 
     async function xuLyLuotNguoiChoi(idChieuNC) {
@@ -16627,7 +17261,8 @@
               hienThongBaoNoi(`💻 ${dt.ten} đã được chuyển vào Kho PC!`);
             }
           }
-          kiemTraThanhTuu(); luuGame(true); hienNutSauTran(); return;
+          TRANG_THAI.battleState = "VICTORY";
+          kiemTraThanhTuu(); luuGame(true); hienNutSauTran(false, "VICTORY"); return;
         }
         phatAmThanh("bat_that_bai"); hienDienBien(`${dt.ten} đã thoát ra khỏi bóng!`, ""); await choNhanh(850); await doiThuRaDonPhanCong(); return;
       }
@@ -16682,7 +17317,7 @@
     async function xuLyChayTron() {
       if (TRANG_THAI.laTranThuLinh || TRANG_THAI.laTranHlv || TRANG_THAI.dangXuLyLuot || TRANG_THAI.tranDaKetThuc || TRANG_THAI.dangMoBangDoiQuai || TRANG_THAI.dangMoTuiTrongTran) return;
       phatAmThanh("bam_nut"); TRANG_THAI.dangXuLyLuot = true; veTatCaNutChienDau();
-      if (Math.random() < 0.7) { TRANG_THAI.tranDaKetThuc = true; TRANG_THAI.dangXuLyLuot = false; TRANG_THAI.doiHinh.forEach(xoaTrangThaiTran); veTatCaNutChienDau(); hienDienBien("Bạn chạy thoát!", ""); luuGame(true); hienNutSauTran(); return; }
+      if (Math.random() < 0.7) { TRANG_THAI.battleState = "ESCAPED"; TRANG_THAI.tranDaKetThuc = true; TRANG_THAI.dangXuLyLuot = false; TRANG_THAI.doiHinh.forEach(xoaTrangThaiTran); veTatCaNutChienDau(); hienDienBien("Bạn chạy thoát!", ""); luuGame(true); hienNutSauTran(false, "ESCAPED"); return; }
       hienDienBien("Chạy không thoát!", ""); await choNhanh(850); await doiThuRaDonPhanCong();
     }
 
@@ -16760,6 +17395,9 @@
       if (TRANG_THAI.quaiDoiThu && (TRANG_THAI.quaiDoiThu.isShiny || TRANG_THAI.quaiDoiThu.laAnhKim || TRANG_THAI.quaiDoiThu.doHiem === "huyen_thoai")) tatAutoBattle("⚠️ Tự động tắt Auto khi gặp Pokémon Shiny / Huyền Thoại!");
       if (TRANG_THAI.quaiDoiThu.laAnhKim) kiemTraThanhTuu();
 
+      TRANG_THAI.battleState = "ACTIVE";
+      huyTimerThoatTranThuaV98();
+      _daThoatTranThuaV98 = false;
       TRANG_THAI.dangXuLyLuot = false; TRANG_THAI.tranDaKetThuc = false; TRANG_THAI.dangMoBangDoiQuai = false; TRANG_THAI.dangMoTuiTrongTran = false; TRANG_THAI.batBuocDoiQuai = false; TRANG_THAI.comboNguoiChoi = 0;
       elBocDoiThu.classList.remove("hieu-ung-guc", "thu-nho-vao-bong", "bat-ra-khoi-bong"); elBocNguoiChoi.classList.remove("hieu-ung-guc");
       dongBangDoiQuai(); dongTuiTrongTran(); anBangLenCapVaNutSauTran();
@@ -17073,6 +17711,7 @@
 
     async function chuyenMan(tenMoi) {
       if (TRANG_THAI.manHienTai === "chien_dau" && tenMoi !== "chien_dau") {
+        if (typeof anKhungThuaTranV98 === "function") anKhungThuaTranV98();
         donSachVfxTranChien();
       }
       if (tenMoi !== "ban_do") { tamDungVongLap3D(); tatNhacNenBanDo(); }
@@ -18194,16 +18833,8 @@
       if (elPtr) elPtr.style.left = cauCaPos + "%";
       cauCaRafId = requestAnimationFrame(chayVongCauCa);
     }
-    function taoQuaiNuocCauCa() {
-      const bd = layBanDoHienTai();
-      const [dkMin, dkMax] = tinhKhoangCapHoangDaDuKien();
-      const cap = Math.floor(Math.random() * (dkMax - dkMin + 1)) + dkMin;
-      const dsNuoc = Object.keys(DU_LIEU_QUAI).filter(id => DU_LIEU_QUAI[id].he === "nuoc" && DU_LIEU_QUAI[id].doHiem !== "huyen_thoai");
-      const dsHiem = dsNuoc.filter(id => ["hiem", "cuc_hiem", "su_thi"].includes(DU_LIEU_QUAI[id].doHiem));
-      const pool = (dsHiem.length && Math.random() < 0.65) ? dsHiem : (dsNuoc.length ? dsNuoc : Object.keys(DU_LIEU_QUAI));
-      const idChon = pool[Math.floor(Math.random() * pool.length)];
-      const laShiny = Math.random() < 0.10; // 10% Shiny cao!
-      return taoQuai(idChon, cap, laShiny, true);
+    function taoQuaiNuocCauCa(mapId) {
+      return chonQuaiHoangDaTheoTrongSoV95(mapId, "nuoc");
     }
     function moModalCauCa() {
       tamDungVongLap3D();
@@ -18879,6 +19510,8 @@
     function hienDienBien(chinh, phu) { elChuDienBien.textContent = chinh; elChuDienBienPhu.textContent = phu || ""; }
     function hienBangSoSanhLenCap(cu, moi) { elBangLenCap.innerHTML = `<div class="tieu-de-len-cap">Lên cấp ${cu.cap} → ${moi.cap}!</div><div class="luoi-so-sanh"><div class="o-so-sanh"><span>HP</span><strong>${cu.hpToiDa} → ${moi.hpToiDa}</strong></div><div class="o-so-sanh"><span>TC</span><strong>${cu.tanCong} → ${moi.tanCong}</strong></div><div class="o-so-sanh"><span>PT</span><strong>${cu.phongThu} → ${moi.phongThu}</strong></div><div class="o-so-sanh"><span>TĐ</span><strong>${cu.tocDo} → ${moi.tocDo}</strong></div></div>`; elBangLenCap.classList.remove("an"); }
     function hienBangTongKetThangTran() {
+      // Tuyệt đối KHÔNG render Bảng Tổng Kết Chiến Thắng khi thua trận hoặc chạy thoát
+      if (TRANG_THAI.battleState === "DEFEAT" || TRANG_THAI.battleState === "ESCAPED") return;
       const tk = TRANG_THAI.tongKetTran || { exp: 0, vang: 0, bp: 0 };
       const nc = layQuaiDangDau();
       if (!nc || typeof elBangLenCap === "undefined" || !elBangLenCap) return;
@@ -18899,9 +19532,41 @@
       elBangLenCap.insertBefore(box, elBangLenCap.firstChild);
     }
 
-    function hienNutSauTran(laThuaBoss = false) { tatAutoBattle(); TRANG_THAI.doiHinh.forEach(huyTrangThaiMega); if (TRANG_THAI.quaiDoiThu) huyTrangThaiMega(TRANG_THAI.quaiDoiThu); if (TRANG_THAI.isNuzlocke && !TRANG_THAI.laTranThuLinh && !TRANG_THAI.laTranHlv) { if (!TRANG_THAI.nuzlockeUsedZones) TRANG_THAI.nuzlockeUsedZones = {}; TRANG_THAI.nuzlockeUsedZones[TRANG_THAI.banDoHienTai || 'dong_co'] = true; }
-      if (!laThuaBoss && layQuaiDangDau() && layQuaiDangDau().hpHienTai > 0) hienBangTongKetThangTran();  elKhuNutChienDau.classList.add("an"); elHangNutSauTran.classList.remove("an"); const bTL = document.getElementById("nut-thu-lai-thu-linh"); if (bTL) { bTL.classList.toggle("an", !laThuaBoss); bTL.onclick = () => { phatAmThanh("bam_nut"); hoiDayMauVaPpToanDoi(); batDauTranChien("thu_linh"); }; } }
-    function anBangLenCapVaNutSauTran() { elBangLenCap.classList.add("an"); elBangLenCap.innerHTML = ""; elHangNutSauTran.classList.add("an"); elKhuNutChienDau.classList.remove("an"); }
+    function hienNutSauTran(laThuaBoss = false, ketQuaTran = null) {
+      tatAutoBattle();
+      TRANG_THAI.doiHinh.forEach(huyTrangThaiMega);
+      if (TRANG_THAI.quaiDoiThu) huyTrangThaiMega(TRANG_THAI.quaiDoiThu);
+      if (TRANG_THAI.isNuzlocke && !TRANG_THAI.laTranThuLinh && !TRANG_THAI.laTranHlv) {
+        if (!TRANG_THAI.nuzlockeUsedZones) TRANG_THAI.nuzlockeUsedZones = {};
+        TRANG_THAI.nuzlockeUsedZones[TRANG_THAI.banDoHienTai || 'dong_co'] = true;
+      }
+      const kq = ketQuaTran || TRANG_THAI.battleState || "VICTORY";
+      const laThangThat = kq === "VICTORY" && !laThuaBoss;
+      if (laThangThat && layQuaiDangDau() && layQuaiDangDau().hpHienTai > 0) {
+        hienBangTongKetThangTran();
+      } else {
+        const oldWin = document.getElementById("bang-tong-ket-thang");
+        if (oldWin) oldWin.remove();
+        if (elBangLenCap) { elBangLenCap.innerHTML = ""; elBangLenCap.classList.add("an"); }
+      }
+      anKhungThuaTranV98();
+      elKhuNutChienDau.classList.add("an");
+      elHangNutSauTran.classList.remove("an");
+      const bTL = document.getElementById("nut-thu-lai-thu-linh");
+      if (bTL) {
+        bTL.classList.toggle("an", !laThuaBoss);
+        bTL.onclick = () => { phatAmThanh("bam_nut"); hoiDayMauVaPpToanDoi(); batDauTranChien("thu_linh"); };
+      }
+    }
+    function anBangLenCapVaNutSauTran() {
+      anKhungThuaTranV98();
+      const oldWin = document.getElementById("bang-tong-ket-thang");
+      if (oldWin) oldWin.remove();
+      elBangLenCap.classList.add("an");
+      elBangLenCap.innerHTML = "";
+      elHangNutSauTran.classList.add("an");
+      elKhuNutChienDau.classList.remove("an");
+    }
 
     function moManDoiHinh(tuMan) { TRANG_THAI.manTruocKhiMoDoiHinh = tuMan; TRANG_THAI.viTriXemTrongDoiHinh = 0; elNutQuayLaiTuDoiHinh.textContent = tuMan === "ban_do" ? "Quay lại thế giới 3D" : "Quay lại"; veManDoiHinh(); chuyenMan("doi_hinh"); }
             // ===== V67: CẨM NANG HƯỚNG DẪN 4 TAB & CHẾ ĐỘ NUZLOCKE =====
@@ -18918,8 +19583,8 @@
       </ul>`,
       nha_zombie: `<strong>🏠 Nhà riêng &amp; Zombie đêm</strong><ul>
         <li><strong>Nhịp thời gian &amp; Zombie ban đêm:</strong> Chu kỳ ngày/đêm trôi chậm rãi; từ <strong>19:00 tối</strong> đến sáng sớm (05:00–06:00), Zombie ban đêm xuất hiện ngoài vùng an toàn kèm bảng chọn 2 hướng đi lúc 19:00.</li>
-        <li><strong>Nhà Của Bạn (Safe House — 5 cấp):</strong> Nâng cấp bằng vàng từ <em>Nhà Gỗ Nhỏ</em> → <em>Nhà Gạch Mái Đỏ</em> → <em>Nhà 2 Tầng</em> → <em>Biệt Thự Hồ Bơi</em> (đẩy lùi quái gần cổng) → <em>Dinh Thự Pháo Đài</em> (hồi máu 2× &amp; <strong>+20% vàng/EXP</strong>).</li>
-        <li><strong>Trú ẩn hoặc Săn Zombie:</strong> Về nhà hồi đầy 100% HP/PP và bấm <strong>🛏️ Ngủ qua đêm</strong> để tua thẳng sang 06:00 sáng hôm sau (tự dọn sạch Zombie), hoặc ra đường săn Zombie kiếm thật nhiều vàng nâng cấp nhà!</li>
+        <li><strong>Nhà Của Bạn (Safe House — 5 cấp):</strong> Có 2 tab <em>🛡️ Khu An Toàn</em> (Hồi 100% HP/PP &amp; Nghỉ qua đêm tới 06:00 sáng dọn sạch Zombie) và <em>🔨 Nâng Cấp Nhà</em> từ <em>Nhà Gỗ Nhỏ</em> → <em>Dinh Thự Pháo Đài</em> (hồi máu 2× &amp; <strong>+20% vàng/EXP</strong>).</li>
+        <li><strong>Thoát an toàn khi gục ngã:</strong> Nếu đội hình gục ngã trước HLV, quái hoang dã, Boss hoặc Zombie đêm, bấm <strong>🏥 Về Trạm Hồi Sức Ngay</strong> (hoặc chạm khung / chờ 2.5 giây) để hồi đầy 100% HP &amp; PP và rút về Trạm Hồi Sức / Nhà Của Tôi an toàn.</li>
       </ul>`,
       thuc_tinh: `<strong>🌟 Thức tỉnh &amp; Endgame</strong><ul>
         <li><strong>Thức Tỉnh Sức Mạnh (Lv.50+):</strong> Quái đã tiến hóa cấp cuối đạt từ <strong>Lv.50</strong> (trần cấp tối đa <strong>Lv.100</strong>) có thể dùng <em>Đá Thức Tỉnh + Bụi Sao</em> để lột xác vĩnh viễn (+25% toàn chỉ số) và mở khóa <em>Kỹ Năng Thức Tỉnh</em> độc quyền.</li>
@@ -18929,7 +19594,12 @@
       choi_chung: `<strong>🌐 Quầy Chơi Chung LAN &amp; Online (2–4 Máy)</strong><ul>
         <li><strong>Vị trí Quầy Chơi Chung:</strong> Đi tới công trình <em>mái vòm xanh phát sáng có ăng-ten vệ tinh</em> ngay tại <strong>quảng trường trung tâm bản đồ</strong> (biểu tượng chấm xanh ngọc trên Minimap) và bấm nút <strong>Tương tác</strong>.</li>
         <li><strong>Tạo Phòng &amp; Gửi Link Mời Từ Xa:</strong> Bấm <strong>🚀 Tạo Phòng</strong> để nhận <strong>Mã Phòng 6 ký tự</strong> (ví dụ <code>PKM-842</code>) cùng nút <strong>📋 Sao chép Mã</strong> và <strong>🔗 Sao chép Link Mời Từ Xa</strong> (<code>?room=PKM-842</code>). Bạn bè ở gần (Wi-Fi/LAN) hay ở xa (4G/Internet — xuyên nền tảng <em>Android, iPhone Safari, PC</em>) chỉ cần bấm link hoặc dán mã là tự động vào phòng bằng đúng đội hình Save hiện tại!</li>
-        <li><strong>2 Chế Độ &amp; Phòng Chờ 4 Slots:</strong> Chủ phòng xem Ping trực tiếp (<code>📶 LAN</code> / <code>🌍 Từ xa</code>), có thể bấm <strong>➕ Thêm Máy (AI)</strong>, chọn <strong>🤝 Đồng đội Săn Boss Hợp Cảnh</strong> (đồng bộ nhân vật, Pokémon đi theo, HP Boss/Zombie chung &amp; chia thưởng Vàng/EXP lưu về từng máy) hoặc <strong>⚔️ Đấu Đội PvP 2v2 / Hỗn Chiến</strong>, kèm thanh <strong>Chat Nhanh / Emoji</strong>.</li>
+        <li><strong>2 Chế Độ &amp; Phòng Chờ 4 Slots:</strong> Chủ phòng xem Ping trực tiếp (<code>📶 LAN</code> / <code>🌍 Từ xa</code>), có thể bấm <strong>➕ Thêm Máy (AI)</strong>, chọn <strong>🤝 Đồng đội Săn Boss Hợp Cảnh</strong> (đồng bộ nhân vật mượt 15Hz, HP Boss/Zombie chung &amp; cộng thưởng Vàng/EXP riêng vào từng máy) hoặc <strong>⚔️ Đấu Đội PvP 2v2 / Hỗn Chiến</strong>, kèm thanh <strong>Chat Nhanh / Emoji</strong>.</li>
+      </ul>`,
+      gacha_gmail: `<strong>🎰 Trạm Quay Gacha Bảo Hiểm &amp; ☁️ Đăng Nhập Gmail</strong><ul>
+        <li><strong>Tỷ lệ Trạm Quay Pokémon (Map 1 → Map 6):</strong> Mỗi Map sở hữu bể quái &amp; Thần Thú Legend riêng biệt (Map sau cấp độ &amp; chỉ số cao hơn). Tỷ lệ chuẩn theo trọng số tích lũy: <strong>Phổ thông 65.0%</strong> • <strong>Khá/Hiếm 25.0%</strong> • <strong>Sử Thi 8.9%</strong> • <strong>Cực Hiếm 1.0%</strong> • <strong>Huyền Thoại (Legend) 0.1%</strong>.</li>
+        <li><strong>Bảo Hiểm 100 Lượt (Hard Pity):</strong> Bộ đếm tách độc lập từng Map (<code>gachaPityByMap</code>). Chạm mốc <strong>100 lượt</strong> chắc chắn 100% nổ Legend của Map đó và tự động reset về <code>0/100</code> ngay khi trúng (kể cả nổ sớm giữa gói Quay x10).</li>
+        <li><strong>Tài khoản Độc lập &amp; Đăng nhập Gmail (Supabase):</strong> Mỗi thiết bị có <code>deviceAccountId</code> riêng biệt chống ghi đè. Chơi Khách lưu kép <strong>IndexedDB + localStorage</strong> (hỗ trợ Xuất/Nhập mã Save <code>PKM2</code>), hoặc đăng nhập bằng <strong>Gmail (mã OTP 6 số / link Sign in)</strong> để đồng bộ 2 chiều lên đám mây <code>player_saves</code> giữa mọi thiết bị!</li>
       </ul>`
     };
     function hienTabCamNang(tabKey) {
@@ -19662,9 +20332,10 @@
         } else {
           quaiTim = taoQuaiHoangDaTheoBanDo();
         }
-        // Bù đắp khi đã mở cả 3 vùng (tỷ lệ 30%): cấp cao hơn, IV tốt hơn & Shiny cao hơn
+        // Bù đắp khi đã mở từ 3 vùng trở lên: IV tốt hơn & Shiny cao hơn (vẫn giữ đúng khung cấp Map hiện tại)
         if (soVung >= 3 && quaiTim) {
-          quaiTim.cap = Math.min(CAP_TOI_DA, (quaiTim.cap || 1) + 2);
+          const [cMinMap, cMaxMap] = tinhKhoangCapHoangDaDuKien();
+          quaiTim.cap = Math.max(cMinMap, Math.min(cMaxMap, (quaiTim.cap || cMinMap) + 1));
           if (Math.random() < 0.08) { quaiTim.isShiny = true; quaiTim.laAnhKim = true; }
           if (typeof taoBoIvs === "function") quaiTim.ivs = taoBoIvs(true);
           capNhatChiSoTheoCap(quaiTim, true);
@@ -21856,14 +22527,17 @@
           if (navigator.clipboard && navigator.clipboard.writeText) {
             try { await navigator.clipboard.writeText(ma); daCopy = true; } catch (e) {}
           }
-          if (daCopy) {
-            hienThongBaoNoi("Đã sao chép mã lưu trữ! Hãy cất giữ mã này để khôi phục khi cần.");
-          } else if (modalNhap && oDanSave) {
+          if (modalNhap && oDanSave) {
             document.getElementById("td-ma-save-backup").textContent = "📤 Mã Save của bạn";
-            document.getElementById("mt-ma-save-backup").textContent = "Hãy sao chép toàn bộ chuỗi mã bên dưới để cất giữ:";
+            document.getElementById("mt-ma-save-backup").textContent = daCopy
+              ? "✅ Đã sao chép mã Save vào bộ nhớ tạm! Bạn cũng có thể copy trực tiếp chuỗi bên dưới:"
+              : "Hãy sao chép toàn bộ chuỗi mã bên dưới để cất giữ:";
             oDanSave.value = ma;
             if (bOkNhap) bOkNhap.classList.add("an");
             modalNhap.classList.remove("an");
+          }
+          if (daCopy) {
+            hienThongBaoNoi("Đã sao chép mã lưu trữ! Hãy cất giữ mã này để khôi phục khi cần.");
           }
         } catch (err) { console.error(err); hienThongBaoNoi("Không thể tạo mã lưu trữ!"); }
       };
@@ -21878,18 +22552,40 @@
         modalNhap.classList.remove("an");
       };
 
-      if (bOkNhap) bOkNhap.onclick = () => {
+      if (bOkNhap) bOkNhap.onclick = async () => {
         phatAmThanh("bam_nut");
         try {
           const rawObj = giaiMaSaveBackup(oDanSave ? oDanSave.value : "");
           const hopLe = xacThucVaChuanHoaDuLieuLuu(rawObj);
           if (!hopLe) { hienThongBaoNoi("❌ Mã lưu không hợp lệ hoặc dữ liệu bị hỏng!"); return; }
-          apDungDuLieuLuuVaoGame(hopLe, rawObj.oLuuHienTai || TRANG_THAI.oLuuHienTai || 1);
-          autoSaveGame("nhap_ma_save");
+          const targetSlot = rawObj.oLuuHienTai || TRANG_THAI.oLuuHienTai || 1;
+          apDungDuLieuLuuVaoGame(hopLe, targetSlot);
+          if (hopLe.nhanVat && hopLe.nhanVat.ten && typeof window.AccountManager !== "undefined") {
+            window.AccountManager.setTrainerName(hopLe.nhanVat.ten, true);
+          }
+          if (typeof StorageManager !== "undefined" && typeof StorageManager.save === "function") {
+            StorageManager.save("nhap_ma_save");
+          } else {
+            autoSaveGame("nhap_ma_save");
+          }
           modalNhap?.classList?.add("an");
           elModalCaiDat?.classList?.add("an");
-          hienThongBaoNoi("✅ Đã khôi phục tiến trình thành công!");
-          chuyenMan("ban_do");
+          if (TRANG_THAI.manHienTai === "ban_do" && typeof dungBanDo3D === "function") {
+            dungBanDo3D(TRANG_THAI.banDoHienTai);
+          } else {
+            chuyenMan("ban_do");
+          }
+          if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+          if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+          if (typeof capNhatMenuChinh === "function") capNhatMenuChinh();
+          if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated") {
+            hienThongBaoNoi("☁️ Đã khôi phục tiến trình! Đang đồng bộ ngay lên Gmail Supabase...");
+            const okCloud = await window.CloudSync.pushToCloudNow();
+            if (okCloud) hienThongBaoNoi("✅ Đã khôi phục & đồng bộ tiến trình lên Gmail Supabase thành công!");
+            else hienThongBaoNoi("⚠️ Đã khôi phục cục bộ, vui lòng bấm 'Đồng bộ ngay' để đẩy lên Cloud.");
+          } else {
+            hienThongBaoNoi("✅ Đã khôi phục tiến trình thành công!");
+          }
         } catch (err) {
           console.error("Lỗi nhập mã save:", err);
           hienThongBaoNoi("❌ " + (err.message || "Mã Save không hợp lệ!"));
@@ -22004,8 +22700,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.6.3-qa"></script>
-  <script src="./cloud-sync.js?v=1.6.3-qa"></script>
-  <script src="./lan-multiplayer.js?v=1.6.3-qa"></script>
+  <script src="./supabase-config.js?v=1.0-final"></script>
+  <script src="./cloud-sync.js?v=1.0-final"></script>
+  <script src="./lan-multiplayer.js?v=1.0-final"></script>
 </body>
 </html>

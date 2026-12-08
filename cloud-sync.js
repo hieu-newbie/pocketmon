@@ -29,6 +29,7 @@
     saveDebounceTimer: null,
     isApplyingCloud: false,
     isBusy: false,
+    _inFlightSignInUid: null,
     authMessage: { text: "", tone: "" },
     pendingGuestLinkSnapshot: null, // Snapshot dữ liệu Guest cục bộ khi người chơi bấm Liên kết Gmail
     pendingMergeCloudData: null
@@ -241,9 +242,12 @@
       if (typeof capNhatThongTinNutTiepTucV65 === "function") capNhatThongTinNutTiepTucV65();
       if (typeof capNhatKhuTaiKhoanCaiDat === "function") capNhatKhuTaiKhoanCaiDat();
 
-      if (restoredAny && bestSaveObj && typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do") {
-        if (typeof dungBanDo3D === "function") dungBanDo3D(TRANG_THAI.banDoHienTai);
-        if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+      if (restoredAny && bestSaveObj && typeof TRANG_THAI !== "undefined") {
+        if (TRANG_THAI.manHienTai === "ban_do") {
+          if (typeof dungBanDo3D === "function") dungBanDo3D(TRANG_THAI.banDoHienTai);
+          if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+          if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+        }
       }
       void prevSilent;
     } catch (e) {
@@ -329,6 +333,8 @@
 
   async function handleSignedInUser(user, opts = {}) {
     if (!user || !user.id) return;
+    if (state._inFlightSignInUid === user.id) return;
+    state._inFlightSignInUid = user.id;
     state.user = { id: user.id, email: user.email || "" };
     state.mode = "authenticated";
     state.step = "email";
@@ -374,12 +380,16 @@
         state.syncStatus = "synced";
         state.lastSyncedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
         renderAllCloudUi();
+        if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.doiHinh.length > 0 && typeof chuyenMan === "function") {
+          if (TRANG_THAI.manHienTai !== "ban_do" || opts.fromLogin) {
+            chuyenMan("ban_do");
+          }
+          if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+          if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+        }
         if (opts.fromLogin) {
           safeSfx("len_cap");
           safeToast(`🎉 Đã khôi phục dữ liệu tài khoản ${user.email}!`);
-          if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.doiHinh.length > 0 && typeof chuyenMan === "function") {
-            chuyenMan("ban_do");
-          }
         }
         return;
       }
@@ -405,6 +415,8 @@
       if (opts.fromLogin) {
         safeToast("⚠️ Đã đăng nhập Gmail nhưng chưa đọc được bảng player_saves (kiểm tra supabase_setup.sql).");
       }
+    } finally {
+      state._inFlightSignInUid = null;
     }
   }
 
@@ -514,14 +526,43 @@
 
   async function verifyOtp(rawToken) {
     if (state.isBusy) return;
-    const token = String(rawToken || "").replace(/\D/g, "").slice(0, 6);
-    if (token.length !== 6) {
-      setAuthMessage("❌ Vui lòng nhập đủ 6 chữ số trong mã xác thực Gmail.", "error");
+    const rawStr = String(rawToken || "").trim();
+    let isMagicUrl = false;
+    let isSessionHash = false;
+    let hashAccessToken = "";
+    let hashRefreshToken = "";
+    let tokenHash = "";
+    let magicType = "magiclink";
+    if (/^https?:\/\//i.test(rawStr) || rawStr.includes("token=") || rawStr.includes("access_token=")) {
+      try {
+        const u = new URL(rawStr);
+        const t = u.searchParams.get("token") || u.searchParams.get("token_hash") || "";
+        const tp = u.searchParams.get("type") || "magiclink";
+        if (t && t.length >= 16) {
+          isMagicUrl = true;
+          tokenHash = t;
+          magicType = tp === "signup" ? "signup" : (tp === "email" ? "email" : "magiclink");
+        } else if (u.hash && u.hash.includes("access_token=")) {
+          const hp = new URLSearchParams(u.hash.replace(/^#/, ""));
+          const at = hp.get("access_token") || "";
+          const rt = hp.get("refresh_token") || "";
+          if (at && rt) {
+            isSessionHash = true;
+            hashAccessToken = at;
+            hashRefreshToken = rt;
+          }
+        }
+      } catch (_) {}
+    }
+
+    const token = rawStr.replace(/\D/g, "").slice(0, 8);
+    if (!isMagicUrl && !isSessionHash && (token.length < 6 || token.length > 8)) {
+      setAuthMessage("❌ Vui lòng nhập mã xác thực 6–8 số (hoặc dán nguyên link 'Sign in' từ Gmail).", "error");
       safeSfx("bat_that_bai");
       return;
     }
     const email = state.pendingEmail;
-    if (!email) {
+    if (!isMagicUrl && !isSessionHash && !email) {
       state.step = "email";
       renderAllCloudUi();
       return;
@@ -537,15 +578,20 @@
     const guestSnap = (state.mode === "guest" && hasAnyLocalSaveData()) ? captureCurrentAccountBundle() : null;
 
     state.isBusy = true;
-    setAuthMessage("🔐 Đang xác thực mã OTP 6 số...", "");
+    setAuthMessage((isMagicUrl || isSessionHash) ? "🔐 Đang xác thực liên kết đăng nhập Gmail..." : "🔐 Đang xác thực mã OTP 6 số...", "");
     renderAllCloudUi();
 
     try {
-      const { data, error } = await client.auth.verifyOtp({
-        email: email,
-        token: token,
-        type: "email"
-      });
+      let authRes;
+      if (isSessionHash) {
+        authRes = await client.auth.setSession({ access_token: hashAccessToken, refresh_token: hashRefreshToken });
+      } else {
+        const verifyPayload = isMagicUrl
+          ? { token_hash: tokenHash, type: magicType }
+          : { email: email, token: token, type: "email" };
+        authRes = await client.auth.verifyOtp(verifyPayload);
+      }
+      const { data, error } = authRes;
       if (error) throw error;
       if (!data || !data.user) throw new Error("Không nhận được thông tin phiên đăng nhập.");
 
@@ -558,7 +604,7 @@
       });
     } catch (e) {
       state.isBusy = false;
-      const errMsg = (e && e.message) ? e.message : "Mã OTP không đúng hoặc đã hết hạn.";
+      const errMsg = (e && e.message) ? e.message : "Mã OTP hoặc liên kết không đúng / đã hết hạn.";
       setAuthMessage("❌ Xác thực thất bại: " + errMsg, "error");
       safeSfx("bat_that_bai");
       renderAllCloudUi();
@@ -684,8 +730,8 @@
             <span>📩 Mã 6 số gửi tới <strong>${escHtml(state.pendingEmail)}</strong></span>
             <button type="button" class="cloud-link-btn" data-cloud-change-email="${scopeId}">✏️ Đổi Gmail</button>
           </div>
-          <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6"
-            class="cloud-input otp" data-cloud-otp-input="${scopeId}" placeholder="••••••" aria-label="Nhập mã xác thực 6 số" />
+          <input type="text" autocomplete="one-time-code" maxlength="2048"
+            class="cloud-input otp" data-cloud-otp-input="${scopeId}" placeholder="Nhập mã 6 số hoặc dán link Sign in" aria-label="Nhập mã xác thực 6-8 số hoặc link Sign in" />
           <div class="cloud-signed-actions">
             <button type="button" class="cloud-btn success" data-cloud-verify="${scopeId}" ${state.isBusy ? "disabled" : ""}>✅ Xác nhận đăng nhập</button>
             <button type="button" class="cloud-btn" data-cloud-resend="${scopeId}" ${state.resendRemaining > 0 || state.isBusy ? "disabled" : ""}>${state.resendRemaining > 0 ? `⏳ Gửi lại mã (${state.resendRemaining}s)` : "🔄 Gửi lại mã"}</button>
@@ -767,7 +813,10 @@
     const inpOtp = rootEl.querySelector("[data-cloud-otp-input]");
     if (btnVerify && inpOtp) {
       inpOtp.oninput = () => {
-        inpOtp.value = inpOtp.value.replace(/\D/g, "").slice(0, 6);
+        const v = inpOtp.value.trim();
+        if (!/^https?:\/\//i.test(v) && !v.includes("token=")) {
+          inpOtp.value = v.replace(/\D/g, "").slice(0, 8);
+        }
       };
       btnVerify.onclick = () => {
         safeSfx("bam_nut");
