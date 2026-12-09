@@ -5410,7 +5410,7 @@
           <span>Giới thiệu</span>
         </button>
       </div>
-      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.4.0 (6 Màn • Online &amp; Offline) • Bản phi thương mại</div>
+      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.3.1 (6 Màn • PC &amp; Mobile • P2P LAN) • Bản phi thương mại</div>
     </section>
 
     <!-- MÀN TẠO / TÙY CHỈNH NHÂN VẬT NAM HOẶC NỮ -->
@@ -6729,7 +6729,7 @@
 
   <!-- V88: MODAL NGÔI NHÀ CỦA TÔI (SAFE HOUSE & 5-LEVEL UPGRADE) -->
   <div id="modal-nha-cua-toi" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Nhà Của Tôi">
-    <div class="hop-modal" style="max-width:450px;">
+    <div class="hop-modal" style="max-width:450px;max-height:85dvh;overflow-y:auto;">
       <div class="thanh-keo-modal"></div>
       <button type="button" class="nut-x-modal" data-dong-modal="modal-nha-cua-toi" aria-label="Đóng">✕</button>
       <h2 style="color:#6ee7b7;margin-bottom:4px;">🏠 Nhà Của Tôi (Safe House)</h2>
@@ -14011,6 +14011,7 @@
     }
 
     function xoaBanDoCu3D() {
+      if (typeof xoaXeDau3DV131 === "function") xoaXeDau3DV131();
       if (typeof donSachZombieBanDemV89 === "function") donSachZombieBanDemV89();
       if (typeof donSachPoolHatXe3DV99 === "function") donSachPoolHatXe3DV99();
       if (typeof donSachPoolHatNo3DV100 === "function") donSachPoolHatNo3DV100();
@@ -16106,6 +16107,7 @@
       // V116: Gom toàn bộ mesh tĩnh đặc trong bản đồ vào 1 Draw Call duy nhất (-600+ Draw Calls!)
       gopMeshTinhToanBanDoV116(nhom);
       elTenBanDoHud.textContent = `Màn ${bd.soThuTu || 1}/6 • ${bd.ten}${TRANG_THAI.cheDoThuThach ? " [TT]" : ""}`;
+      if (typeof capNhatXeDau3DV131 === "function") capNhatXeDau3DV131();
       kiemTraHoiPhucVatPhamMatDat(); capNhatMauQuaiDiTheo(); capNhatAnhSangNgayDem(); capNhatHudNhiemVu(); batNhacNenBanDo(bd.id);
     }
 
@@ -16348,6 +16350,14 @@
       if (!tot && typeof dangGanBoNuoc === "function" && dangGanBoNuoc() && TRANG_THAI.tuiDo && TRANG_THAI.tuiDo.can_cau > 0) {
         tot = { loai: "cau_ca", nhan: "🎣 Thả câu", duLieu: { x: TRANG_THAI.viTri3D.x, z: TRANG_THAI.viTri3D.z }, kc: 0.5 };
       }
+      // V131: Phát hiện Xe 4 Chỗ đang đậu độc lập ngoài bản đồ để đi bộ lại gần bấm F / Lên xe!
+      const xhDauTT = TRANG_THAI.xeHoi;
+      if (xhDauTT && !xhDauTT.dangLaiXe && xhDauTT.viTriDau && xhDauTT.viTriDau.mapId === bd.id && xhDauTT.viTriDau.carId && xhDauTT.soHuu && xhDauTT.soHuu[xhDauTT.viTriDau.carId]) {
+        const dXeDau = DU_LIEU_XE_HOI[xhDauTT.viTriDau.carId];
+        if (dXeDau) {
+          xet("xe_dau", `🚗 Lên ${dXeDau.ten}`, xhDauTT.viTriDau, xhDauTT.viTriDau.x, xhDauTT.viTriDau.z, 4.6);
+        }
+      }
       const tl = bd.thuLinh; xet("thu_linh", "👹 Thủ lĩnh", tl, tl.x, tl.z, 4.5);
       return tot;
     }
@@ -16509,6 +16519,10 @@
       if (!mt) { hienThongBaoNoi("Hãy lại gần vật phẩm, rương, NPC, cổng hoặc công trình!"); return; }
       const bd = layBanDoHienTai();
 
+      if (mt.loai === "xe_dau") {
+        batTatLaiXe();
+        return;
+      }
       if (mt.loai === "cong") {
         kiemTraVaQuaCauVuotBienV87(mt.duLieu, false);
         return;
@@ -16554,7 +16568,7 @@
       if (mt.loai === "vat_pham") {
         const vp = mt.duLieu; layVpDaNhatMap(bd.id)[vp.id] = Date.now();
         if (TG3D.dsVatPhamMesh[vp.id]) TG3D.dsVatPhamMesh[vp.id].visible = false;
-        TG3D.thoiGianNhayMung = 0.55; phatAmThanh("ting"); chayHieuUngSuKien("nhat_do", { x: mt.dl.x, z: mt.dl.z }); chayHieuUngSuKien("mo_ruong", { x: mt.dl.x, z: mt.dl.z }); const monR = thuRotTrangTri("ruong_thuong"); if (monR) banHat3D(monR.doHiem === "huyen_thoai" ? "tia_sang" : "sao", mt.dl.x, layDoCaoDiaHinh(mt.dl.x, mt.dl.z) + 1.0, mt.dl.z, 26);
+        TG3D.thoiGianNhayMung = 0.55; phatAmThanh("ting"); chayHieuUngSuKien("nhat_do", { x: vp.x, z: vp.z }); chayHieuUngSuKien("mo_ruong", { x: vp.x, z: vp.z }); const monR = thuRotTrangTri("ruong_thuong"); if (monR) banHat3D(monR.doHiem === "huyen_thoai" ? "tia_sang" : "sao", vp.x, layDoCaoDiaHinh(vp.x, vp.z) + 1.0, vp.z, 26);
         if (vp.loai === "vang") { TRANG_THAI.vang += vp.soLuong; hienChuNhatDo(`+${vp.soLuong} Vàng 🪙`); }
         else { TRANG_THAI.tuiDo[vp.loai] = (TRANG_THAI.tuiDo[vp.loai] || 0) + 1; hienChuNhatDo(`+1 ${DU_LIEU_VAT_PHAM[vp.loai].ten}`); }
         TRANG_THAI.thongKe.soVatPhamNhat += 1; capNhatTienDoNhiemVu("nhat_vp", 1); kiemTraThanhTuu();
@@ -19099,7 +19113,7 @@
         legendaryCooldowns: (d.legendaryCooldowns && typeof d.legendaryCooldowns === "object") ? { ...d.legendaryCooldowns } : {},
         pcStorage: [...quaiDuTuSaveCu, ...(Array.isArray(d.pcStorage) ? d.pcStorage.map(it => { if (!it || !DU_LIEU_QUAI[it.id]) return null; const q = taoQuai(it.id, Math.max(1, Math.min(CAP_TOI_DA, Math.floor(it.cap || 1))), Boolean(it.isShiny || it.laAnhKim)); if (it.trangThai && DU_LIEU_TRANG_THAI[it.trangThai]) q.trangThai = it.trangThai; q.khongHoiTienHoa = Boolean(it.khongHoiTienHoa); q.heldItem = (it.heldItem && DU_LIEU_VAT_PHAM[it.heldItem]) ? it.heldItem : null; q.nature = (it.nature && DU_LIEU_TINH_CACH[it.nature]) ? it.nature : "can_bang"; q.friendship = chuanHoaFriendship(it.friendship, 20); q.isAwakened = Boolean(it.isAwakened); q.bacGacha = (typeof it.bacGacha === "string" && it.bacGacha) ? it.bacGacha : null; q.ivs = (it.ivs && typeof it.ivs === "object") ? { hp: Math.max(0, Math.min(31, Math.floor(it.ivs.hp ?? 15))), tc: Math.max(0, Math.min(31, Math.floor(it.ivs.tc ?? 15))), pt: Math.max(0, Math.min(31, Math.floor(it.ivs.pt ?? 15))), td: Math.max(0, Math.min(31, Math.floor(it.ivs.td ?? 15))) } : { ...IV_MAC_DINH_HANG_B }; if (it.isEgg) { q.isEgg = true; q.ten = "Trứng bí ẩn"; q.emoji = "🥚"; q.hpHienTai = 0; q.eggSpeciesId = it.eggSpeciesId || q.id; q.eggSteps = Math.max(0, Math.floor(it.eggSteps || 0)); q.eggMaxSteps = Math.max(50, Math.floor(it.eggMaxSteps || 300)); q.eggInheritedMove = it.eggInheritedMove || null; } q.kinhNghiem = Math.max(0, Math.floor(it.kinhNghiem || 0)); q.saoThucTinh = Math.max(0, Math.min(5, Math.floor(it.saoThucTinh || 0))); q.kyNangThucTinh = Array.isArray(it.kyNangThucTinh) ? it.kyNangThucTinh.filter(k => Boolean(DU_LIEU_KY_NANG_THUC_TINH[k])).slice(0, 5) : []; capNhatChiSoTheoCap(q, true); q.hpHienTai = Math.max(0, Math.min(q.hpToiDa, Math.floor(it.hpHienTai ?? q.hpToiDa))); if (Array.isArray(it.chieu) && it.chieu.length) q.chieu = it.chieu.filter(c => Boolean(DU_LIEU_CHIEU[c])).slice(0, 4); damBaoDuChieuChoQuai(q); q.pp = taoPpDayDu(q.chieu); if (it.pp && typeof it.pp === "object") q.chieu.forEach(c => { if (typeof it.pp[c] === "number") q.pp[c] = Math.max(0, Math.min(DU_LIEU_CHIEU[c].ppToiDa, Math.floor(it.pp[c]))); }); return q; }).filter(Boolean) : [])],
         _soQuaiChuyenPcCu: quaiDuTuSaveCu.length,
-        vang: Math.max(0, Math.floor(Number(d.vang !== undefined ? d.vang : VANG_KHOI_DAU) || 0)), tuiDo: tuiDo, nguyenLieu: (d.nguyenLieu && typeof d.nguyenLieu === 'object') ? { manhLinhHon: d.nguyenLieu.manhLinhHon || {}, tinhThachThucTinh: Math.max(0, Math.floor(d.nguyenLieu.tinhThachThucTinh || 0)), tinhThachHe: Object.assign({ lua:0, nuoc:0, co:0, dien:0, dat:0, thuong:0 }, d.nguyenLieu.tinhThachHe || {}), cheTao: Object.assign(taoKhoCheTaoMacDinh(), (d.nguyenLieu.cheTao && typeof d.nguyenLieu.cheTao === 'object') ? d.nguyenLieu.cheTao : {}) } : taoNguyenLieuKhoiDau(), huongDanDuConLai: Math.max(0, Math.floor(Number(d.huongDanDuConLai) || 0)), berryTreeCooldowns: (d.berryTreeCooldowns && typeof d.berryTreeCooldowns === 'object') ? d.berryTreeCooldowns : {}, cameraMode: d.cameraMode === "top_down" ? "top_down" : "third_person", screenOrientation: ["portrait", "landscape", "auto"].includes(d.screenOrientation) ? d.screenOrientation : "auto", unlockedMapCount: Math.max(1, Math.min(6, Math.floor(Number(d.unlockedMapCount) || 1))), equippedBallType: (d.equippedBallType && DU_LIEU_VAT_PHAM[d.equippedBallType] && DU_LIEU_VAT_PHAM[d.equippedBallType].loai === "bong") ? d.equippedBallType : null, xeHoi: (d.xeHoi && typeof d.xeHoi === "object") ? { soHuu: (d.xeHoi.soHuu && typeof d.xeHoi.soHuu === "object") ? d.xeHoi.soHuu : {}, activeCarId: d.xeHoi.activeCarId || null, dangLaiXe: Boolean(d.xeHoi.dangLaiXe), ngayKiemTraXeCuoi: Math.floor(Number(d.xeHoi.ngayKiemTraXeCuoi) || 0) } : { soHuu: {}, activeCarId: null, dangLaiXe: false, ngayKiemTraXeCuoi: 0 }, nhaCuaToi: (d.nhaCuaToi && typeof d.nhaCuaToi === "object") ? { cap: Math.max(1, Math.min(5, Math.floor(Number(d.nhaCuaToi.cap || d.homeLevel) || 1))), tongDauTu: Math.max(0, Math.floor(Number(d.nhaCuaToi.tongDauTu) || 0)), soLanNghiDem: Math.max(0, Math.floor(Number(d.nhaCuaToi.soLanNghiDem) || 0)) } : { cap: Math.max(1, Math.min(5, Math.floor(Number(d.homeLevel) || 1))), tongDauTu: 0, soLanNghiDem: 0 }, gachaPityByMap: (d.gachaPityByMap && typeof d.gachaPityByMap === "object") ? d.gachaPityByMap : {}, gachaHistory: Array.isArray(d.gachaHistory) ? d.gachaHistory.slice(0, 30) : [], isNuzlocke: Boolean(d.isNuzlocke), nuzlockeUsedZones: (d.nuzlockeUsedZones && typeof d.nuzlockeUsedZones === 'object') ? d.nuzlockeUsedZones : {},
+        vang: Math.max(0, Math.floor(Number(d.vang !== undefined ? d.vang : VANG_KHOI_DAU) || 0)), tuiDo: tuiDo, nguyenLieu: (d.nguyenLieu && typeof d.nguyenLieu === 'object') ? { manhLinhHon: d.nguyenLieu.manhLinhHon || {}, tinhThachThucTinh: Math.max(0, Math.floor(d.nguyenLieu.tinhThachThucTinh || 0)), tinhThachHe: Object.assign({ lua:0, nuoc:0, co:0, dien:0, dat:0, thuong:0 }, d.nguyenLieu.tinhThachHe || {}), cheTao: Object.assign(taoKhoCheTaoMacDinh(), (d.nguyenLieu.cheTao && typeof d.nguyenLieu.cheTao === 'object') ? d.nguyenLieu.cheTao : {}) } : taoNguyenLieuKhoiDau(), huongDanDuConLai: Math.max(0, Math.floor(Number(d.huongDanDuConLai) || 0)), berryTreeCooldowns: (d.berryTreeCooldowns && typeof d.berryTreeCooldowns === 'object') ? d.berryTreeCooldowns : {}, cameraMode: d.cameraMode === "top_down" ? "top_down" : "third_person", screenOrientation: ["portrait", "landscape", "auto"].includes(d.screenOrientation) ? d.screenOrientation : "auto", unlockedMapCount: Math.max(1, Math.min(6, Math.floor(Number(d.unlockedMapCount) || 1))), equippedBallType: (d.equippedBallType && DU_LIEU_VAT_PHAM[d.equippedBallType] && DU_LIEU_VAT_PHAM[d.equippedBallType].loai === "bong") ? d.equippedBallType : null, xeHoi: (d.xeHoi && typeof d.xeHoi === "object") ? { soHuu: (d.xeHoi.soHuu && typeof d.xeHoi.soHuu === "object") ? d.xeHoi.soHuu : {}, activeCarId: d.xeHoi.activeCarId || null, dangLaiXe: Boolean(d.xeHoi.dangLaiXe), viTriDau: (d.xeHoi.viTriDau && typeof d.xeHoi.viTriDau === "object" && typeof d.xeHoi.viTriDau.x === "number" && typeof d.xeHoi.viTriDau.z === "number") ? { mapId: d.xeHoi.viTriDau.mapId, x: d.xeHoi.viTriDau.x, z: d.xeHoi.viTriDau.z, goc: Number(d.xeHoi.viTriDau.goc) || 0, carId: d.xeHoi.viTriDau.carId } : null, ngayKiemTraXeCuoi: Math.floor(Number(d.xeHoi.ngayKiemTraXeCuoi) || 0) } : { soHuu: {}, activeCarId: null, dangLaiXe: false, viTriDau: null, ngayKiemTraXeCuoi: 0 }, nhaCuaToi: (d.nhaCuaToi && typeof d.nhaCuaToi === "object") ? { cap: Math.max(1, Math.min(5, Math.floor(Number(d.nhaCuaToi.cap || d.homeLevel) || 1))), tongDauTu: Math.max(0, Math.floor(Number(d.nhaCuaToi.tongDauTu) || 0)), soLanNghiDem: Math.max(0, Math.floor(Number(d.nhaCuaToi.soLanNghiDem) || 0)) } : { cap: Math.max(1, Math.min(5, Math.floor(Number(d.homeLevel) || 1))), tongDauTu: 0, soLanNghiDem: 0 }, gachaPityByMap: (d.gachaPityByMap && typeof d.gachaPityByMap === "object") ? d.gachaPityByMap : {}, gachaHistory: Array.isArray(d.gachaHistory) ? d.gachaHistory.slice(0, 30) : [], isNuzlocke: Boolean(d.isNuzlocke), nuzlockeUsedZones: (d.nuzlockeUsedZones && typeof d.nuzlockeUsedZones === 'object') ? d.nuzlockeUsedZones : {},
         banDoHienTai: banDoHienTai, viTri3D: viTri3D, banDoDaMo: banDoDaMo, thuLinhDaHa: thuLinhDaHa,
         hlvDaThangTheoMap: (d.hlvDaThangTheoMap && typeof d.hlvDaThangTheoMap === "object") ? d.hlvDaThangTheoMap : {}, hlvDaNhanQua: Array.isArray(d.hlvDaNhanQua) ? d.hlvDaNhanQua : [], soLanThangHlv: Math.max(0, Math.floor(d.soLanThangHlv || 0)),
         ruongDaMoTheoMap: (d.ruongDaMoTheoMap && typeof d.ruongDaMoTheoMap === "object") ? d.ruongDaMoTheoMap : {},
@@ -21096,15 +21110,15 @@
         document.getElementById("modal-ket-thuc-game"), document.getElementById("modal-thuc-tinh"),
         document.getElementById("modal-nha-cua-toi"), document.getElementById("modal-dem-19h-v89"),
         document.getElementById("modal-gacha-v92"), document.getElementById("modal-gara-xe"),
-        document.getElementById("modal-xe-hoi-v87"), document.getElementById("modal-kho-pc"),
+        document.getElementById("modal-kho-pc"),
         document.getElementById("modal-cho-pokemon"), document.getElementById("modal-trai-giu-tre"),
         document.getElementById("modal-thap-chien-dau"), document.getElementById("modal-che-tao"),
         document.getElementById("modal-tu-do"), document.getElementById("modal-cam-nang"),
         document.getElementById("modal-trieu-hoi-ht"), document.getElementById("modal-bang-khac-he"),
         document.getElementById("modal-tuy-bien-nv"), document.getElementById("modal-the-ho-so"),
         document.getElementById("modal-dau-doi-2v2"), document.getElementById("modal-gan-trang-bi"),
-        document.getElementById("modal-relearner"), document.getElementById("modal-cloud-auth"),
-        document.getElementById("modal-cloud-merge")
+        document.getElementById("modal-nhap-ma-save"), document.getElementById("modal-chon-tinh-cach"),
+        document.getElementById("modal-online-hub")
       ].some(m => m && !m.classList.contains("an")) || (typeof window.LAN_MP !== "undefined" && window.LAN_MP.isAnyLanModalOpen && window.LAN_MP.isAnyLanModalOpen());
     }
 
@@ -22882,7 +22896,7 @@
         elModalNhiemVu, elModalSoQuai, elModalThanhTuu, elModalCaiDat, elModalHuongDan, elModalGioiThieu,
         document.getElementById("modal-man-moi-mo"), document.getElementById("modal-chien-thang-man"),
         document.getElementById("modal-ket-thuc-game"), document.getElementById("modal-thuc-tinh"),
-        document.getElementById("modal-gacha-v92"), document.getElementById("modal-xe-hoi-v87"),
+        document.getElementById("modal-gacha-v92"),
         document.getElementById("modal-gara-xe"), document.getElementById("modal-nha-cua-toi"),
         document.getElementById("modal-dem-19h-v89"), document.getElementById("modal-kho-pc"),
         document.getElementById("modal-cho-pokemon"), document.getElementById("modal-trai-giu-tre"),
@@ -22891,8 +22905,8 @@
         document.getElementById("modal-trieu-hoi-ht"), document.getElementById("modal-bang-khac-he"),
         document.getElementById("modal-tuy-bien-nv"), document.getElementById("modal-the-ho-so"),
         document.getElementById("modal-dau-doi-2v2"), document.getElementById("modal-gan-trang-bi"),
-        document.getElementById("modal-relearner"), document.getElementById("modal-cloud-auth"),
-        document.getElementById("modal-cloud-merge")
+        document.getElementById("modal-nhap-ma-save"), document.getElementById("modal-chon-tinh-cach"),
+        document.getElementById("modal-online-hub")
       ].forEach(m => m && m.classList.add("an"));
       if (typeof window.LAN_MP !== "undefined" && window.LAN_MP.onCloseAllModals) window.LAN_MP.onCloseAllModals();
       resetDieuKhienVaCamera3D({ moKhoaCanh: true });
@@ -26428,6 +26442,34 @@
       }
     }
 
+    // V131: Quản lý Xe 4 Chỗ Đậu Độc Lập trong Thế Giới 3D (xuống xe xe đậu yên tại chỗ, đi bộ lại gần bấm F/Lên xe lái tiếp!)
+    function xoaXeDau3DV131() {
+      if (typeof TG3D === "undefined") return;
+      if (TG3D.xeDau3D) {
+        try { if (typeof giaiPhongBoNhoMesh3DV91 === "function") giaiPhongBoNhoMesh3DV91(TG3D.xeDau3D); } catch (_) {}
+        try { if (TG3D.xeDau3D.parent) TG3D.xeDau3D.parent.remove(TG3D.xeDau3D); } catch (_) {}
+        TG3D.xeDau3D = null;
+      }
+    }
+
+    function capNhatXeDau3DV131() {
+      if (typeof TG3D === "undefined" || !TG3D.scene) return;
+      xoaXeDau3DV131();
+      const xh = damBaoXeHoiState();
+      if (xh.dangLaiXe) return;
+      const vd = xh.viTriDau;
+      if (!vd || !vd.carId || vd.mapId !== TRANG_THAI.banDoHienTai) return;
+      const stXe = xh.soHuu && xh.soHuu[vd.carId];
+      if (!stXe || stXe.trongGara || stXe.doBen <= 0) return;
+      const meshDau = taoMoHinhXe3D(vd.carId, { laTrungBay: true });
+      if (!meshDau) return;
+      meshDau.scale.set(1.20, 1.20, 1.20);
+      meshDau.position.set(vd.x, layDoCaoDiaHinh(vd.x, vd.z), vd.z);
+      meshDau.rotation.y = vd.goc || 0;
+      TG3D.scene.add(meshDau);
+      TG3D.xeDau3D = meshDau;
+    }
+
     function capNhatMoHinhXeDangLai3D() {
       if (typeof TG3D === "undefined" || !TG3D.nhomNhanVat) return;
       const xh = damBaoXeHoiState();
@@ -26437,6 +26479,7 @@
         TG3D.xeDangLai3D = null;
       }
       if (xh.dangLaiXe && xh.activeCarId && xh.soHuu[xh.activeCarId] && xh.soHuu[xh.activeCarId].doBen > 0) {
+        xoaXeDau3DV131();
         const meshXe = taoMoHinhXe3D(xh.activeCarId);
         if (meshXe) {
           TG3D.nhomNhanVat.add(meshXe);
@@ -26446,6 +26489,7 @@
       } else {
         capNhatTuTheNgoiXeV126(false, null);
         donSachPoolHatXe3DV99();
+        capNhatXeDau3DV131();
       }
     }
 
@@ -26503,6 +26547,16 @@
           hienThongBaoNoi(`❌ ${curData.ten} đã hỏng (0% độ bền)! Hãy đưa về Gara để sửa chữa.`);
           return;
         }
+        // V131: Nếu xe đang đậu gần ngay đây trên cùng Map, bước vào đúng vị trí xe đang đậu!
+        if (xh.viTriDau && xh.viTriDau.mapId === TRANG_THAI.banDoHienTai && xh.viTriDau.carId === curId) {
+          const kcDau = Math.hypot((TRANG_THAI.viTri3D.x || 0) - xh.viTriDau.x, (TRANG_THAI.viTri3D.z || 0) - xh.viTriDau.z);
+          if (kcDau <= 6.5) {
+            TRANG_THAI.viTri3D.x = xh.viTriDau.x;
+            TRANG_THAI.viTri3D.z = xh.viTriDau.z;
+            TRANG_THAI.viTri3D.goc = xh.viTriDau.goc || 0;
+          }
+        }
+        xh.viTriDau = null;
         curState.trongGara = false;
         xh.dangLaiXe = true;
         TRANG_THAI.cheDoRonRen = false;
@@ -26516,10 +26570,26 @@
           hienThongBaoNoi("🔒 Không thể xuống xe giữa Cầu Vượt Biển! Hãy lái vào bờ hoặc qua hết cầu.", "canh_bao");
           return;
         }
+        // V131: Giữ xe đậu độc lập tại chỗ & đưa nhân vật bước sang cạnh xe an toàn!
+        const cx = TRANG_THAI.viTri3D.x, cz = TRANG_THAI.viTri3D.z, cg = TRANG_THAI.viTri3D.goc || 0;
+        xh.viTriDau = { mapId: TRANG_THAI.banDoHienTai, x: cx, z: cz, goc: cg, carId: curId };
         xh.dangLaiXe = false;
+        const ungVienBuoc = [
+          [cx - Math.cos(cg) * 2.45, cz + Math.sin(cg) * 2.45],
+          [cx + Math.cos(cg) * 2.45, cz - Math.sin(cg) * 2.45],
+          [cx - Math.sin(cg) * 3.4, cz - Math.cos(cg) * 3.4]
+        ];
+        for (let ui = 0; ui < ungVienBuoc.length; ui++) {
+          const [ux, uz] = ungVienBuoc[ui];
+          if (typeof kiemTraVaCham3D !== "function" || !kiemTraVaCham3D(ux, uz, { imLang: true })) {
+            TRANG_THAI.viTri3D.x = ux;
+            TRANG_THAI.viTri3D.z = uz;
+            break;
+          }
+        }
         if (typeof AudioEngine !== "undefined" && AudioEngine.stopCarEngine) AudioEngine.stopCarEngine();
         phatAmThanh("bam_nut");
-        hienThongBaoNoi("🚶 Đã xuống xe để đi bộ!");
+        hienThongBaoNoi(`🚶 Đã xuống xe! ${curData.ten} đang đậu tại chỗ — lại gần bấm F để lên lại.`);
       }
       capNhatMoHinhXeDangLai3D();
       capNhatUiXeHoi();
@@ -26600,6 +26670,7 @@
             phatAmThanh("bam_nut");
             st.trongGara = true;
             if (xh.activeCarId === id) xh.dangLaiXe = false;
+            if (xh.viTriDau && xh.viTriDau.carId === id) xh.viTriDau = null;
             capNhatMoHinhXeDangLai3D(); capNhatUiXeHoi();
             hienThongBaoNoi(`🏠 Đã cất ${d.ten} an toàn vào Gara!`);
             autoSaveGame("cat_xe_gara"); veModalGaraXe();
@@ -27258,6 +27329,10 @@
         }
       });
       document.addEventListener("keyup", e => { TG3D.phimBam[e.code] = false; });
+      window.addEventListener("blur", () => {
+        if (TG3D && TG3D.phimBam) TG3D.phimBam = {};
+        if (TG3D && TG3D.xoayCam) TG3D.xoayCam.dangKeo = false;
+      });
       elNutTuongTac.addEventListener("click", thucHienTuongTac3D);
 
       let _tXoay150 = null, _tXoay350 = null;
@@ -27606,8 +27681,14 @@
         });
       });
       document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && dangMoBatKyModal() && elModalHocChieu.classList.contains("an") && elModalTienHoa.classList.contains("an")) {
+        if (e.code !== "Escape" && e.key !== "Escape") return;
+        if (dangMoBatKyModal() && elModalHocChieu.classList.contains("an") && elModalTienHoa.classList.contains("an")) {
+          e.preventDefault();
           dongTatCaModal(); if (TRANG_THAI.manHienTai === "ban_do") batVongLap3D();
+        } else if (TRANG_THAI.manHienTai === "doi_hinh") {
+          e.preventDefault();
+          phatAmThanh("bam_nut");
+          chuyenMan("ban_do");
         }
       });
       window.addEventListener("popstate", () => {
@@ -29533,7 +29614,7 @@
           const impTen = (hopLe.nhanVat && hopLe.nhanVat.ten) || "Huấn luyện viên";
           const canhBaoThap = impScore < curScore ? " ⚠️ CHÚ Ý: Bản sắp nhập có tiến độ THẤP HƠN bản đang chơi trên máy!" : "";
           const xacNhanGhiDe = await new Promise(resolve => {
-            const btnHuy = document.getElementById("nut-huy-xac-nhan");
+            const btnHuy = document.getElementById("nut-huy-xoa") || document.getElementById("nut-huy-xac-nhan");
             const prevHuy = btnHuy ? btnHuy.onclick : null;
             moHopXacNhan(
               "⚠️ Cảnh báo ghi đè dữ liệu Save",
