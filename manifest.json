@@ -1,9 +1,9 @@
 {
   "id": "./index.html",
-  "name": "Quái Vật Thế Giới 3D — RPG",
-  "short_name": "Quái Vật 3D",
-  "version": "1.0.0-final",
-  "description": "Game nhập vai đấu quái vật 3D + 2D mở rộng 6 vùng đất, Quầy Chơi Chung LAN & Online P2P (2–4 máy xuyên nền tảng), Xe hơi vượt biển, Nhà Của Bạn 5 cấp, Săn Zombie ban đêm, Trạm Quay Gacha Bảo Hiểm 100 lượt, Đăng nhập Gmail Supabase Cloud Save, Thức Tỉnh Lv.100, hỗ trợ Offline PWA và lưu kép IndexedDB + localStorage.",
+  "name": "PocketMon 3D — Quái Vật Thế Giới",
+  "short_name": "PocketMon 3D",
+  "version": "1.2.0",
+  "description": "Game nhập vai đấu quái vật 3D + 2D gồm 68 loài quái, 78 chiêu thức, 6 vùng đất nối bằng Cầu Vượt Biển 3D, chế độ tự động PC/Mobile, 4 mức đồ họa Low–Ultra, đội hình 3 Pokémon, Quầy Chơi Chung LAN & Online P2P, Gacha bảo hiểm 100 lượt, và hệ thống Save 3 tầng chống mất dữ liệu.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -12,9 +12,22 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.9" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.9" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.2.0" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.2.0" />
   <style>
+    :root {
+      --rpg-bg: #0b1120;
+      --rpg-surface: rgba(15, 23, 42, 0.88);
+      --rpg-surface-elevated: rgba(30, 41, 59, 0.94);
+      --rpg-border: rgba(148, 163, 184, 0.28);
+      --rpg-accent: #38bdf8;
+      --rpg-gold: #facc15;
+      --rpg-emerald: #22c55e;
+      --rpg-danger: #ef4444;
+      --rpg-radius-md: 14px;
+      --rpg-radius-lg: 20px;
+      --rpg-shadow-lg: 0 14px 36px rgba(2, 6, 23, 0.62);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
     .khung-game { width: 100%; max-width: 480px; min-height: 100dvh; display: flex; flex-direction: column; position: relative; background: #0b1120; --toc-do: 1; }
@@ -4870,6 +4883,91 @@
       transform: translateY(-1.5px);
     }
 
+    /* ==================== V120: MODERN 3D RPG DRAWER & UNIFIED DESIGN SYSTEM ==================== */
+    .hop-drawer {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.97), rgba(11, 17, 32, 0.99)) !important;
+      border-left: 1.5px solid rgba(56, 189, 248, 0.32) !important;
+      box-shadow: -12px 0 36px rgba(2, 6, 23, 0.72) !important;
+      overflow-x: hidden !important;
+    }
+    #modal-menu .ds-nut-drawer {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    #modal-menu .ds-nut-drawer > .nhom-drawer-v120 {
+      width: 100% !important;
+      grid-column: 1 / -1 !important;
+    }
+    .nhom-drawer-v120 {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 9px 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .tieu-de-nhom-drawer-v120 {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 2px;
+    }
+    .luoi-nut-drawer-v120 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .nut-drawer-rpg-v120 {
+      min-height: 44px;
+      padding: 7px 9px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.94));
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      line-height: 1.2;
+      touch-action: manipulation;
+      transition: transform 0.13s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .nut-drawer-rpg-v120:active { transform: scale(0.96); }
+    .nut-drawer-rpg-v120 svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .nut-drawer-rpg-v120 .ic-dr { font-size: 15px; line-height: 1; flex-shrink: 0; }
+    .nut-drawer-rpg-v120.full-row { grid-column: 1 / -1; justify-content: center; }
+    .nut-drawer-rpg-v120.accent-sky { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+    .nut-drawer-rpg-v120.accent-gold { border-color: rgba(250, 204, 21, 0.58); color: #fef08a; }
+    .nut-drawer-rpg-v120.accent-emerald { border-color: rgba(52, 211, 153, 0.58); color: #a7f3d0; }
+    .nut-drawer-rpg-v120.accent-purple { border-color: rgba(192, 132, 252, 0.58); color: #e9d5ff; }
+    .nut-drawer-rpg-v120.accent-pink { border-color: rgba(244, 114, 182, 0.55); color: #fbcfe8; }
+    .nut-drawer-rpg-v120.accent-save {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: rgba(125, 211, 252, 0.72);
+      color: #ffffff;
+    }
+    .nut-drawer-rpg-v120.accent-danger {
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.78), rgba(127, 29, 29, 0.88));
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+    body.che-do-pc .nut-drawer-rpg-v120:hover:not(:disabled) {
+      border-color: rgba(56, 189, 248, 0.92);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.32);
+      transform: translateY(-1px);
+    }
+
   </style>
 </head>
 <body>
@@ -4976,7 +5074,7 @@
       </div>
       <div class="khung-logo-chinh">
         <h1 class="logo-chu-lon">QUÁI VẬT THẾ GIỚI</h1>
-        <div class="phu-de-logo">Thế giới 3D • 38 Loài Quái • 44 Chiêu Thức</div>
+        <div id="phu-de-logo-chinh" class="phu-de-logo">Thế giới 3D • 68 Loài Quái • 78 Chiêu Thức • 6 Vùng Đất</div>
       </div>
       <div id="banner-dong-menu" class="banner-menu-khung" role="region" aria-label="Banner nổi bật">
         <div id="bn-nen-parallax" class="bn-nen-parallax" aria-hidden="true"></div>
@@ -5018,7 +5116,7 @@
           <div id="status-save-bar-start" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
         </div>
         <div class="luoi-nut-menu-phu">
-          <button type="button" id="nut-cam-nang-chinh" class="nut-menu-svg" style="--tre:170ms;border-color:rgba(56,189,248,0.65);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h8a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-8a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h9z"/></svg><span>📖 Hướng dẫn</span></button>
+          <button type="button" id="nut-cam-nang-chinh" class="nut-menu-svg" style="--tre:170ms;border-color:rgba(56,189,248,0.65);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h8a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-8a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h9z"/></svg><span>📖 Cẩm nang</span></button>
           <button type="button" id="nut-so-quai-chinh" class="nut-menu-svg" style="--tre:190ms;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>
             <span>Sổ quái</span>
@@ -5033,7 +5131,7 @@
           </button>
           <button type="button" id="nut-huong-dan-chinh" class="nut-menu-svg" style="--tre:310ms;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 1.9"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
-            <span>Hướng dẫn</span>
+            <span>🧭 Tân thủ</span>
           </button>
         </div>
         <button type="button" id="nut-tu-do-chinh" class="nut-menu-svg" style="--tre:330ms;">
@@ -5045,7 +5143,7 @@
           <span>Giới thiệu</span>
         </button>
       </div>
-      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 2.8 (6 Màn) • Bản phi thương mại</div>
+      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.2.0 (6 Màn • PC &amp; Mobile) • Bản phi thương mại</div>
     </section>
 
     <!-- MÀN TẠO / TÙY CHỈNH NHÂN VẬT NAM HOẶC NỮ -->
@@ -5456,29 +5554,53 @@
       </div>
       <div id="cloud-drawer-bar" class="cloud-drawer-bar"></div>
       <div class="ds-nut-drawer">
-        <button type="button" id="nut-dong-menu" class="nut-menu-svg noi-bat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>Tiếp tục</span></button>
-        <button type="button" id="nut-doi-hinh-drawer" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="9" r="3"/><circle cx="16" cy="11" r="3"/><path d="M4 19a5 5 0 0 1 10 0M13 19a4 4 0 0 1 7 0"/></svg><span>Đội hình</span></button>
-        <button type="button" id="nut-tui-do-drawer" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg><span>Túi đồ</span></button>
-        <button type="button" id="nut-mo-nhiem-vu" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span>Nhiệm vụ</span></button>
-        <button type="button" id="nut-mo-so-quai" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><line x1="8" y1="8" x2="15" y2="8"/></svg><span>Sổ quái</span></button>
-        <button type="button" id="nut-mo-thanh-tuu" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v5M8 21h8"/></svg><span>Thành tựu</span></button>
-        <button type="button" id="nut-ban-do-the-gioi" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3,6 9,4 15,6 21,4 21,18 15,20 9,18 3,20"/></svg><span>Bản đồ thế giới</span></button>
-        <button type="button" id="nut-luu-ngay" class="nut-menu-svg chinh-xanh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h12l4 4v12H4z"/><rect x="8" y="4" width="6" height="5"/></svg><span>Lưu ngay</span></button>
-        <button type="button" id="nut-mo-che-tao-drawer" class="nut-phu-lon">⚒️ Chế tạo</button>
-      <button type="button" id="nut-mo-gara-drawer" class="nut-phu-lon" style="border-color:rgba(250,204,21,0.78);color:#fef08a;">🚘 Gara &amp; Showroom Xe</button>
-      <button type="button" id="nut-mo-nha-cua-toi-drawer" class="nut-phu-lon" style="border-color:rgba(52,211,153,0.82);color:#a7f3d0;">🏠 Nhà Của Tôi</button>
-      <button type="button" id="nut-mo-gacha-drawer" class="nut-phu-lon" style="border-color:rgba(217,70,239,0.85);color:#f5d0fe;">🎰 Trạm Quay Gacha</button>
-      <button type="button" id="nut-cam-nang-drawer" class="nut-phu-lon" style="border-color:rgba(56,189,248,0.72);color:#bae6fd;">📖 Hướng dẫn</button>
-      <button type="button" id="nut-mo-the-ho-so-drawer" class="nut-phu-lon" style="border-color:rgba(56,189,248,0.8);color:#bae6fd;">🪪 Thẻ Huấn Luyện Viên</button>
-      <button type="button" id="nut-mo-tuy-bien-drawer" class="nut-phu-lon" style="border-color:rgba(244,114,182,0.8);color:#fbcfe8;">🎨 Tùy biến nhân vật</button>
-      <button type="button" id="nut-mo-daycare-drawer" class="nut-phu-lon" style="border-color:rgba(251,146,60,0.7);color:#fed7aa;">🥚 Trại Giữ Trẻ &amp; Ấp Trứng</button>
-      <button type="button" id="nut-mo-thap-drawer" class="nut-phu-lon" style="border-color:rgba(192,132,252,0.72);color:#e9d5ff;">🏰 Tháp Chiến Đấu (BP)</button>
-      <button type="button" id="nut-mo-cho-pokemon-drawer" class="nut-phu-lon" style="border-color:rgba(250,204,21,0.7);color:#fde047;">🐣 Chợ Pokémon (Mua Quái)</button>
-      <button type="button" id="nut-mo-kho-pc-drawer" class="nut-phu-lon" style="border-color:rgba(56,189,248,0.65);color:#bae6fd;">💻 Đội hình / Kho PC</button>
-      <button type="button" id="nut-mo-tu-do-drawer" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 4l4 2h4l4-2 2 5-3 2v9H7v-9l-3-2z"/></svg><span>Tủ đồ trang trí</span></button>
-          <button type="button" id="nut-mo-tao-nv-drawer" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.8 3.1-6 7-6s7 2.2 7 6"/></svg><span>Nhân vật</span></button>
-          <button type="button" id="nut-cai-dat-drawer" class="nut-menu-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Cài đặt</span></button>
-        <button type="button" id="nut-ve-menu-chinh" class="nut-nguy-hiem">Về menu chính</button>
+        <button type="button" id="nut-dong-menu" class="nut-menu-svg noi-bat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>Tiếp tục hành trình</span></button>
+
+        <div class="nhom-drawer-v120">
+          <div class="tieu-de-nhom-drawer-v120">⚔️ Chiến đấu &amp; Khám phá</div>
+          <div class="luoi-nut-drawer-v120">
+            <button type="button" id="nut-doi-hinh-drawer" class="nut-drawer-rpg-v120 accent-sky"><span class="ic-dr">⚡</span><span>Đội hình (3)</span></button>
+            <button type="button" id="nut-mo-kho-pc-drawer" class="nut-drawer-rpg-v120 accent-sky"><span class="ic-dr">💻</span><span>Kho PC &amp; Bán</span></button>
+            <button type="button" id="nut-ban-do-the-gioi" class="nut-drawer-rpg-v120"><span class="ic-dr">🗺️</span><span>Bản đồ (6 Map)</span></button>
+            <button type="button" id="nut-mo-nhiem-vu" class="nut-drawer-rpg-v120"><span class="ic-dr">📋</span><span>Nhiệm vụ</span></button>
+            <button type="button" id="nut-mo-thap-drawer" class="nut-drawer-rpg-v120 accent-purple full-row"><span class="ic-dr">🏰</span><span>Tháp Chiến Đấu (BP)</span></button>
+          </div>
+        </div>
+
+        <div class="nhom-drawer-v120">
+          <div class="tieu-de-nhom-drawer-v120">🎒 Kho, Gacha &amp; Sưu tầm</div>
+          <div class="luoi-nut-drawer-v120">
+            <button type="button" id="nut-tui-do-drawer" class="nut-drawer-rpg-v120"><span class="ic-dr">🎒</span><span>Túi đồ</span></button>
+            <button type="button" id="nut-mo-so-quai" class="nut-drawer-rpg-v120"><span class="ic-dr">📖</span><span>Sổ quái</span></button>
+            <button type="button" id="nut-mo-gacha-drawer" class="nut-drawer-rpg-v120 accent-purple"><span class="ic-dr">🎰</span><span>Trạm Gacha</span></button>
+            <button type="button" id="nut-mo-cho-pokemon-drawer" class="nut-drawer-rpg-v120 accent-gold"><span class="ic-dr">🐣</span><span>Chợ Pokémon</span></button>
+            <button type="button" id="nut-mo-che-tao-drawer" class="nut-drawer-rpg-v120"><span class="ic-dr">⚒️</span><span>Chế tạo</span></button>
+            <button type="button" id="nut-mo-daycare-drawer" class="nut-drawer-rpg-v120 accent-gold"><span class="ic-dr">🥚</span><span>Ấp Trứng</span></button>
+            <button type="button" id="nut-mo-thanh-tuu" class="nut-drawer-rpg-v120 accent-gold full-row"><span class="ic-dr">🏆</span><span>Thành tựu</span></button>
+          </div>
+        </div>
+
+        <div class="nhom-drawer-v120">
+          <div class="tieu-de-nhom-drawer-v120">🏠 Thế giới &amp; Nhân vật</div>
+          <div class="luoi-nut-drawer-v120">
+            <button type="button" id="nut-mo-nha-cua-toi-drawer" class="nut-drawer-rpg-v120 accent-emerald"><span class="ic-dr">🏠</span><span>Nhà Của Tôi</span></button>
+            <button type="button" id="nut-mo-gara-drawer" class="nut-drawer-rpg-v120 accent-gold"><span class="ic-dr">🚘</span><span>Gara Xe Hơi</span></button>
+            <button type="button" id="nut-mo-the-ho-so-drawer" class="nut-drawer-rpg-v120 accent-sky"><span class="ic-dr">🪪</span><span>Thẻ HLV</span></button>
+            <button type="button" id="nut-mo-tu-do-drawer" class="nut-drawer-rpg-v120 accent-pink"><span class="ic-dr">👕</span><span>Tủ trang trí</span></button>
+            <button type="button" id="nut-mo-tao-nv-drawer" class="nut-drawer-rpg-v120"><span class="ic-dr">🧑</span><span>Nhân vật</span></button>
+            <button type="button" id="nut-mo-tuy-bien-drawer" class="nut-drawer-rpg-v120 accent-pink"><span class="ic-dr">🎨</span><span>Tùy biến NV</span></button>
+          </div>
+        </div>
+
+        <div class="nhom-drawer-v120">
+          <div class="tieu-de-nhom-drawer-v120">⚙️ Hệ thống &amp; Lưu trữ</div>
+          <div class="luoi-nut-drawer-v120">
+            <button type="button" id="nut-luu-ngay" class="nut-drawer-rpg-v120 accent-save"><span class="ic-dr">💾</span><span>Lưu ngay</span></button>
+            <button type="button" id="nut-cai-dat-drawer" class="nut-drawer-rpg-v120 accent-sky"><span class="ic-dr">⚙️</span><span>Cài đặt</span></button>
+            <button type="button" id="nut-cam-nang-drawer" class="nut-drawer-rpg-v120 accent-sky"><span class="ic-dr">📖</span><span>Cẩm nang</span></button>
+            <button type="button" id="nut-ve-menu-chinh" class="nut-drawer-rpg-v120 accent-danger"><span class="ic-dr">🚪</span><span>Về Menu</span></button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -5539,10 +5661,11 @@
             <span>Chất lượng đồ họa</span>
             <span id="cd-do-hoa-hint" style="font-size:11px;color:#7dd3fc;font-weight:700;">Tự động theo máy</span>
           </div>
-          <div class="seg-control-nhom" role="group" aria-label="Chọn 3 mức chất lượng đồ họa">
-            <button type="button" class="nut-seg" data-seg-dohoa="thap">🔋 Tiết kiệm pin</button>
-            <button type="button" class="nut-seg" data-seg-dohoa="trung_binh">⚖️ Cân bằng</button>
-            <button type="button" class="nut-seg dang-chon" data-seg-dohoa="cao">✨ Cao</button>
+          <div class="seg-control-nhom" role="group" aria-label="Chọn 4 mức chất lượng đồ họa Low Medium High Ultra">
+            <button type="button" class="nut-seg" data-seg-dohoa="thap">🔋 Low</button>
+            <button type="button" class="nut-seg" data-seg-dohoa="trung_binh">⚖️ Medium</button>
+            <button type="button" class="nut-seg dang-chon" data-seg-dohoa="cao">✨ High</button>
+            <button type="button" class="nut-seg" data-seg-dohoa="sieu_cao">💎 Ultra</button>
           </div>
         </div>
         <div class="dong-cai-dat" style="flex-direction:column;align-items:stretch;">
@@ -5976,8 +6099,8 @@
       <button type="button" class="nut-x-modal" data-dong-modal="modal-gioi-thieu" aria-label="Đóng">✕</button>
       <h2>Giới thiệu</h2>
       <div style="font-size:20px;font-weight:900;color:#fde047;">QUÁI VẬT THẾ GIỚI</div>
-      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 2.8 • 6 Màn 3D + 106 Loài Quái</div>
-      <p style="font-size:13px;color:#e2e8f0;line-height:1.55;">Cảm ơn bạn đã dành thời gian khám phá thế giới quái vật, thu phục đội hình, vượt qua 15 huấn luyện viên và chinh phục Đỉnh Mây Hoàng Hôn!</p>
+      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 1.2.0 • 6 Màn 3D • 68 Loài Quái • 78 Chiêu Thức</div>
+      <p id="mo-ta-gioi-thieu-chinh" style="font-size:13px;color:#e2e8f0;line-height:1.55;">Cảm ơn bạn đã dành thời gian khám phá thế giới quái vật, thu phục đội hình, vượt qua 18 huấn luyện viên &amp; 6 Thủ Lĩnh để chinh phục Đảo Thiên Đường!</p>
       <div style="background:#0f172a;border:1.5px solid #334155;border-radius:12px;padding:10px;font-size:12px;color:#fde68a;font-weight:700;">Lưu ý: Đây là game phi thương mại, nhân vật nguyên bản.</div>
       <button type="button" id="nut-dong-gioi-thieu" class="nut-chinh">Đóng</button>
     </div>
@@ -7136,7 +7259,7 @@
       ngan_long_vu:       { ten: "Ngân Long Vũ",       emoji: "🐉", hinhAnh: "", he: "lua",    doHiem: "su_thi",   dang: 2, laTienHoa: true, idle: "vay_duoi", hp: 82,  tanCong: 46, phongThu: 36, tocDo: 40, noiTai: { id: "vay_rong", ten: "Vảy Rồng", moTa: "Chiêu Lửa/Rồng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"mong_lua"},{cap:24,id:"vu_dieu_kiem"},{cap:45,id:"song_rong_cuong_no"},{cap:72,id:"thien_thach_rong"},{cap:85,id:"hoa_nguc_boc_phat"}] },
       thien_long_hoang:   { ten: "Thiên Long Hoàng",   emoji: "👑", hinhAnh: "", he: "lua",    doHiem: "cuc_hiem", dang: 3, laTienHoa: true, idle: "vay_duoi", hp: 112, tanCong: 64, phongThu: 50, tocDo: 56, noiTai: { id: "vay_rong", ten: "Vảy Rồng", moTa: "Chiêu Lửa/Rồng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"vu_dieu_kiem"},{cap:45,id:"song_rong_cuong_no"},{cap:60,id:"hoa_nguc_boc_phat"},{cap:78,id:"thien_thach_rong"},{cap:90,id:"hoi_phuc_anh_sang"}] },
       // Chuỗi 2: Băng (Map 4)
-      tuyet_ho_nho:       { ten: "Tuyết Hồ Nhỏ",       emoji: "❄️", hinhAnh: "", he: "nuoc",   doHiem: "thuong",   dang: 1, idle: "nhay_nhe", hp: 54,  tanCong: 27, phongThu: 24, tocDo: 30, noiTai: { id: "vay_ngoc", ten: "Băng Ngọc", moTa: "Chiêu Nước/Băng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"tia_nuoc"},{cap:18,id:"mui_ten_bang"},{cap:36,id:"hoi_phuc_anh_sang"},{cap:56,id:"bao_tuyet_tuyet_doi"}] },
+      tuyet_ho_nho:       { ten: "Tuyết Hồ Nhỏ",       emoji: "❄️", hinhAnh: "", he: "nuoc",   doHiem: "thuong",   dang: 1, idle: "nhay_nhe", hp: 54,  tanCong: 27, phongThu: 24, tocDo: 30, noiTai: { id: "vay_ngoc", ten: "Băng Ngọc", moTa: "Chiêu Nước/Băng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"ban_nuoc"},{cap:18,id:"mui_ten_bang"},{cap:36,id:"hoi_phuc_anh_sang"},{cap:56,id:"bao_tuyet_tuyet_doi"}] },
       bang_lang_vuong:    { ten: "Băng Lang Vương",    emoji: "🐺", hinhAnh: "", he: "nuoc",   doHiem: "hiem",     dang: 2, laTienHoa: true, idle: "vay_duoi", hp: 78,  tanCong: 42, phongThu: 34, tocDo: 44, noiTai: { id: "vay_ngoc", ten: "Băng Ngọc", moTa: "Chiêu Nước/Băng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"mui_ten_bang"},{cap:36,id:"hoi_phuc_anh_sang"},{cap:52,id:"song_than_thuy_vuong"},{cap:66,id:"bao_tuyet_tuyet_doi"}] },
       cuc_quang_bang_de:  { ten: "Cực Quang Băng Đế",  emoji: "🧊", hinhAnh: "", he: "nuoc",   doHiem: "cuc_hiem", dang: 3, laTienHoa: true, idle: "vay_duoi", hp: 106, tanCong: 58, phongThu: 48, tocDo: 54, noiTai: { id: "vay_ngoc", ten: "Băng Ngọc", moTa: "Chiêu Nước/Băng mạnh hơn 1.15×" }, hocChieu: [{cap:1,id:"mui_ten_bang"},{cap:45,id:"cuong_phong_hoang_kim"},{cap:64,id:"song_than_thuy_vuong"},{cap:78,id:"bao_tuyet_tuyet_doi"},{cap:88,id:"hoi_phuc_anh_sang"}] },
       // Chuỗi 3: Thép (Map 4-5)
@@ -8699,6 +8822,42 @@
         }
       });
     })();
+
+    // ===== V120: NGUỒN DỮ LIỆU THỐNG NHẤT (SINGLE SOURCE OF TRUTH — GAME_REGISTRY) =====
+    const GAME_REGISTRY = (function buildUnifiedGameRegistry() {
+      const activeMaps = Array.isArray(THU_TU_BAN_DO) ? THU_TU_BAN_DO.filter(id => Boolean(DU_LIEU_BAN_DO[id])) : [];
+      const activeTrainers = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && Array.isArray(DU_LIEU_BAN_DO[mid].hlv)) ? DU_LIEU_BAN_DO[mid].hlv.length : 0), 0);
+      const activeBosses = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && DU_LIEU_BAN_DO[mid].thuLinh) ? 1 : 0), 0);
+      return Object.freeze({
+        appVersion: "1.2.0",
+        saveSchemaVersion: PHIEN_BAN_LUU,
+        maxPartySize: MAX_PARTY_SIZE,
+        speciesCount: Object.keys(DU_LIEU_QUAI).length,
+        moveCount: Object.keys(DU_LIEU_CHIEU).length,
+        typeCount: Object.keys(DU_LIEU_HE).length,
+        itemCount: Object.keys(DU_LIEU_VAT_PHAM).length,
+        evolutionCount: Object.keys(DU_LIEU_TIEN_HOA).length,
+        cosmeticCount: Array.isArray(KHO_TRANG_TRI) ? KHO_TRANG_TRI.length : 0,
+        activeMapCount: activeMaps.length,
+        activeMapIds: Object.freeze([...activeMaps]),
+        activeTrainerCount: activeTrainers,
+        bossCount: activeBosses,
+        achievementCount: Array.isArray(DU_LIEU_THANH_TUU) ? DU_LIEU_THANH_TUU.length : 0
+      });
+    })();
+    window.GAME_REGISTRY = GAME_REGISTRY;
+
+    function dongBoThongSoHienThiTuRegistry() {
+      const r = GAME_REGISTRY;
+      const elSub = document.getElementById("phu-de-logo-chinh");
+      if (elSub) elSub.textContent = `Thế giới 3D • ${r.speciesCount} Loài Quái • ${r.moveCount} Chiêu Thức • ${r.activeMapCount} Vùng Đất`;
+      const elVerMenu = document.getElementById("nhan-phien-ban-menu");
+      if (elVerMenu) elVerMenu.textContent = `Phiên bản ${r.appVersion} (${r.activeMapCount} Màn • PC & Mobile) • Bản phi thương mại`;
+      const elVerGt = document.getElementById("nhan-phien-ban-gt");
+      if (elVerGt) elVerGt.textContent = `Phiên bản ${r.appVersion} • ${r.activeMapCount} Màn 3D • ${r.speciesCount} Loài Quái • ${r.moveCount} Chiêu Thức`;
+      const elDescGt = document.getElementById("mo-ta-gioi-thieu-chinh");
+      if (elDescGt) elDescGt.textContent = `Cảm ơn bạn đã dành thời gian khám phá thế giới quái vật, thu phục đội hình tối đa ${r.maxPartySize} Pokémon, vượt qua ${r.activeTrainerCount} huấn luyện viên & ${r.bossCount} Thủ Lĩnh để chinh phục Đảo Thiên Đường!`;
+    }
 
     function layBanDoHienTai() { return DU_LIEU_BAN_DO[TRANG_THAI.banDoHienTai] || DU_LIEU_BAN_DO.dong_co; }
     function daThangHlv(idMap, idHlv) { const ds = TRANG_THAI.hlvDaThangTheoMap[idMap]; return Array.isArray(ds) && ds.includes(idHlv); }
@@ -13228,7 +13387,7 @@
       if (typeof CAI_DAT !== "undefined") {
         if (isPCMode) {
           if (!CAI_DAT.nguoiDungTuChonFps) CAI_DAT.gioiHanFps = 60;
-          if (!CAI_DAT.nguoiDungTuChonDoHoa && CAI_DAT.chatLuongDoHoa !== "thap") {
+          if (!CAI_DAT.nguoiDungTuChonDoHoa && CAI_DAT.chatLuongDoHoa !== "thap" && CAI_DAT.chatLuongDoHoa !== "sieu_cao") {
             CAI_DAT.chatLuongDoHoa = "cao";
             CAI_DAT.bongDo = true;
             if (typeof TRANG_THAI !== "undefined") TRANG_THAI.chatLuongDoHoa = "cao";
@@ -13299,29 +13458,58 @@
       const laMobile = !isPCMode && laThietBiDiDong();
       const dpr = window.devicePixelRatio || 1;
       if (q === "thap") return 0.85;
-      if (isPCMode) return Math.min(dpr, 2.0);
-      if (q === "trung_binh") return Math.min(dpr, 1.25);
-      return Math.min(dpr, laMobile ? 1.5 : 2.0);
+      if (q === "trung_binh") return Math.min(dpr, isPCMode ? 1.5 : 1.25);
+      if (q === "cao") return Math.min(dpr, laMobile ? 1.5 : 1.75);
+      return Math.min(dpr, laMobile ? 1.75 : 2.0); // sieu_cao (Ultra)
     }
+
+    function layBanKinhLod3DV120(muc) {
+      const q = muc || (typeof TRANG_THAI !== "undefined" ? TRANG_THAI.chatLuongDoHoa : "trung_binh");
+      if (q === "thap") return 42;
+      if (q === "trung_binh") return 58;
+      if (q === "sieu_cao") return 96;
+      return 72; // cao (High)
+    }
+
+    function getPocketMonPerfStats() {
+      const q = (typeof TRANG_THAI !== "undefined" ? TRANG_THAI.chatLuongDoHoa : "trung_binh");
+      const info = (typeof TG3D !== "undefined" && TG3D.renderer && TG3D.renderer.info) ? TG3D.renderer.info : null;
+      return {
+        appVersion: (typeof GAME_REGISTRY !== "undefined" && GAME_REGISTRY.appVersion) || "1.2.0",
+        tier: q,
+        isPCMode: Boolean(isPCMode),
+        fpsLimit: (typeof layGioiHanFpsMucTieu === "function") ? layGioiHanFpsMucTieu() : 60,
+        pixelRatio: (typeof TG3D !== "undefined" && TG3D.renderer) ? Number(TG3D.renderer.getPixelRatio().toFixed(2)) : tinhPixelRatioChuan(q),
+        lodRadius: layBanKinhLod3DV120(q),
+        shadowEnabled: Boolean(typeof TG3D !== "undefined" && TG3D.renderer && TG3D.renderer.shadowMap && TG3D.renderer.shadowMap.enabled),
+        drawCalls: info && info.render ? info.render.calls : 0,
+        triangles: info && info.render ? info.render.triangles : 0,
+        geometries: info && info.memory ? info.memory.geometries : 0,
+        textures: info && info.memory ? info.memory.textures : 0
+      };
+    }
+    window.getPocketMonPerfStats = getPocketMonPerfStats;
 
     function khoiTaoEngine3D() {
       if (TG3D.daKhoiTaoEngine) return true;
       if (!kiemTraWebGL()) { TG3D.hoTroWebGL = false; elLoiWebGL.classList.remove("an"); return false; }
-      const q = TRANG_THAI.chatLuongDoHoa, laMobile = laThietBiDiDong();
-      // Chỉ bật bóng đổ thời gian thực (512px BasicShadowMap) ở mức Cao; Thấp & Cân bằng dùng Blob Shadow nhẹ gấp 10x
-      const batBong = q === "cao" && (typeof CAI_DAT === "undefined" || CAI_DAT.bongDo !== false);
+      const q = TRANG_THAI.chatLuongDoHoa, laMobile = !isPCMode && laThietBiDiDong();
+      const laUltra = q === "sieu_cao", laCaoTroLen = q === "cao" || laUltra;
+      // Low & Medium: Blob Shadow nhẹ gấp 10x; High: BasicShadowMap 512px; Ultra: PCFSoftShadowMap 1024px!
+      const batBong = laCaoTroLen && (typeof CAI_DAT === "undefined" || CAI_DAT.bongDo !== false);
       TG3D.basePixelRatioV100 = tinhPixelRatioChuan(q);
       TG3D.dynamicResScale = 1.0;
-      TG3D.autoParticleScale = 1.0;
+      TG3D.autoParticleScale = laUltra ? 1.2 : (q === "thap" ? 0.45 : (q === "trung_binh" ? 0.75 : 1.0));
       TG3D.autoThrottleLevel = 0;
       TG3D._mocShadowCuoi = 0;
       try {
-        const scene = new THREE.Scene(), fog = new THREE.FogExp2(0xffe7c2, 0.0078); scene.fog = fog;
-        const w = elKhung3D.clientWidth || Math.min(window.innerWidth, 480), h = elKhung3D.clientHeight || window.innerHeight;
-        const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, q === "thap" ? 260 : q === "trung_binh" ? 340 : 420);
+        const scene = new THREE.Scene(), fog = new THREE.FogExp2(0xffe7c2, laUltra ? 0.0064 : 0.0078); scene.fog = fog;
+        const w = elKhung3D.clientWidth || Math.min(window.innerWidth, isPCMode ? window.innerWidth : 480), h = elKhung3D.clientHeight || window.innerHeight;
+        const farPlane = q === "thap" ? 240 : q === "trung_binh" ? 320 : laUltra ? 500 : 400;
+        const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, farPlane);
         const renderer = new THREE.WebGLRenderer({
-          antialias: q === "cao" && !laMobile,
-          powerPreference: (laMobile || q !== "cao") ? "low-power" : "default"
+          antialias: laUltra || (q === "cao" && !laMobile),
+          powerPreference: (laMobile && !laUltra) || q === "thap" ? "low-power" : "high-performance"
         });
         renderer.setPixelRatio(TG3D.basePixelRatioV100); renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
         renderer.outputEncoding = THREE.LinearEncoding;
@@ -13330,27 +13518,40 @@
         renderer.shadowMap.enabled = batBong;
         renderer.shadowMap.autoUpdate = false;
         if (batBong) {
-          renderer.shadowMap.type = THREE.BasicShadowMap;
+          renderer.shadowMap.type = laUltra ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
           renderer.shadowMap.needsUpdate = true;
         }
+        // V120: Bảo vệ ổn định WebGL — tự tạm dừng khi GPU ngắt ngữ cảnh và tự khôi phục cảnh 3D mượt mà!
+        renderer.domElement.addEventListener("webglcontextlost", ev => {
+          ev.preventDefault();
+          tamDungVongLap3D();
+          if (typeof hienThongBaoNoi === "function") hienThongBaoNoi("⚠️ GPU vừa tạm ngắt ngữ cảnh 3D — đang tự khôi phục...", "canh_bao");
+        }, false);
+        renderer.domElement.addEventListener("webglcontextrestored", () => {
+          if (typeof apDungChatLuongDoHoaMoi === "function") {
+            apDungChatLuongDoHoaMoi(TRANG_THAI.chatLuongDoHoa || "trung_binh");
+            if (typeof hienThongBaoNoi === "function") hienThongBaoNoi("✅ Đã khôi phục đồ họa 3D thành công!");
+          }
+        }, false);
         elKhung3D.innerHTML = ""; elKhung3D.appendChild(renderer.domElement);
 
-        // Tối đa 2 nguồn sáng nhẹ + BasicShadowMap 512x512 (chỉ bật ở mức Cao) để giảm tối đa nhiệt độ GPU di động
-        const anhSangTroi = new THREE.HemisphereLight(0x93c5fd, 0x92623a, 0.85);
-        const anhSangMatTroi = new THREE.DirectionalLight(0xffe4b5, 1.35); anhSangMatTroi.position.set(26, 14.5, 18);
+        // Ánh sáng tối ưu theo 4 mức đồ họa (Low / Medium / High / Ultra)
+        const anhSangTroi = new THREE.HemisphereLight(0x93c5fd, 0x92623a, laUltra ? 0.92 : 0.85);
+        const anhSangMatTroi = new THREE.DirectionalLight(0xffe4b5, laUltra ? 1.42 : 1.35); anhSangMatTroi.position.set(26, 14.5, 18);
         let anhSangVien = null;
-        if (q === "cao") {
-          anhSangVien = new THREE.DirectionalLight(0x7dd3fc, 0.28);
+        if (laCaoTroLen) {
+          anhSangVien = new THREE.DirectionalLight(0x7dd3fc, laUltra ? 0.36 : 0.28);
           anhSangVien.position.set(-18, 14, -18);
           scene.add(anhSangVien);
         }
         TG3D.anhSangVien = anhSangVien;
         if (batBong) {
+          const shadowRes = laUltra ? 1024 : 512;
           anhSangMatTroi.castShadow = true;
-          anhSangMatTroi.shadow.mapSize.set(512, 512);
-          anhSangMatTroi.shadow.bias = -0.0008;
-          anhSangMatTroi.shadow.camera.near = 2; anhSangMatTroi.shadow.camera.far = 75;
-          const b = 26; anhSangMatTroi.shadow.camera.left = -b; anhSangMatTroi.shadow.camera.right = b; anhSangMatTroi.shadow.camera.top = b; anhSangMatTroi.shadow.camera.bottom = -b;
+          anhSangMatTroi.shadow.mapSize.set(shadowRes, shadowRes);
+          anhSangMatTroi.shadow.bias = laUltra ? -0.0005 : -0.0008;
+          anhSangMatTroi.shadow.camera.near = 2; anhSangMatTroi.shadow.camera.far = laUltra ? 95 : 75;
+          const b = laUltra ? 36 : 26; anhSangMatTroi.shadow.camera.left = -b; anhSangMatTroi.shadow.camera.right = b; anhSangMatTroi.shadow.camera.top = b; anhSangMatTroi.shadow.camera.bottom = -b;
         }
         scene.add(anhSangTroi, anhSangMatTroi, anhSangMatTroi.target);
         TG3D.nhomNhanVat = taoNhomNhanVat3D(); TG3D.nhomNhanVat.scale.set(1.20, 1.20, 1.20); scene.add(TG3D.nhomNhanVat);
@@ -13560,7 +13761,7 @@
           : new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
         const mergedMesh = new THREE.Mesh(mergedGeo, mergedMat);
         mergedMesh.receiveShadow = !isBasic;
-        mergedMesh.castShadow = !isBasic && (TRANG_THAI.chatLuongDoHoa === "cao");
+        mergedMesh.castShadow = !isBasic && (TRANG_THAI.chatLuongDoHoa === "cao" || TRANG_THAI.chatLuongDoHoa === "sieu_cao");
         mergedMesh.name = isBasic ? "static_basic_batch_v116" : "static_batch_v116";
         rootGroup.add(mergedMesh);
         return prepared.length;
@@ -16265,7 +16466,9 @@
         _TEMP_V100.projScreenMat.multiplyMatrices(TG3D.camera.projectionMatrix, TG3D.camera.matrixWorldInverse);
         _TEMP_V100.frustum.setFromProjectionMatrix(_TEMP_V100.projScreenMat);
       }
-      const pxCull = TRANG_THAI.viTri3D.x, pzCull = TRANG_THAI.viTri3D.z, MAX_ACT_D2 = 4225;
+      const pxCull = TRANG_THAI.viTri3D.x, pzCull = TRANG_THAI.viTri3D.z;
+      const lodR = (typeof layBanKinhLod3DV120 === "function") ? layBanKinhLod3DV120(TRANG_THAI.chatLuongDoHoa) : 65;
+      const MAX_ACT_D2 = lodR * lodR;
       const trong60m = (ox, oz) => { const dx = ox - pxCull, dz = oz - pzCull; return (dx * dx + dz * dz) <= MAX_ACT_D2; };
       const trongFrustum65m = (ox, oy, oz) => {
         const dx = ox - pxCull, dz = oz - pzCull, d2 = dx * dx + dz * dz;
@@ -16913,7 +17116,8 @@
       capNhatTheGioi3D(dt);
       if (TG3D.renderer && TG3D.scene && TG3D.camera) {
         if (TG3D.renderer.shadowMap && TG3D.renderer.shadowMap.enabled) {
-          if (!TG3D._mocShadowCuoi || (tg - TG3D._mocShadowCuoi) >= 95) {
+          const shadowInterval = TRANG_THAI.chatLuongDoHoa === "sieu_cao" ? 45 : 95;
+          if (!TG3D._mocShadowCuoi || (tg - TG3D._mocShadowCuoi) >= shadowInterval) {
             TG3D.renderer.shadowMap.needsUpdate = true;
             TG3D._mocShadowCuoi = tg;
           }
@@ -17879,8 +18083,31 @@
       };
     }
 
+    // ===== V120: PIPELINE MIGRATION CHUẨN HÓA SAVE CŨ (v1..v11 -> PHIEN_BAN_LUU) =====
+    function migrateSaveDataV120(rawInput) {
+      if (!rawInput || typeof rawInput !== "object") return null;
+      let d = giaiNenBanSaveGonV117(rawInput);
+      if (!d || typeof d !== "object") return null;
+      const fromVer = Number(d.version) || 1;
+      if (fromVer < 1 || fromVer > PHIEN_BAN_LUU) return null;
+      const out = { ...d };
+      // Bước 1: Migration từ v1 (soBong rời rạc -> tuiDo chuẩn)
+      if (fromVer === 1 && (!out.tuiDo || typeof out.tuiDo !== "object")) {
+        out.tuiDo = { bong_thuong: Math.max(0, Math.floor(Number(out.soBong) || 10)), thuoc_nho: 2, thuoc_giai: 2 };
+      }
+      // Bước 2: Migration tiến độ cũ (daHaThuLinh -> thuLinhDaHa, currentZone -> banDoHienTai, homeLevel -> nhaCuaToi)
+      if (!Array.isArray(out.thuLinhDaHa) && out.daHaThuLinh) out.thuLinhDaHa = ["dong_co"];
+      if (!out.banDoHienTai && out.currentZone) out.banDoHienTai = out.currentZone;
+      if (!out.nhaCuaToi && out.homeLevel) out.nhaCuaToi = { cap: Math.max(1, Math.min(5, Math.floor(Number(out.homeLevel) || 1))), tongDauTu: 0, soLanNghiDem: 0 };
+      // Bước 3: Bảo toàn saveVersion & gắn dấu vết migration nếu nâng cấp từ schema cũ
+      out.saveVersion = Math.max(0, Math.floor(Number(out.saveVersion) || 0));
+      if (fromVer < PHIEN_BAN_LUU) out._migratedFromVersion = fromVer;
+      out.version = PHIEN_BAN_LUU;
+      return out;
+    }
+
     function xacThucVaChuanHoaDuLieuLuu(d) {
-      d = giaiNenBanSaveGonV117(d);
+      d = migrateSaveDataV120(d);
       if (!d || typeof d !== "object" || !(Number(d.version) >= 1 && Number(d.version) <= PHIEN_BAN_LUU)) return null;
       // Hỗ trợ ngược các bản Save cũ có tối đa 6 Pokémon trong đội hình (tự động chuyển dư sang Kho PC, không mất quái)
       if (!Array.isArray(d.doiHinh) || d.doiHinh.length < 1 || d.doiHinh.length > 12) return null;
@@ -18655,6 +18882,7 @@
       return {
         init, ready, isBootReady, waitForQueue, requestPersistentStorage,
         save, flushImmediate, flushEmergency, sanitizeSave,
+        migrateSave: (raw) => (typeof migrateSaveDataV120 === "function" ? migrateSaveDataV120(raw) : raw),
         compressSavePayload: (obj) => (typeof taoBanSaveGonV117 === "function" ? taoBanSaveGonV117(sanitizeSave(obj)) : sanitizeSave(obj)),
         expandSavePayload: (obj) => (typeof giaiNenBanSaveGonV117 === "function" ? giaiNenBanSaveGonV117(obj) : obj),
         compressString, decompressString, parseSafe, packSave,
@@ -18832,7 +19060,7 @@
       TRANG_THAI.nhiemVu = dl.nhiemVu; lamMoiNhiemVuHangNgayNeuCan();
       TRANG_THAI.thoiGianChoiGiay = dl.thoiGianChoiGiay; TRANG_THAI.daNhanQuaNpc = dl.daNhanQuaNpc; TRANG_THAI.daGapHuyenThoai = Boolean(dl.daGapHuyenThoai); TRANG_THAI.huyHieuDaNhan = dl.huyHieuDaNhan || []; TRANG_THAI.manDaTham = dl.manDaTham || ['dong_co']; TRANG_THAI.doKho = dl.doKho || 'thuong'; TRANG_THAI.lichSu10Tran = dl.lichSu10Tran || []; TRANG_THAI.dieuChinhDong = dl.dieuChinhDong || 0; TRANG_THAI.daMoThuThach = Boolean(dl.daMoThuThach); TRANG_THAI.cheDoThuThach = Boolean(dl.cheDoThuThach); TRANG_THAI.soLanThangThuThach = dl.soLanThangThuThach || 0;
       TRANG_THAI.gioTrongNgay = dl.gioTrongNgay; TRANG_THAI.batNgayDem = dl.batNgayDem;
-      if (dl.caiDat) { TRANG_THAI.batAmThanh = dl.caiDat.batAmThanh !== false; if (["cao","trung_binh","thap"].includes(dl.caiDat.chatLuongDoHoa)) TRANG_THAI.chatLuongDoHoa = dl.caiDat.chatLuongDoHoa; TRANG_THAI.tangToc2x = Boolean(dl.caiDat.tangToc2x); }
+      if (dl.caiDat) { TRANG_THAI.batAmThanh = dl.caiDat.batAmThanh !== false; if (["sieu_cao","cao","trung_binh","thap"].includes(dl.caiDat.chatLuongDoHoa)) TRANG_THAI.chatLuongDoHoa = dl.caiDat.chatLuongDoHoa; TRANG_THAI.tangToc2x = Boolean(dl.caiDat.tangToc2x); }
       capNhatNutMenu();
     
       } catch (errLoad) { console.warn('Khôi phục bản lưu gặp lỗi, dùng mặc định an toàn:', errLoad); }
@@ -18932,7 +19160,7 @@
       const fileName = `pokemon-3d-save-${chuanHoaTenFileHlvV114(tenHlv)}.json`;
       const wrapper = {
         format: "POKEMON_3D_SAVE_JSON_V1",
-        appVersion: "1.1.9",
+        appVersion: "1.2.0",
         slimFormat: 1,
         exportedAt: Date.now(),
         trainerName: tenHlv,
@@ -21336,9 +21564,10 @@
       const elDhHint = document.getElementById("cd-do-hoa-hint");
       if (elDhHint) {
         const mapHint = {
-          thap: "Pixel 0.85x • Blob Shadow • Hạt -60%",
-          trung_binh: isPCMode ? "Pixel ≤2.0x • PC Mượt • Blob Shadow" : "Pixel ≤1.25x • Blob Shadow • Mát máy",
-          cao: (!isPCMode && laThietBiDiDong()) ? "Pixel ≤1.5x • Shadow 512px • 100% VFX" : "Pixel ≤2.0x • Shadow 512px • 100% VFX"
+          thap: "Low: Pixel 0.85x • LOD 42m • Blob Shadow • Siêu mát",
+          trung_binh: isPCMode ? "Medium: Pixel ≤1.5x • LOD 58m • Blob Shadow" : "Medium: Pixel ≤1.25x • LOD 58m • Mát máy",
+          cao: (!isPCMode && laThietBiDiDong()) ? "High: Pixel ≤1.5x • LOD 72m • Shadow 512px" : "High: Pixel ≤1.75x • LOD 72m • Shadow 512px",
+          sieu_cao: (!isPCMode && laThietBiDiDong()) ? "Ultra: Pixel ≤1.75x • LOD 96m • PCFSoft 1024px" : "Ultra: Pixel ≤2.0x • LOD 96m • PCFSoft 1024px • AA"
         };
         elDhHint.textContent = (isPCMode ? "🖥️ " : "📱 ") + (mapHint[CAI_DAT.chatLuongDoHoa] || "");
       }
@@ -21387,21 +21616,22 @@
       if (typeof window.CloudSync !== "undefined" && typeof window.CloudSync.renderAll === "function") window.CloudSync.renderAll();
     }
 
-    // 9 trang Hướng dẫn chơi có minh họa SVG/CSS
+    // 14 trang Hướng dẫn chơi (tự đồng bộ thông số chính xác từ GAME_REGISTRY)
     const TRANG_HUONG_DAN = [
-      { ten: "1. Di chuyển trong thế giới 3D", nd: "Kéo cần điều khiển ảo bên trái (hoặc phím WASD / Mũi tên) để đi lại. Vuốt nửa phải màn hình để xoay góc nhìn camera.", svg: `<svg viewBox="0 0 180 120"><circle cx="52" cy="68" r="34" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><circle cx="62" cy="60" r="14" fill="#38bdf8"/><path d="M112 64 Q138 36 164 64" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><polygon points="164,64 154,54 156,68" fill="#fde047"/></svg>` },
-      { ten: "2. Gặp quái vật hoang dã", nd: "Bước vào các bãi cỏ cao đung đưa để gặp 38 loài quái vật thuộc 6 hệ. Mỗi vùng đất có khoảng cấp và hệ ưa thích riêng.", svg: `<svg viewBox="0 0 180 120"><ellipse cx="90" cy="96" rx="68" ry="16" fill="#15803d"/><polygon points="46,94 58,42 70,94" fill="#22c55e"/><polygon points="78,94 92,32 106,94" fill="#4ade80"/><polygon points="112,94 126,46 138,94" fill="#22c55e"/><circle cx="92" cy="24" r="10" fill="#fde047"/></svg>` },
-      { ten: "3. Chiến đấu & PP chiêu thức", nd: "Mỗi quái mang 3–4 chiêu thức có số lần dùng (PP). Hết sạch PP sẽ dùng Giãy giụa tự mất 10% máu — hãy ghé Trạm Hồi Sức để hồi đầy HP & PP!", svg: `<svg viewBox="0 0 180 120"><rect x="18" y="24" width="66" height="32" rx="8" fill="#ea580c"/><rect x="96" y="24" width="66" height="32" rx="8" fill="#2563eb"/><rect x="18" y="66" width="66" height="32" rx="8" fill="#16a34a"/><rect x="96" y="66" width="66" height="32" rx="8" fill="#ca8a04"/></svg>` },
+      { ten: "1. Di chuyển trong thế giới 3D", nd: "Trên điện thoại: kéo cần điều khiển ảo bên trái để đi, vuốt nửa phải màn hình để xoay góc nhìn 360°. Trên PC: dùng WASD / Mũi tên, giữ Shift để chạy nhanh và kéo chuột để xoay camera!", svg: `<svg viewBox="0 0 180 120"><circle cx="52" cy="68" r="34" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/><circle cx="62" cy="60" r="14" fill="#38bdf8"/><path d="M112 64 Q138 36 164 64" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/><polygon points="164,64 154,54 156,68" fill="#fde047"/></svg>` },
+      { ten: "2. Gặp quái vật hoang dã", nd: `Bước vào các bãi cỏ cao đung đưa để gặp ${GAME_REGISTRY.speciesCount} loài quái vật thuộc ${GAME_REGISTRY.typeCount} hệ chính và ${GAME_REGISTRY.moveCount} chiêu thức. Mỗi trong ${GAME_REGISTRY.activeMapCount} vùng đất có khoảng cấp và hệ ưa thích riêng.`, svg: `<svg viewBox="0 0 180 120"><ellipse cx="90" cy="96" rx="68" ry="16" fill="#15803d"/><polygon points="46,94 58,42 70,94" fill="#22c55e"/><polygon points="78,94 92,32 106,94" fill="#4ade80"/><polygon points="112,94 126,46 138,94" fill="#22c55e"/><circle cx="92" cy="24" r="10" fill="#fde047"/></svg>` },
+      { ten: "3. Chiến đấu & PP chiêu thức", nd: "Mỗi quái mang 3–4 chiêu thức có số lần dùng (PP). Trên PC có thể bấm phím số [1]–[4] để tung chiêu cực nhanh. Hết sạch PP sẽ dùng Giãy giụa tự mất 10% máu — hãy ghé Trạm Hồi Sức để hồi đầy HP & PP!", svg: `<svg viewBox="0 0 180 120"><rect x="18" y="24" width="66" height="32" rx="8" fill="#ea580c"/><rect x="96" y="24" width="66" height="32" rx="8" fill="#2563eb"/><rect x="18" y="66" width="66" height="32" rx="8" fill="#16a34a"/><rect x="96" y="66" width="66" height="32" rx="8" fill="#ca8a04"/></svg>` },
       { ten: "4. Bảng khắc hệ (Sát thương x1.5)", nd: "Lửa khắc Cỏ • Cỏ khắc Nước & Đất • Nước khắc Lửa & Đất • Điện khắc Nước • Đất khắc Lửa & Điện. Hệ Thường cân bằng.", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="44" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/><circle cx="90" cy="18" r="13" fill="#ea580c"/><text x="90" y="22" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">Lửa</text><circle cx="132" cy="48" r="13" fill="#16a34a"/><text x="132" y="52" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">Cỏ</text><circle cx="116" cy="96" r="13" fill="#2563eb"/><text x="116" y="100" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">Nước</text><circle cx="64" cy="96" r="13" fill="#ca8a04"/><text x="64" y="100" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">Điện</text><circle cx="48" cy="48" r="13" fill="#92400e"/><text x="48" y="52" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">Đất</text></svg>` },
-      { ten: "5. Bắt quái & Độ hiếm", nd: "Giảm máu quái hoang dã rồi mở Túi đồ ném Bóng thường hoặc Bóng xịn (x1.5 tỉ lệ). Quái có 4 bậc: Thường, Hiếm, Cực hiếm, Huyền thoại và Ánh kim (1/100)!", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="34" fill="#ef4444" stroke="#0f172a" stroke-width="4"/><path d="M56 60 A34 34 0 0 0 124 60 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><circle cx="90" cy="60" r="10" fill="#fde047" stroke="#0f172a" stroke-width="4"/></svg>` },
-      { ten: "6. Lên cấp & Tiến hóa", nd: "Thắng trận nhận EXP và học thêm chiêu mới ở cấp 5, 10, 18, 25. Nhiều loài tiến hóa dạng 2 ở cấp 16 và dạng 3 ở cấp 32 với sức mạnh vượt trội!", svg: `<svg viewBox="0 0 180 120"><circle cx="44" cy="66" r="20" fill="#fb923c"/><path d="M74 66 L104 66 M96 56 L106 66 L96 76" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="136" cy="58" r="30" fill="#ea580c" stroke="#fde047" stroke-width="3"/></svg>` },
+      { ten: "5. Bắt quái & 5 cấp Bóng", nd: "Giảm máu quái hoang dã rồi ném Bóng Thường (x1.0), Bóng Phổ Thông (x1.5), Bóng Sử Thi (x2.5), Bóng Huyền Thoại (x4.0) hoặc Master Ball (100%)! Quái Ánh kim (Shiny) cực hiếm có hào quang đặc biệt.", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="34" fill="#ef4444" stroke="#0f172a" stroke-width="4"/><path d="M56 60 A34 34 0 0 0 124 60 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><circle cx="90" cy="60" r="10" fill="#fde047" stroke="#0f172a" stroke-width="4"/></svg>` },
+      { ten: "6. Lên cấp & Tiến hóa", nd: "Thắng trận nhận EXP và học thêm chiêu mới theo cấp. Có tới 28 mốc tiến hóa (nhiều loài tiến hóa 3 bậc ở cấp 16 và cấp 32, hoặc bậc cao Lv.28–55) với chỉ số vượt trội!", svg: `<svg viewBox="0 0 180 120"><circle cx="44" cy="66" r="20" fill="#fb923c"/><path d="M74 66 L104 66 M96 56 L106 66 L96 76" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="136" cy="58" r="30" fill="#ea580c" stroke="#fde047" stroke-width="3"/></svg>` },
       { ten: "7. Túi đồ & Cửa hàng", nd: "Ghé Cửa hàng mua Bóng, Thuốc hồi máu và Thuốc giải trị Bỏng/Độc/Choáng/Chậm. Mở rương kho báu và nhặt vật phẩm miễn phí ngoài trời!", svg: `<svg viewBox="0 0 180 120"><rect x="46" y="42" width="88" height="58" rx="10" fill="#f59e0b" stroke="#78350f" stroke-width="4"/><path d="M68 42 V30 A22 22 0 0 1 112 30 V42" fill="none" stroke="#fde047" stroke-width="5"/></svg>` },
-      { ten: "8. Huấn luyện viên & Thủ lĩnh", nd: "Tránh hoặc thách đấu 15 Huấn luyện viên có tầm nhìn hình quạt để nhận nhiều vàng. Đánh bại Thủ lĩnh cuối mỗi bản đồ để mở cổng sang vùng đất mới!", svg: `<svg viewBox="0 0 180 120"><path d="M90 60 L156 26 A74 74 0 0 1 156 94 Z" fill="#facc15" opacity="0.35"/><circle cx="76" cy="60" r="22" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="76" y="67" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">!</text></svg>` },
-      { ten: "9. Lưu game 3 ô & Sao lưu", nd: "Game tự động lưu vào 3 ô độc lập kèm bản dự phòng chống mất dữ liệu. Bạn có thể xuất mã lưu hoặc tải file .json trong mục Cài đặt!", svg: `<svg viewBox="0 0 180 120"><rect x="34" y="28" width="32" height="64" rx="6" fill="#0284c7"/><rect x="74" y="28" width="32" height="64" rx="6" fill="#16a34a"/><rect x="114" y="28" width="32" height="64" rx="6" fill="#7c3aed"/></svg>` },
-      { ten: "10. Hệ thống Thức Tỉnh & Tuyệt Kỹ", nd: "Thu thập Mảnh Linh Hồn, Tinh Thạch Hệ và Tinh Thạch Thức Tỉnh rồi tới Đền Thức Tỉnh ở mỗi bản đồ để học tối đa 5 kỹ năng (★1–★5): 1-Lá Chắn Sinh Mệnh, 2-Bóng Sương, 3-Dòng Chảy, 4-Thân Đá, 5-Lửa Hồi Sinh, 6-Sương Giá, 7-Nhịp Đôi, 8-Phản Sét, 9-Bùng Nổ, 10-Tuyệt Kỹ Bản Mệnh. Từ ★2 mở Thanh Nộ & Tuyệt Kỹ; ★5 đổi diện mạo ánh kim!", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="40" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="10 6"/><polygon points="90,22 99,48 126,48 104,64 112,90 90,74 68,90 76,64 54,48 81,48" fill="#fde047"/></svg>` },
-      { ten: "11. Trang phục & Bảo hiểm hên xui", nd: "Mở rương, hạ quái, HLV và Thủ Lĩnh có thể rớt 96 món trang trí (chỉ làm đẹp, không tăng chỉ số). Quy tắc KHÔNG RỚT TRÙNG: mỗi món chỉ rớt 1 lần! Bảo hiểm hên xui: sau 25 lần chắc chắn ra Hiếm+, sau 80 lần chắc chắn ra Sử thi+.", svg: `<svg viewBox="0 0 180 120"><path d="M62 24 L80 34 H100 L118 24 L132 46 L116 56 V96 H64 V56 L48 46 Z" fill="#3b82f6" stroke="#fde047" stroke-width="4"/><polygon points="90,46 95,60 110,60 98,69 103,83 90,74 77,83 82,69 70,60 85,60" fill="#fde047"/></svg>` },
+      { ten: "8. Huấn luyện viên & 6 Thủ Lĩnh", nd: `Thách đấu ${GAME_REGISTRY.activeTrainerCount} Huấn luyện viên khắp ${GAME_REGISTRY.activeMapCount} vùng đất để nhận vàng thưởng. Đánh bại ${GAME_REGISTRY.bossCount} Thủ Lĩnh cuối mỗi bản đồ và lái xe ô tô qua Cầu Vượt Biển 3D để mở sang vùng đất mới!`, svg: `<svg viewBox="0 0 180 120"><path d="M90 60 L156 26 A74 74 0 0 1 156 94 Z" fill="#facc15" opacity="0.35"/><circle cx="76" cy="60" r="22" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="76" y="67" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">!</text></svg>` },
+      { ten: "9. Lưu game 3 tầng & Cảnh báo ghi đè", nd: "Game tự lưu tức thì ở mọi cột mốc vào IndexedDB + localStorage (và Gmail Cloud nếu đăng nhập). Hỗ trợ Xuất Mã Base64 siêu gọn, tải/nạp file .json kiểm tra checksum và cảnh báo trước khi ghi đè tiến trình hiện tại!", svg: `<svg viewBox="0 0 180 120"><rect x="34" y="28" width="32" height="64" rx="6" fill="#0284c7"/><rect x="74" y="28" width="32" height="64" rx="6" fill="#16a34a"/><rect x="114" y="28" width="32" height="64" rx="6" fill="#7c3aed"/></svg>` },
+      { ten: "10. Hệ thống Thức Tỉnh & Tuyệt Kỹ", nd: "Thu thập Mảnh Linh Hồn, Tinh Thạch Hệ và Tinh Thạch Thức Tỉnh rồi tới Đền Thức Tỉnh ở mỗi bản đồ để học tối đa 5 kỹ năng (★1–★5). Từ ★2 mở Thanh Nộ & Tuyệt Kỹ; ★5 đổi diện mạo ánh kim!", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="40" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="10 6"/><polygon points="90,22 99,48 126,48 104,64 112,90 90,74 68,90 76,64 54,48 81,48" fill="#fde047"/></svg>` },
+      { ten: "11. Trang phục & Bảo hiểm hên xui", nd: `Mở rương, hạ quái, HLV và Thủ Lĩnh có thể rớt ${GAME_REGISTRY.cosmeticCount} món trang trí (chỉ làm đẹp, không tăng chỉ số). Quy tắc KHÔNG RỚT TRÙNG: mỗi món chỉ rớt 1 lần! Bảo hiểm hên xui: sau 25 lần chắc chắn ra Hiếm+, sau 80 lần chắc chắn ra Sử thi+.`, svg: `<svg viewBox="0 0 180 120"><path d="M62 24 L80 34 H100 L118 24 L132 46 L116 56 V96 H64 V56 L48 46 Z" fill="#3b82f6" stroke="#fde047" stroke-width="4"/><polygon points="90,46 95,60 110,60 98,69 103,83 90,74 77,83 82,69 70,60 85,60" fill="#fde047"/></svg>` },
       { ten: "12. Quầy Chơi Chung LAN & Online (2–4 Máy)", nd: "Đi tới công trình mái vòm xanh có ăng-ten vệ tinh '🌐 Quầy Chơi Chung LAN & Online' ngay quảng trường trung tâm bản đồ và bấm Tương tác. Tạo phòng để lấy Mã 6 ký tự (PKM-XXX) hoặc bấm 'Sao chép Link Mời Từ Xa' (?room=PKM-XXX) gửi bạn bè qua Wi-Fi/LAN hoặc 4G/Internet. Hỗ trợ 2–4 người (Android, iPhone Safari, PC), thêm Máy (AI), Săn Boss Hợp Cảnh chia Vàng/EXP và Đấu Đội PvP 2v2 / Hỗn Chiến!", svg: `<svg viewBox="0 0 180 120"><ellipse cx="90" cy="96" rx="54" ry="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/><path d="M50 76 A40 34 0 0 1 130 76 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="3"/><line x1="90" y1="42" x2="90" y2="20" stroke="#e2e8f0" stroke-width="4"/><circle cx="90" cy="18" r="6" fill="#fde047"/><path d="M72 24 A24 24 0 0 1 108 24" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/><path d="M62 16 A36 36 0 0 1 118 16" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/><rect x="58" y="76" width="64" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/></svg>` },
-      { ten: "13. Đội Hình 3 Pokémon & Bán Pokémon Nhận Vàng", nd: "Đội hình ra trận giới hạn tối đa 3 Pokémon (3/3) để tăng chiều sâu chiến thuật! Khi đội đầy 3/3, Pokémon mới bắt hoặc quay Gacha tự động chuyển vào Kho PC. Bạn có thể bấm '🔄 Đổi ra trận' / '⬇️ Cất vào Kho' linh hoạt hoặc bấm '💰 Bán (+X Vàng)' ngay trong Đội hình & Kho PC (Common 30G, Rare 80G, Epic 200G, Mythic 500G, Legend 1.500G + Level × 10G + 300G nếu Thức Tỉnh/Lv.50+), kèm nút '🧹 Bán nhanh tất cả Common trong Kho' cực tiện lợi!", svg: `<svg viewBox="0 0 180 120"><circle cx="44" cy="46" r="18" fill="#ef4444" stroke="#f8fafc" stroke-width="3"/><circle cx="90" cy="46" r="18" fill="#38bdf8" stroke="#f8fafc" stroke-width="3"/><circle cx="136" cy="46" r="18" fill="#22c55e" stroke="#f8fafc" stroke-width="3"/><rect x="34" y="76" width="112" height="28" rx="14" fill="#eab308" stroke="#fef08a" stroke-width="2.5"/><text x="90" y="95" text-anchor="middle" fill="#422006" font-size="13" font-weight="900">💰 +VÀNG (3/3)</text></svg>` }
+      { ten: "13. Đội Hình 3 Pokémon & Bán Pokémon Nhận Vàng", nd: "Đội hình ra trận giới hạn tối đa 3 Pokémon (3/3) để tăng chiều sâu chiến thuật! Khi đội đầy 3/3, Pokémon mới bắt hoặc quay Gacha tự động chuyển vào Kho PC. Bạn có thể bấm '🔄 Đổi ra trận' / '⬇️ Cất vào Kho' linh hoạt hoặc bấm '💰 Bán (+X Vàng)' ngay trong Đội hình & Kho PC (Common 30G, Rare 80G, Epic 200G, Mythic 500G, Legend 1.500G + Level × 10G + 300G nếu Thức Tỉnh/Lv.50+), kèm nút '🧹 Bán nhanh tất cả Common trong Kho' cực tiện lợi!", svg: `<svg viewBox="0 0 180 120"><circle cx="44" cy="46" r="18" fill="#ef4444" stroke="#f8fafc" stroke-width="3"/><circle cx="90" cy="46" r="18" fill="#38bdf8" stroke="#f8fafc" stroke-width="3"/><circle cx="136" cy="46" r="18" fill="#22c55e" stroke="#f8fafc" stroke-width="3"/><rect x="34" y="76" width="112" height="28" rx="14" fill="#eab308" stroke="#fef08a" stroke-width="2.5"/><text x="90" y="95" text-anchor="middle" fill="#422006" font-size="13" font-weight="900">💰 +VÀNG (3/3)</text></svg>` },
+      { ten: "14. Chế Độ PC/Mobile & Đồ Họa 4 Mức (Low–Ultra)", nd: "Game tự nhận diện PC (≥1024px + chuột) để ẩn nút cảm ứng ảo, hiện thanh phím tắt (WASD, Shift, Space/F, M, C, Battle 1–4) và bật 60 FPS sắc nét; trên Mobile tự tối ưu pin 45 FPS & cảm ứng. Trong Cài đặt có 4 mức đồ họa: Low, Medium, High và Ultra (bóng mềm PCF 1024px) phù hợp mọi thiết bị!", svg: `<svg viewBox="0 0 180 120"><rect x="18" y="24" width="94" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><rect x="52" y="88" width="26" height="8" rx="2" fill="#38bdf8"/><rect x="128" y="34" width="34" height="60" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="3"/><circle cx="145" cy="86" r="3" fill="#22c55e"/><text x="65" y="60" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">PC 60FPS</text></svg>` }
     ];
     let trangHdHienTai = 0;
     function veTrangHuongDan() {
@@ -25750,24 +25980,27 @@
         if (document.body) document.body.classList.toggle("an-thanh-phim-tat-pc", !CAI_DAT.hienThanhPhimTatPc);
         capNhatNutMenu();
       };
-      // V96 + V102: Chuyển nhanh 3 mức đồ họa (Low / Medium / High) + khóa Pixel Ratio & Blob Shadow tối ưu pin
+      // V96 + V102 + V120: Chuyển nhanh 4 mức đồ họa (Low / Medium / High / Ultra) + LOD & Shadow tối ưu
       document.querySelectorAll("[data-seg-dohoa]").forEach(btn => {
         btn.onclick = () => {
           const muc = btn.dataset.segDohoa;
-          if (!["thap", "trung_binh", "cao"].includes(muc)) return;
+          if (!["thap", "trung_binh", "cao", "sieu_cao"].includes(muc)) return;
           phatAmThanh("bam_nut");
           CAI_DAT.nguoiDungTuChonDoHoa = true;
           CAI_DAT.chatLuongDoHoa = muc;
-          CAI_DAT.bongDo = (muc === "cao");
+          CAI_DAT.bongDo = (muc === "cao" || muc === "sieu_cao");
           CAI_DAT.hieuUngHat = true;
           luuCaiDat();
           apDungCaiDatNgay(true);
           const tbMap = {
-            thap: "🔋 Tiết kiệm pin (Low): Pixel 0.85x, Blob Shadow siêu nhẹ, giảm 60% hạt VFX",
-            trung_binh: isPCMode ? "⚖️ Cân bằng (PC): Pixel ≤2.0x, Blob Shadow nhẹ mượt" : "⚖️ Cân bằng (Medium): Pixel ≤1.25x, tắt AA, Blob Shadow mát máy",
+            thap: "🔋 Low (Tiết kiệm pin): Pixel 0.85x, LOD 42m, Blob Shadow siêu nhẹ",
+            trung_binh: isPCMode ? "⚖️ Medium (PC): Pixel ≤1.5x, LOD 58m, Blob Shadow mượt" : "⚖️ Medium (Cân bằng): Pixel ≤1.25x, LOD 58m, Blob Shadow mát máy",
             cao: (!isPCMode && laThietBiDiDong())
-              ? "✨ Đồ họa Cao (High): Pixel ≤1.5x, BasicShadowMap 512px, 100% VFX"
-              : "✨ Đồ họa Cao (High): Pixel ≤2.0x, BasicShadowMap 512px, 100% VFX"
+              ? "✨ High (Cao): Pixel ≤1.5x, LOD 72m, BasicShadowMap 512px"
+              : "✨ High (Cao): Pixel ≤1.75x, LOD 72m, BasicShadowMap 512px + AA",
+            sieu_cao: (!isPCMode && laThietBiDiDong())
+              ? "💎 Ultra (Siêu nét): Pixel ≤1.75x, LOD 96m, PCFSoftShadow 1024px"
+              : "💎 Ultra (Siêu nét PC): Pixel ≤2.0x, LOD 96m, PCFSoftShadow 1024px + AA!"
           };
           hienThongBaoNoi(tbMap[muc]);
         };
@@ -25938,7 +26171,7 @@
 
       document.getElementById("nut-giam-do-hoa-ngay").onclick = () => {
         phatAmThanh("bam_nut"); elModalGoiYFps.classList.add("an");
-        const mucKe = TRANG_THAI.chatLuongDoHoa === "cao" ? "trung_binh" : "thap";
+        const mucKe = TRANG_THAI.chatLuongDoHoa === "sieu_cao" ? "cao" : (TRANG_THAI.chatLuongDoHoa === "cao" ? "trung_binh" : "thap");
         CAI_DAT.chatLuongDoHoa = mucKe; CAI_DAT.bongDo = mucKe !== "thap"; CAI_DAT.hieuUngHat = mucKe !== "thap";
         luuCaiDat(); apDungCaiDatNgay(true);
       };
@@ -27489,6 +27722,7 @@
       nangCapDuLieuCuNeuCo();
 
       dangKyServiceWorker(); kichHoatBaoVeChongModal(); kichHoatTuDongResumeAudio();
+      if (typeof dongBoThongSoHienThiTuRegistry === "function") dongBoThongSoHienThiTuRegistry();
       // Đồng bộ tên HLV mặc định của tài khoản đang kích hoạt
       const accInit = AccountManager.getActiveAccount();
       if (accInit && accInit.trainerName && TRANG_THAI.nhanVat) TRANG_THAI.nhanVat.ten = accInit.trainerName;
@@ -27535,7 +27769,7 @@
         if (localStorage.getItem(KHOA_LUU_AM_THANH) === "0") TRANG_THAI.batAmThanh = false;
         TRANG_THAI.tangToc2x = localStorage.getItem(KHOA_LUU_TOC_DO) === "2";
         const dh = localStorage.getItem(AccountManager.nsKey("dohoa")) || (AccountManager.isDefaultAccount() ? localStorage.getItem(KHOA_LUU_DO_HOA) : null);
-        if (["cao", "trung_binh", "thap"].includes(dh)) TRANG_THAI.chatLuongDoHoa = dh;
+        if (["sieu_cao", "cao", "trung_binh", "thap"].includes(dh)) TRANG_THAI.chatLuongDoHoa = dh;
         else TRANG_THAI.chatLuongDoHoa = mucDoHoaMacDinhThietBi();
       } catch (e) {}
       taiCaiDat();
@@ -27786,7 +28020,59 @@
           return false;
         }
 
-        // 2) Hợp lệ 100% -> nạp tài khoản & lưu ngay vào cả IndexedDB lẫn localStorage (Atomic Queue)
+        // 2) V120: Cảnh báo chống ghi đè nhầm khi máy đang có tiến trình thực khác với bản Save sắp nhập!
+        const curSaveSnap = (Array.isArray(TRANG_THAI.doiHinh) && TRANG_THAI.doiHinh.length > 0)
+          ? taoDuLieuLuuHienTai()
+          : ((docAutoSaveCucBo() || {}).duLieu || null);
+        const coTienTrinhDangChoi = Boolean(curSaveSnap && !laBanSaveKhoiTaoTrong(curSaveSnap));
+        const curLvMax = (curSaveSnap && Array.isArray(curSaveSnap.doiHinh) && curSaveSnap.doiHinh.length)
+          ? Math.max(...curSaveSnap.doiHinh.map(q => Math.max(1, Number(q && q.cap) || 1)))
+          : 1;
+        const impLvMax = (Array.isArray(hopLe.doiHinh) && hopLe.doiHinh.length)
+          ? Math.max(...hopLe.doiHinh.map(q => Math.max(1, Number(q && q.cap) || 1)))
+          : 1;
+        const curScore = curSaveSnap ? tinhDiemTienDoSave(curSaveSnap) : 0;
+        const impScore = tinhDiemTienDoSave(hopLe);
+        const khacTienTrinh = coTienTrinhDangChoi && (
+          (curSaveSnap.nhanVat && curSaveSnap.nhanVat.ten) !== (hopLe.nhanVat && hopLe.nhanVat.ten) ||
+          curLvMax !== impLvMax ||
+          Math.floor(curSaveSnap.vang || 0) !== Math.floor(hopLe.vang || 0) ||
+          curScore !== impScore
+        );
+        if (khacTienTrinh && !(opts && opts.skipOverwritePrompt) && typeof moHopXacNhan === "function") {
+          const curTen = (curSaveSnap.nhanVat && curSaveSnap.nhanVat.ten) || "Huấn luyện viên";
+          const impTen = (hopLe.nhanVat && hopLe.nhanVat.ten) || "Huấn luyện viên";
+          const canhBaoThap = impScore < curScore ? " ⚠️ CHÚ Ý: Bản sắp nhập có tiến độ THẤP HƠN bản đang chơi trên máy!" : "";
+          const xacNhanGhiDe = await new Promise(resolve => {
+            const btnHuy = document.getElementById("nut-huy-xac-nhan");
+            const prevHuy = btnHuy ? btnHuy.onclick : null;
+            moHopXacNhan(
+              "⚠️ Cảnh báo ghi đè dữ liệu Save",
+              `Trên máy hiện có: ${curTen} (Lv.${curLvMax} • 🪙 ${curSaveSnap.vang || 0}G). Bản sắp nhập: ${impTen} (Lv.${impLvMax} • 🪙 ${hopLe.vang || 0}G).${canhBaoThap} Bạn có chắc muốn ghi đè không?`,
+              () => {
+                if (elModalXacNhan) elModalXacNhan.classList.add("an");
+                if (btnHuy && prevHuy) btnHuy.onclick = prevHuy;
+                resolve(true);
+              }
+            );
+            if (btnHuy) {
+              btnHuy.onclick = () => {
+                phatAmThanh("bam_nut");
+                if (elModalXacNhan) elModalXacNhan.classList.add("an");
+                if (prevHuy) btnHuy.onclick = prevHuy;
+                resolve(false);
+              };
+            }
+          });
+          if (!xacNhanGhiDe) {
+            const msgCancel = "🛡️ Đã hủy nhập mã — giữ nguyên tiến trình hiện tại trên máy!";
+            hienTrangThaiThanhSaveV115(statusEl, inputEl, msgCancel, "ok");
+            hienThongBaoNoi(msgCancel);
+            return false;
+          }
+        }
+
+        // 3) Hợp lệ 100% -> nạp tài khoản & lưu ngay vào cả IndexedDB lẫn localStorage (Atomic Queue)
         const targetSlot = (rawObj && [1, 2, 3].includes(Number(rawObj.oLuuHienTai))) ? Number(rawObj.oLuuHienTai) : (TRANG_THAI.oLuuHienTai || 1);
         apDungDuLieuLuuVaoGame(hopLe, targetSlot);
         if (hopLe.nhanVat && hopLe.nhanVat.ten && typeof window.AccountManager !== "undefined") {
@@ -28006,8 +28292,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.1.9"></script>
-  <script src="./cloud-sync.js?v=1.1.9"></script>
-  <script src="./lan-multiplayer.js?v=1.1.9"></script>
+  <script src="./supabase-config.js?v=1.2.0"></script>
+  <script src="./cloud-sync.js?v=1.2.0"></script>
+  <script src="./lan-multiplayer.js?v=1.2.0"></script>
 </body>
 </html>
