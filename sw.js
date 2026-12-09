@@ -1,21 +1,17 @@
-const CACHE_NAME = 'pokemon-3d-v1.2.3';
+const CACHE_NAME = 'pokemon-3d-v1.2.5';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './lan-multiplayer.css?v=1.4.0',
   './lan-multiplayer.js?v=1.4.0',
-  './cloud-sync.css?v=1.4.0',
-  './cloud-sync.js?v=1.4.0',
+  './cloud-sync.js?v=1.2.5',
   './online-ecosystem.css?v=1.4.0',
   './online-ecosystem.js?v=1.4.0',
-  './supabase-config.js?v=1.4.0',
   './lan-multiplayer.css',
   './lan-multiplayer.js',
-  './cloud-sync.css',
   './cloud-sync.js',
   './online-ecosystem.css',
   './online-ecosystem.js',
-  './supabase-config.js',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -24,8 +20,7 @@ const STATIC_ASSETS = [
 ];
 const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'
+  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
 ];
 
 self.addEventListener('install', event => {

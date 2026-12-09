@@ -13,7 +13,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
   <link rel="stylesheet" href="./lan-multiplayer.css?v=1.4.0" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.4.0" />
   <link rel="stylesheet" href="./online-ecosystem.css?v=1.4.0" />
   <style>
     :root {
@@ -4282,6 +4281,75 @@
       .nut-save-bar-v115.nap-file { padding: 0 6px; font-size: 10.5px; }
       .o-nhap-save-v115 { padding: 0 8px; font-size: 11px; }
     }
+    /* V125: Bố cục 2 cột gọn gàng trên màn hình ngang/PC cho Start Screen (Logo + Khung Mã Save cột trái, Menu chính cột phải) */
+    #khung-ql-save-start {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      margin: 2px 0;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(15, 23, 42, 0.9), rgba(30, 58, 138, 0.42));
+      border: 1.5px solid rgba(56, 189, 248, 0.48);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    @media (orientation: landscape) and (min-width: 680px), (min-width: 960px) {
+      #man-menu-chinh:not(.an) {
+        display: grid;
+        grid-template-columns: minmax(270px, 1.05fr) minmax(260px, 1fr);
+        grid-auto-rows: max-content;
+        align-content: start;
+        align-items: start;
+        column-gap: 16px;
+        row-gap: 10px;
+        max-width: 780px;
+        width: 100%;
+        margin: 0 auto;
+        justify-content: initial;
+      }
+      #man-menu-chinh .thanh-tren-menu-chinh { grid-column: 1 / -1; }
+      #man-menu-chinh .khung-logo-chinh { grid-column: 1; text-align: left; }
+      #man-menu-chinh #banner-dong-menu { display: none !important; }
+      #man-menu-chinh #khung-ql-save-start { grid-column: 1; margin: 0; }
+      #man-menu-chinh .nhom-nut-menu-chinh {
+        grid-column: 2;
+        grid-row: 2 / span 3;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+      }
+      #man-menu-chinh #nhan-phien-ban-menu { grid-column: 1 / -1; margin-top: 4px; }
+    }
+    body.huong-ngang #man-menu-chinh:not(.an) {
+      display: grid;
+      grid-template-columns: minmax(250px, 1.05fr) minmax(240px, 1fr);
+      grid-auto-rows: max-content;
+      align-content: start;
+      align-items: start;
+      column-gap: 14px;
+      row-gap: 8px;
+      height: 100%;
+      min-height: 100%;
+      max-height: 100dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px max(14px, env(safe-area-inset-right, 0px)) 16px max(14px, env(safe-area-inset-left, 0px));
+      justify-content: initial;
+    }
+    body.huong-ngang #man-menu-chinh .thanh-tren-menu-chinh { grid-column: 1 / -1; }
+    body.huong-ngang #man-menu-chinh .khung-logo-chinh { grid-column: 1; text-align: left; }
+    body.huong-ngang #man-menu-chinh #banner-dong-menu { display: none !important; }
+    body.huong-ngang #man-menu-chinh #khung-ql-save-start { grid-column: 1; margin: 0; }
+    body.huong-ngang #man-menu-chinh .nhom-nut-menu-chinh {
+      grid-column: 2;
+      grid-row: 2 / span 3;
+      max-width: none;
+      width: 100%;
+      margin: 0;
+    }
+    body.huong-ngang #man-menu-chinh #nhan-phien-ban-menu { grid-column: 1 / -1; }
     @keyframes quayGioTocDoV99 {
       0% { transform: scale(1.04) rotate(0deg); }
       50% { transform: scale(1.12) rotate(4deg); }
@@ -5169,8 +5237,25 @@
         <button type="button" id="bn-nut-phai" class="bn-nut-dieu-huong bn-nut-phai" aria-label="Tấm sau">›</button>
         <div id="bn-cham-hang" class="bn-cham-hang"></div>
       </div>
-      <!-- V97: KHUNG TÀI KHOẢN GMAIL OTP & CHƠI KHÁCH (CLOUD SAVE SUPABASE) -->
-      <div id="cloud-start-card" class="cloud-start-card" role="region" aria-label="Tài khoản Gmail và Lưu Đám Mây"></div>
+      <!-- V125: KHUNG SAO LƯU & CHUYỂN DỮ LIỆU CỤC BỘ (MÃ SAVE BASE64 / FILE .JSON) -->
+      <div id="khung-ql-save-start" class="nhom-cai-dat khung-save-compact-v115" role="region" aria-label="Sao Lưu và Chuyển Dữ Liệu Mã Save">
+        <div class="dau-khung-save-v115">
+          <span style="font-size:13px;font-weight:900;color:#7dd3fc;">💾 Sao Lưu &amp; Chuyển Dữ Liệu (Mã Save)</span>
+        </div>
+        <p class="chu-thich-save-v116">💡 Chơi trên 1 máy game tự động lưu. Chỉ cần bấm "Xuất Mã" khi muốn chuyển sang máy khác hoặc cất dự phòng.</p>
+        <div class="thanh-save-v115">
+          <input type="text" id="input-save-code-start" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán Mã Save (eyJ...) hoặc JSON ({...}) rồi bấm Nhập Mã...' aria-label="Ô nhập hoặc xuất mã Save" />
+          <div class="hang-nut-save-v122">
+            <button type="button" id="btn-start-copy-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+            <button type="button" id="btn-start-paste-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+          </div>
+          <div class="hang-nut-save-v122">
+            <button type="button" id="btn-start-dl-json" class="nut-save-bar-v115 file" title="Tải file pokemon-3d-save.json về máy">📥 Tải file .json</button>
+            <button type="button" id="btn-start-load-json" class="nut-save-bar-v115 nap-file" title="Khôi phục tiến trình từ file .json">📂 Nạp file .json</button>
+          </div>
+        </div>
+        <div id="status-save-bar-start" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
+      </div>
       <div class="nhom-nut-menu-chinh">
         <button type="button" id="nut-choi-tiep-chinh" class="nut-menu-svg noi-bat" style="--tre:40ms;">
           <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
@@ -5184,24 +5269,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><rect x="8" y="4" width="6" height="5"/><rect x="7" y="13" width="10" height="7"/></svg>
           <span>Chọn ô lưu (Slot 1–3)</span>
         </button>
-        <div id="khung-ql-save-start" class="nhom-cai-dat khung-save-compact-v115" style="margin:2px 0;padding:11px 12px;border-radius:16px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(56,189,248,0.45);backdrop-filter:blur(8px);">
-          <div class="dau-khung-save-v115">
-            <span style="font-size:12.5px;font-weight:900;color:#7dd3fc;">💾 Quản Lý Dữ Liệu Save</span>
-          </div>
-          <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
-          <div class="thanh-save-v115">
-            <input type="text" id="input-save-code-start" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
-            <div class="hang-nut-save-v122">
-              <button type="button" id="btn-start-copy-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
-              <button type="button" id="btn-start-paste-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
-            </div>
-            <div class="hang-nut-save-v122">
-              <button type="button" id="btn-start-dl-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 Tải file .json</button>
-              <button type="button" id="btn-start-load-json" class="nut-save-bar-v115 nap-file" title="Khôi phục tiến trình từ file .json">📂 Nạp file .json</button>
-            </div>
-          </div>
-          <div id="status-save-bar-start" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
-        </div>
         <div class="luoi-nut-menu-phu">
           <button type="button" id="nut-cam-nang-chinh" class="nut-menu-svg" style="--tre:170ms;border-color:rgba(56,189,248,0.65);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h8a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-8a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h9z"/></svg><span>📖 Cẩm nang</span></button>
           <button type="button" id="nut-so-quai-chinh" class="nut-menu-svg" style="--tre:190ms;">
@@ -5326,7 +5393,6 @@
               <span id="bp-map" class="chip-tai-san bp">💠 0 BP</span>
               <span id="thoi-tiet-map-pill" class="chip-tai-san thoi-tiet">☀️ Nắng dịu</span>
               <span id="gio-map" class="chip-tai-san gio">☀️ 10:00</span>
-              <span id="cloud-hud-pill" class="chip-tai-san cloud-pill an" title="Trạng thái đồng bộ Đám mây Gmail">☁️ Đã đồng bộ Gmail</span>
             </div>
           </div>
 
@@ -5646,7 +5712,6 @@
         <div id="sao-do-kho-drawer" class="sao-do-kho-drawer">Độ khó hiện tại: ★★★☆☆</div>
         <div id="nv-drawer" class="nv-drawer">Mục tiêu nhiệm vụ</div>
       </div>
-      <div id="cloud-drawer-bar" class="cloud-drawer-bar"></div>
       <div class="ds-nut-drawer">
         <button type="button" id="nut-dong-menu" class="nut-menu-svg noi-bat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>Tiếp tục hành trình</span></button>
 
@@ -5713,8 +5778,7 @@
       <button type="button" class="nut-x-modal" data-dong-modal="modal-cai-dat" aria-label="Đóng">✕</button>
       <h2>Cài đặt</h2>
       <div class="nhom-cai-dat" id="nhom-cd-tai-khoan">
-        <div class="tieu-de-nhom-cd">👤 Tài khoản &amp; Hồ sơ Máy này (Độc lập)</div>
-        <div id="cd-cloud-row" class="dong-cai-dat" style="flex-direction:column;align-items:stretch;gap:6px;"></div>
+        <div class="tieu-de-nhom-cd">👤 Hồ sơ Huấn Luyện Viên (Lưu Cục Bộ)</div>
         <div class="dong-cai-dat" style="flex-direction:column;align-items:stretch;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <span style="font-size:12px;color:#94a3b8;">Mã thiết bị (Account ID)</span>
@@ -5824,10 +5888,10 @@
       </div>
       <div class="nhom-cai-dat khung-save-compact-v115">
         <div class="dau-khung-save-v115">
-          <div class="tieu-de-nhom-cd" style="margin:0;">💾 Quản Lý Dữ Liệu Save</div>
+          <div class="tieu-de-nhom-cd" style="margin:0;">💾 Sao Lưu &amp; Chuyển Dữ Liệu (Mã Save)</div>
         </div>
-        <div id="cd-last-save-time" style="font-size:11.5px;color:#86efac;font-weight:700;">🛡️ Chế độ chống mất dữ liệu (IndexedDB + Backup kép)</div>
-        <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
+        <div id="cd-last-save-time" style="font-size:11.5px;color:#86efac;font-weight:700;">🛡️ Lưu cục bộ 100% an toàn (IndexedDB + localStorage 3 Slot)</div>
+        <p class="chu-thich-save-v116">💡 Chơi trên 1 máy game tự động lưu. Chỉ cần bấm "Xuất Mã" khi muốn chuyển sang máy khác hoặc cất dự phòng.</p>
         <button type="button" id="nut-luu-game-ngay-cd" class="nut-chinh" style="min-height:42px;background:linear-gradient(135deg,#059669,#0284c7);">💾 Lưu Game Ngay</button>
         <div class="thanh-save-v115">
           <input type="text" id="input-save-code-cd" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
@@ -6304,7 +6368,7 @@
         <button type="button" class="nut-tab-cn" data-tab-cn="nha_zombie">🏠 Nhà riêng &amp; Zombie đêm</button>
         <button type="button" class="nut-tab-cn" data-tab-cn="thuc_tinh">🌟 Thức tỉnh &amp; Endgame</button>
         <button type="button" class="nut-tab-cn" data-tab-cn="choi_chung" style="border-color:rgba(56,189,248,0.65);color:#7dd3fc;">🌐 Quầy Chơi Chung LAN/Online</button>
-        <button type="button" class="nut-tab-cn" data-tab-cn="gacha_gmail" style="border-color:rgba(244,114,182,0.65);color:#f5d0fe;">🎰 Gacha &amp; ☁️ Gmail</button>
+        <button type="button" class="nut-tab-cn" data-tab-cn="gacha_gmail" style="border-color:rgba(244,114,182,0.65);color:#f5d0fe;">🎰 Gacha &amp; 💾 Mã Save</button>
       </div>
       <div id="noi-dung-cam-nang" class="noi-dung-cam-nang"></div>
       <button type="button" id="nut-dong-cam-nang" class="nut-phu-lon">Đã hiểu</button>
@@ -11612,10 +11676,10 @@
           </div>
           <div class="khung-save-compact-v115" style="margin-top:10px;padding:11px 12px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.38);">
             <div class="dau-khung-save-v115">
-              <strong style="font-size:12.5px;color:#7dd3fc;">💾 Quản Lý Dữ Liệu Save</strong>
+              <strong style="font-size:12.5px;color:#7dd3fc;">💾 Sao Lưu &amp; Chuyển Dữ Liệu (Mã Save)</strong>
             </div>
             <div id="nha-save-status" style="font-size:10.5px;color:#86efac;font-weight:700;">${lastSaveStr}</div>
-            <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
+            <p class="chu-thich-save-v116">💡 Chơi trên 1 máy game tự động lưu. Chỉ cần bấm "Xuất Mã" khi muốn chuyển sang máy khác hoặc cất dự phòng.</p>
             <button type="button" id="btn-nha-luu-ngay" class="nut-chinh" style="min-height:38px;background:linear-gradient(135deg,#059669,#0284c7);font-size:12.5px;">💾 Lưu Game Ngay</button>
             <div class="thanh-save-v115">
               <input type="text" id="input-save-code-nha" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
@@ -19257,11 +19321,6 @@
           try { localStorage.removeItem(key); if (bakKey) localStorage.removeItem(bakKey); } catch (_) {}
         }
         lastSavedAt = Date.now();
-
-        // 4) Đồng bộ đám mây Supabase nếu đã đăng nhập Gmail (trừ khi caller tắt hoặc đang flush riêng)
-        if (!opts.skipCloud && typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
-          window.CloudSync.scheduleCloudSave();
-        }
         if (opts.returnPromise) return idbPromise.then(okIdb => okLs || okIdb);
         return okLs || (typeof indexedDB !== "undefined");
       }
@@ -19393,11 +19452,7 @@
         if (opts && opts.immediate) {
           return flushEmergency(lyDo || "immediate_save", opts);
         }
-        const ok = (typeof autoSaveGame === "function") ? autoSaveGame(lyDo || "storage_save") : false;
-        if (!opts.skipCloud && typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
-          window.CloudSync.scheduleCloudSave();
-        }
-        return ok;
+        return (typeof autoSaveGame === "function") ? autoSaveGame(lyDo || "storage_save") : false;
       }
 
       // Lưu khẩn cấp ĐỒNG BỘ ngay lập tức (dùng cho visibilitychange / pagehide / beforeunload / cột mốc quan trọng / lưu thủ công)
@@ -19698,10 +19753,10 @@
       const checksum = tinhChecksumSave(dataStr);
       const backupCode = btoa(unescape(encodeURIComponent(dataStr)));
       const tenHlv = (cleanData.nhanVat && cleanData.nhanVat.ten) || (AccountManager.getActiveAccount && AccountManager.getActiveAccount().trainerName) || "huan-luyen-vien";
-      const fileName = `pokemon-3d-save-${chuanHoaTenFileHlvV114(tenHlv)}.json`;
+      const fileName = "pokemon-3d-save.json";
       const wrapper = {
         format: "POKEMON_3D_SAVE_JSON_V1",
-        appVersion: "1.2.0",
+        appVersion: "1.2.5",
         slimFormat: 1,
         exportedAt: Date.now(),
         trainerName: tenHlv,
@@ -22439,7 +22494,7 @@
       { ten: "6. Lên cấp & Tiến hóa", nd: "Thắng trận nhận EXP và học thêm chiêu mới theo cấp. Có tới 28 mốc tiến hóa (nhiều loài tiến hóa 3 bậc ở cấp 16 và cấp 32, hoặc bậc cao Lv.28–55) với chỉ số vượt trội!", svg: `<svg viewBox="0 0 180 120"><circle cx="44" cy="66" r="20" fill="#fb923c"/><path d="M74 66 L104 66 M96 56 L106 66 L96 76" stroke="#fde047" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="136" cy="58" r="30" fill="#ea580c" stroke="#fde047" stroke-width="3"/></svg>` },
       { ten: "7. Túi đồ & Cửa hàng", nd: "Ghé Cửa hàng mua Bóng, Thuốc hồi máu và Thuốc giải trị Bỏng/Độc/Choáng/Chậm. Mở rương kho báu và nhặt vật phẩm miễn phí ngoài trời!", svg: `<svg viewBox="0 0 180 120"><rect x="46" y="42" width="88" height="58" rx="10" fill="#f59e0b" stroke="#78350f" stroke-width="4"/><path d="M68 42 V30 A22 22 0 0 1 112 30 V42" fill="none" stroke="#fde047" stroke-width="5"/></svg>` },
       { ten: "8. Huấn luyện viên & 6 Thủ Lĩnh", nd: `Thách đấu ${GAME_REGISTRY.activeTrainerCount} Huấn luyện viên khắp ${GAME_REGISTRY.activeMapCount} vùng đất để nhận vàng thưởng. Đánh bại ${GAME_REGISTRY.bossCount} Thủ Lĩnh cuối mỗi bản đồ và lái xe ô tô qua Cầu Vượt Biển 3D để mở sang vùng đất mới!`, svg: `<svg viewBox="0 0 180 120"><path d="M90 60 L156 26 A74 74 0 0 1 156 94 Z" fill="#facc15" opacity="0.35"/><circle cx="76" cy="60" r="22" fill="#dc2626" stroke="#fff" stroke-width="3"/><text x="76" y="67" text-anchor="middle" fill="#fde047" font-size="22" font-weight="900">!</text></svg>` },
-      { ten: "9. Lưu game 3 tầng & Cảnh báo ghi đè", nd: "Game tự lưu tức thì ở mọi cột mốc vào IndexedDB + localStorage (và Gmail Cloud nếu đăng nhập). Hỗ trợ Xuất Mã Base64 siêu gọn, tải/nạp file .json kiểm tra checksum và cảnh báo trước khi ghi đè tiến trình hiện tại!", svg: `<svg viewBox="0 0 180 120"><rect x="34" y="28" width="32" height="64" rx="6" fill="#0284c7"/><rect x="74" y="28" width="32" height="64" rx="6" fill="#16a34a"/><rect x="114" y="28" width="32" height="64" rx="6" fill="#7c3aed"/></svg>` },
+      { ten: "9. Lưu game tự động & Mã Save dự phòng", nd: "Chơi trên 1 máy game tự động lưu ngầm tức thì vào IndexedDB + localStorage (hỗ trợ 3 Slot lưu trữ độc lập). Khi muốn chuyển sang máy khác hoặc cất dự phòng, chỉ cần bấm 'Xuất Mã' (Base64) hoặc 'Tải file .json' — khi nhập lại game tự kiểm tra checksum và cảnh báo chống ghi đè!", svg: `<svg viewBox="0 0 180 120"><rect x="34" y="28" width="32" height="64" rx="6" fill="#0284c7"/><rect x="74" y="28" width="32" height="64" rx="6" fill="#16a34a"/><rect x="114" y="28" width="32" height="64" rx="6" fill="#7c3aed"/></svg>` },
       { ten: "10. Hệ thống Thức Tỉnh & Tuyệt Kỹ", nd: "Thu thập Mảnh Linh Hồn, Tinh Thạch Hệ và Tinh Thạch Thức Tỉnh rồi tới Đền Thức Tỉnh ở mỗi bản đồ để học tối đa 5 kỹ năng (★1–★5). Từ ★2 mở Thanh Nộ & Tuyệt Kỹ; ★5 đổi diện mạo ánh kim!", svg: `<svg viewBox="0 0 180 120"><circle cx="90" cy="60" r="40" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="10 6"/><polygon points="90,22 99,48 126,48 104,64 112,90 90,74 68,90 76,64 54,48 81,48" fill="#fde047"/></svg>` },
       { ten: "11. Trang phục & Bảo hiểm hên xui", nd: `Mở rương, hạ quái, HLV và Thủ Lĩnh có thể rớt ${GAME_REGISTRY.cosmeticCount} món trang trí (chỉ làm đẹp, không tăng chỉ số). Quy tắc KHÔNG RỚT TRÙNG: mỗi món chỉ rớt 1 lần! Bảo hiểm hên xui: sau 25 lần chắc chắn ra Hiếm+, sau 80 lần chắc chắn ra Sử thi+.`, svg: `<svg viewBox="0 0 180 120"><path d="M62 24 L80 34 H100 L118 24 L132 46 L116 56 V96 H64 V56 L48 46 Z" fill="#3b82f6" stroke="#fde047" stroke-width="4"/><polygon points="90,46 95,60 110,60 98,69 103,83 90,74 77,83 82,69 70,60 85,60" fill="#fde047"/></svg>` },
       { ten: "12. Quầy Chơi Chung LAN & Online (2–4 Máy)", nd: "Đi tới công trình mái vòm xanh có ăng-ten vệ tinh '🌐 Quầy Chơi Chung LAN & Online' ngay quảng trường trung tâm bản đồ và bấm Tương tác. Tạo phòng để lấy Mã 6 ký tự (PKM-XXX) hoặc bấm 'Sao chép Link Mời Từ Xa' (?room=PKM-XXX) gửi bạn bè qua Wi-Fi/LAN hoặc 4G/Internet. Hỗ trợ 2–4 người (Android, iPhone Safari, PC), thêm Máy (AI), Săn Boss Hợp Cảnh chia Vàng/EXP và Đấu Đội PvP 2v2 / Hỗn Chiến!", svg: `<svg viewBox="0 0 180 120"><ellipse cx="90" cy="96" rx="54" ry="12" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/><path d="M50 76 A40 34 0 0 1 130 76 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="3"/><line x1="90" y1="42" x2="90" y2="20" stroke="#e2e8f0" stroke-width="4"/><circle cx="90" cy="18" r="6" fill="#fde047"/><path d="M72 24 A24 24 0 0 1 108 24" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round"/><path d="M62 16 A36 36 0 0 1 118 16" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/><rect x="58" y="76" width="64" height="18" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/></svg>` },
@@ -24571,10 +24626,10 @@
         <li><strong>Tạo Phòng &amp; Gửi Link Mời Từ Xa:</strong> Bấm <strong>🚀 Tạo Phòng</strong> để nhận <strong>Mã Phòng 6 ký tự</strong> (ví dụ <code>PKM-842</code>) cùng nút <strong>📋 Sao chép Mã</strong> và <strong>🔗 Sao chép Link Mời Từ Xa</strong> (<code>?room=PKM-842</code>). Bạn bè ở gần (Wi-Fi/LAN) hay ở xa (4G/Internet — xuyên nền tảng <em>Android, iPhone Safari, PC</em>) chỉ cần bấm link hoặc dán mã là tự động vào phòng bằng đúng đội hình Save hiện tại!</li>
         <li><strong>2 Chế Độ &amp; Phòng Chờ 4 Slots:</strong> Chủ phòng xem Ping trực tiếp (<code>📶 LAN</code> / <code>🌍 Từ xa</code>), có thể bấm <strong>➕ Thêm Máy (AI)</strong>, chọn <strong>🤝 Đồng đội Săn Boss Hợp Cảnh</strong> (đồng bộ nhân vật mượt 15Hz, HP Boss/Zombie chung &amp; cộng thưởng Vàng/EXP riêng vào từng máy) hoặc <strong>⚔️ Đấu Đội PvP 2v2 / Hỗn Chiến</strong>, kèm thanh <strong>Chat Nhanh / Emoji</strong>.</li>
       </ul>`,
-      gacha_gmail: `<strong>🎰 Trạm Quay Gacha Bảo Hiểm &amp; ☁️ Đăng Nhập Gmail</strong><ul>
+      gacha_gmail: `<strong>🎰 Trạm Quay Gacha Bảo Hiểm &amp; 💾 Lưu Trữ Cục Bộ</strong><ul>
         <li><strong>Tỷ lệ Trạm Quay Pokémon (Map 1 → Map 6):</strong> Mỗi Map sở hữu bể quái &amp; Thần Thú Legend riêng biệt (Map sau cấp độ &amp; chỉ số cao hơn). Tỷ lệ chuẩn theo trọng số tích lũy: <strong>Phổ thông 65.0%</strong> • <strong>Khá/Hiếm 25.0%</strong> • <strong>Sử Thi 8.9%</strong> • <strong>Cực Hiếm 1.0%</strong> • <strong>Huyền Thoại (Legend) 0.1%</strong>.</li>
         <li><strong>Bảo Hiểm 100 Lượt (Hard Pity):</strong> Bộ đếm tách độc lập từng Map (<code>gachaPityByMap</code>). Chạm mốc <strong>100 lượt</strong> chắc chắn 100% nổ Legend của Map đó và tự động reset về <code>0/100</code> ngay khi trúng (kể cả nổ sớm giữa gói Quay x10).</li>
-        <li><strong>Tài khoản Độc lập &amp; Đăng nhập Gmail (Supabase):</strong> Mỗi thiết bị có <code>deviceAccountId</code> riêng biệt chống ghi đè. Chơi Khách lưu kép <strong>IndexedDB + localStorage</strong> (hỗ trợ Xuất/Nhập mã Save <code>PKM2</code>), hoặc đăng nhập bằng <strong>Gmail (mã OTP 6 số / link Sign in)</strong> để đồng bộ 2 chiều lên đám mây <code>player_saves</code> giữa mọi thiết bị!</li>
+        <li><strong>Tự Động Lưu Trên Máy &amp; Chuyển Máy Bằng Mã Save:</strong> Chơi trên 1 máy game tự động lưu ngầm vào <strong>IndexedDB + localStorage</strong> (3 Slot độc lập, không cần đăng nhập hay OTP). Khi muốn chuyển sang máy khác hoặc cất dự phòng, chỉ cần bấm <strong>📋 Xuất Mã</strong> (Base64) hoặc <strong>📥 Tải file .json</strong>, sang máy mới dán mã hoặc bấm <strong>📂 Nạp file .json</strong> là khôi phục nguyên vẹn 100%!</li>
       </ul>`
     };
     function hienTabCamNang(tabKey) {
@@ -28505,9 +28560,6 @@
         const luuKhanCapKhiThoatV112 = (lyDo) => {
           if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0) {
             StorageManager.flushEmergency(lyDo, { silentUi: true, skipCloud: true });
-            if (typeof window.CloudSync !== "undefined" && window.CloudSync.state && window.CloudSync.state.mode === "authenticated" && typeof window.CloudSync.pushToCloudNow === "function") {
-              try { window.CloudSync.pushToCloudNow(); } catch (_) {}
-            }
           }
         };
         document.addEventListener("visibilitychange", () => {
@@ -28707,14 +28759,9 @@
         const ok = StorageManager.flushEmergency("thu_cong", { silentUi: true, skipCloud: true });
         try { await StorageManager.waitForQueue(); } catch (_) {}
         const gioLuu = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        let cloudMsg = "";
-        if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated" && typeof window.CloudSync.pushToCloudNow === "function") {
-          const okCloud = await window.CloudSync.pushToCloudNow();
-          cloudMsg = okCloud ? " • ☁️ Đã đồng bộ Gmail!" : " • ⚠️ Đã lưu cục bộ (chờ mạng đồng bộ Cloud)";
-        }
         if (ok) {
           hienBieuTuongDangLuu(`✅ Đã lưu (${gioLuu})`, "done");
-          hienThongBaoNoi(`✅ Đã lưu lúc ${gioLuu}${cloudMsg}`);
+          hienThongBaoNoi(`✅ Đã lưu cục bộ lúc ${gioLuu}`);
           capNhatKhuTaiKhoanCaiDat();
           const elNhaSt = document.getElementById("nha-save-status");
           if (elNhaSt) elNhaSt.textContent = `✅ Đã lưu lúc ${gioLuu}`;
@@ -29003,19 +29050,7 @@
         const msgSuccess = `✅ Đã khôi phục tiến trình của ${tenHlv} thành công!`;
         phatAmThanh("len_cap");
         hienTrangThaiThanhSaveV115(statusEl, inputEl, msgSuccess, "ok");
-
-        if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated") {
-          hienThongBaoNoi(`${msgSuccess} Đang đồng bộ lên Gmail...`);
-          const okCloud = await window.CloudSync.pushToCloudNow();
-          if (okCloud) {
-            hienTrangThaiThanhSaveV115(statusEl, inputEl, `${msgSuccess} (☁️ Đã đồng bộ Gmail)`, "ok");
-            hienThongBaoNoi(`${msgSuccess} ☁️ Đã đồng bộ Gmail!`);
-          } else {
-            hienThongBaoNoi(msgSuccess);
-          }
-        } else {
-          hienThongBaoNoi(msgSuccess);
-        }
+        hienThongBaoNoi(msgSuccess);
         return true;
       };
 
@@ -29220,10 +29255,8 @@
     })();
 
   </script>
-  <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.4.0"></script>
-  <script src="./cloud-sync.js?v=1.4.0"></script>
+  <!-- V1.2.5: LOCAL-ONLY SAVE STUB + QUẦY CHƠI CHUNG P2P LAN & ONLINE -->
+  <script src="./cloud-sync.js?v=1.2.5"></script>
   <script src="./online-ecosystem.js?v=1.4.0"></script>
   <script src="./lan-multiplayer.js?v=1.4.0"></script>
 </body>
