@@ -1,0 +1,294 @@
+/* ==========================================================================
+   POKÉMON 3D PWA — CREATIVE SANDBOX & EXPANSION v2.0.0 STYLES
+   1. Cắm Trại & Nấu Ăn Dã Ngoại (Camping & Cooking Mini-Game)
+   2. Chế Độ Nhiếp Ảnh & Săn Khoảnh Khắc (PokéSnap Photo Mode)
+   3. Đấu Trường Tốc Độ (Rượt Đuổi Xe Trộm & Bóng Đá Xe Hơi)
+   4. Phòng Thí Nghiệm Lai Tạo & Biến Dị Gen (Gene Fusion Lab)
+   ========================================================================== */
+
+.v200-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 265;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(2, 6, 23, 0.8);
+  backdrop-filter: blur(8px);
+}
+.v200-modal-backdrop.show {
+  display: flex;
+}
+.v200-modal-card {
+  width: min(96vw, 540px);
+  max-height: 89vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(30, 41, 59, 0.96));
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
+  padding: 16px;
+  color: #f8fafc;
+}
+.v200-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v200-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 900;
+}
+.v200-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.v200-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+}
+
+/* --- 1. CAMPING & COOKING MINI-GAME --- */
+.v200-recipe-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(251, 146, 60, 0.38);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.v200-stir-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(67, 20, 7, 0.45);
+  border: 1.5px solid #fb923c;
+  text-align: center;
+}
+.v200-stir-track {
+  position: relative;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  overflow: hidden;
+  margin: 10px 0;
+}
+.v200-stir-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 38%;
+  width: 24%;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.55), rgba(34, 197, 94, 0.8), rgba(250, 204, 21, 0.55));
+}
+.v200-stir-needle {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 6px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 0 10px #fde047;
+  left: 0%;
+}
+#v200-meal-buff-hud {
+  position: fixed;
+  top: 108px;
+  left: 12px;
+  z-index: 95;
+  display: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(124, 45, 18, 0.88);
+  border: 1px solid #fb923c;
+  color: #ffedd5;
+  font-size: 11.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+#v200-meal-buff-hud.show {
+  display: block;
+}
+
+/* --- 2. POKÉSNAP PHOTO MODE --- */
+#v200-photo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: none;
+  pointer-events: none;
+}
+#v200-photo-overlay.show {
+  display: block;
+}
+.v200-photo-frame {
+  position: absolute;
+  inset: 14px;
+  border: 2px dashed rgba(255, 255, 255, 0.42);
+  border-radius: 14px;
+  pointer-events: none;
+}
+.v200-photo-topbar {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: auto;
+}
+.v200-photo-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(95vw, 560px);
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  color: #f8fafc;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v200-photo-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.v200-photo-sliders input[type="range"] {
+  width: 100%;
+}
+.v200-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.v200-filter-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v200-filter-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+/* --- 3. CAR ACTION HUD (HIGHWAY CHASE & MINI CAR SOCCER) --- */
+#v200-action-hud {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 122;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 260px;
+  max-width: 92vw;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.92));
+  border: 1.5px solid #38bdf8;
+  box-shadow: 0 8px 26px rgba(14, 165, 233, 0.4);
+  color: #f8fafc;
+  font-size: 12px;
+  text-align: center;
+}
+#v200-action-hud.show {
+  display: flex;
+}
+.v200-shield-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  overflow: hidden;
+}
+.v200-shield-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ef4444, #f59e0b, #38bdf8);
+  transition: width 0.15s linear;
+}
+
+/* --- 4. GENE FUSION LAB --- */
+.v200-gene-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v200-gene-slot {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(192, 132, 252, 0.45);
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 12px;
+}
+.v200-gene-list {
+  max-height: 150px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  margin-top: 6px;
+}
+.v200-gene-item {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.v200-gene-item.selected {
+  border-color: #c084fc;
+  background: rgba(107, 33, 168, 0.45);
+}
+.v200-mutant-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9333ea, #ec4899);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  margin-left: 4px;
+}

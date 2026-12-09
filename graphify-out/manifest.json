@@ -1,0 +1,113 @@
+{
+  "cloud-sync.css": {
+    "mtime": 1796706086.7743134,
+    "seen": 1796794153.5531971,
+    "ast_hash": "fe8cfd56ed27fcf44f05c3979d4f49ba",
+    "semantic_hash": "fe8cfd56ed27fcf44f05c3979d4f49ba",
+    "ast_empty": true
+  },
+  "cloud-sync.js": {
+    "mtime": 1796792427.9230902,
+    "seen": 1796794153.5532026,
+    "ast_hash": "5b2a5357ae2e3a3e9fe0df2f5a2e6037",
+    "semantic_hash": "5b2a5357ae2e3a3e9fe0df2f5a2e6037"
+  },
+  "lan-multiplayer.css": {
+    "mtime": 1796737920.7353072,
+    "seen": 1796794153.553352,
+    "ast_hash": "3abcba2ca3f644e6d4ec0b82e1dfc798",
+    "semantic_hash": "3abcba2ca3f644e6d4ec0b82e1dfc798",
+    "ast_empty": true
+  },
+  "lan-multiplayer.js": {
+    "mtime": 1796743091.112044,
+    "seen": 1796794153.5533543,
+    "ast_hash": "390a66a5248c92d941f30c10dc9fa523",
+    "semantic_hash": "390a66a5248c92d941f30c10dc9fa523"
+  },
+  "manifest.json": {
+    "mtime": 1796792481.1727498,
+    "seen": 1796794153.5534403,
+    "ast_hash": "f4ced1c8d5f75c96f0d288f2ef63c2ec",
+    "semantic_hash": "f4ced1c8d5f75c96f0d288f2ef63c2ec"
+  },
+  "online-ecosystem.css": {
+    "mtime": 1796792427.9585376,
+    "seen": 1796794153.5535226,
+    "ast_hash": "5cb00c586727bf675d75917e08e57a1c",
+    "semantic_hash": "5cb00c586727bf675d75917e08e57a1c",
+    "ast_empty": true
+  },
+  "online-ecosystem.js": {
+    "mtime": 1796792694.5230143,
+    "seen": 1796794153.5535247,
+    "ast_hash": "cbb9dea87f2576b907b196dc3e0daa09",
+    "semantic_hash": "cbb9dea87f2576b907b196dc3e0daa09"
+  },
+  "supabase-config.js": {
+    "mtime": 1796698896.7783794,
+    "seen": 1796794153.5536041,
+    "ast_hash": "aebacd7f85e90c3dde1766a5caa09b5f",
+    "semantic_hash": "aebacd7f85e90c3dde1766a5caa09b5f"
+  },
+  "sw.js": {
+    "mtime": 1796792968.931836,
+    "seen": 1796794153.553671,
+    "ast_hash": "b99ca9a6afb90ec6ca8f7df894e9a521",
+    "semantic_hash": "b99ca9a6afb90ec6ca8f7df894e9a521"
+  },
+  "supabase/migrations/20261209000000_phase3_online_ecosystem.sql": {
+    "mtime": 1796792229.8869743,
+    "seen": 1796794807.5943954,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "supabase_setup.sql": {
+    "mtime": 1796792229.8869743,
+    "seen": 1796794807.5943966,
+    "ast_hash": "",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796792481.2393517,
+    "seen": 1796794807.5943997,
+    "ast_hash": "055f4745ebbd53f77dc57776ed606a78",
+    "semantic_hash": "055f4745ebbd53f77dc57776ed606a78"
+  },
+  "docs/PHASE3_ONLINE_ARCHITECTURE.md": {
+    "mtime": 1796792481.2098522,
+    "seen": 1796794807.5944011,
+    "ast_hash": "645192214c3192c7a81fdcb9ff9ad927",
+    "semantic_hash": "645192214c3192c7a81fdcb9ff9ad927"
+  },
+  "index.html": {
+    "mtime": 1796792968.8308246,
+    "seen": 1796794807.594402,
+    "ast_hash": "5498765b421fa261ea5d574e2dc1867d",
+    "semantic_hash": "5498765b421fa261ea5d574e2dc1867d"
+  },
+  "icons/apple-touch-icon.png": {
+    "mtime": 1796657852.216964,
+    "seen": 1796794807.5944033,
+    "ast_hash": "2b100a738366e3940e56a052f3c4b31a",
+    "semantic_hash": "2b100a738366e3940e56a052f3c4b31a"
+  },
+  "icons/icon-192.png": {
+    "mtime": 1796657852.2088828,
+    "seen": 1796794807.594404,
+    "ast_hash": "b2db65d2bf35c2154c839866b9a389f8",
+    "semantic_hash": "b2db65d2bf35c2154c839866b9a389f8"
+  },
+  "icons/icon-512.png": {
+    "mtime": 1796657852.2134047,
+    "seen": 1796794807.5944052,
+    "ast_hash": "3e6c1260e7874d77dc00d3b7d5372310",
+    "semantic_hash": "3e6c1260e7874d77dc00d3b7d5372310"
+  },
+  "icons/icon.svg": {
+    "mtime": 1796657852.2214708,
+    "seen": 1796794807.5944061,
+    "ast_hash": "904186f7140fecf80a11917fe8913615",
+    "semantic_hash": "904186f7140fecf80a11917fe8913615"
+  }
+}

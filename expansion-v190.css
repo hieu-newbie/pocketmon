@@ -1,0 +1,334 @@
+/* ==========================================================================
+   POKÉMON 3D PWA — EXPANSION v1.9.0 STYLES
+   1. Car Tuning & Crafting (Độ Xe & Chế Tạo Phụ Tùng) + Treasure Radar HUD
+   2. World Boss Banner & Battle Weather Effect Pill
+   3. Active Online-Only Training Camp Modal (🏕️ Trại Huấn Luyện)
+   ========================================================================== */
+
+/* --- 1. CAR TUNING & CRAFTING (GARAGE TAB 3) --- */
+.v190-mat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.v190-mat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.v190-tune-car-select {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.v190-tune-car-btn {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v190-tune-car-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #38bdf8;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+.v190-part-card {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v190-part-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.v190-part-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+.v190-part-lv {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+.v190-part-desc {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+.v190-part-stat {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+/* --- TREASURE RADAR HUD (WHILE DRIVING) --- */
+#v190-radar-hud {
+  position: fixed;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 4px 18px rgba(14, 165, 233, 0.3);
+  color: #e0f2fe;
+  font-size: 12px;
+  font-weight: 800;
+  pointer-events: none;
+}
+#v190-radar-hud.show {
+  display: flex;
+}
+#v190-radar-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(14, 165, 233, 0.25);
+  border: 1px solid #38bdf8;
+  font-size: 14px;
+  transition: transform 0.12s linear;
+}
+
+/* --- 2. WORLD BOSS HUD BANNER --- */
+#v190-world-boss-hud {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 480px);
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.94), rgba(153, 27, 27, 0.92), rgba(30, 27, 75, 0.94));
+  border: 1.5px solid #f59e0b;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+  color: #fef3c7;
+  font-size: 12px;
+  animation: v190BossPulse 1.8s ease-in-out infinite;
+}
+#v190-world-boss-hud.show {
+  display: flex;
+}
+@keyframes v190BossPulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.5); }
+  50% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.85); }
+}
+.v190-wb-info {
+  flex: 1;
+  min-width: 0;
+}
+.v190-wb-title {
+  font-weight: 900;
+  color: #fde047;
+  font-size: 12.5px;
+  letter-spacing: 0.2px;
+}
+.v190-wb-sub {
+  font-size: 11px;
+  color: #fed7aa;
+  margin-top: 2px;
+}
+.v190-wb-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #fde047;
+  background: linear-gradient(135deg, #f59e0b, #dc2626);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- BATTLE WEATHER BUFF PILL --- */
+#v190-battle-weather-pill {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 105;
+  display: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#v190-battle-weather-pill.show {
+  display: block;
+}
+
+/* --- 3. TRAINING CAMP MODAL (ACTIVE ONLINE ONLY) --- */
+#v190-camp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(8px);
+}
+#v190-camp-modal.show {
+  display: flex;
+}
+.v190-camp-box {
+  width: min(95vw, 500px);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(30, 41, 59, 0.96));
+  border: 1.5px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  padding: 16px;
+  color: #f8fafc;
+}
+.v190-camp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.v190-camp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+}
+.v190-camp-status.paused {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.5);
+}
+.v190-camp-rule {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+.v190-camp-slots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.v190-camp-slot {
+  background: rgba(30, 41, 59, 0.8);
+  border: 1.5px dashed rgba(148, 163, 184, 0.45);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.v190-camp-slot.filled {
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.65);
+  background: rgba(6, 78, 59, 0.28);
+}
+.v190-camp-bar-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.v190-camp-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+  transition: width 0.35s linear;
+}
+.v190-camp-picker {
+  max-height: 180px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+.v190-camp-pick-btn {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f1f5f9;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.v190-camp-pick-btn:hover {
+  border-color: #34d399;
+}

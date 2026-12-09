@@ -1,0 +1,164 @@
+/* ==========================================================================
+   POKÉMON 3D PWA — CROSS-DEVICE & PUBLIC CO-OP v2.4.0 STYLES
+   1. Auto Mobile Touch Quick-Action Pad (Hidden cleanly on Laptop/PC)
+   2. Nearby Co-op Friend Quick-Interaction Pill & Showcase Modal
+   3. 1-Click Cache Update Button in Settings
+   ========================================================================== */
+
+/* ===== 1. AUTO DESKTOP VS MOBILE VISIBILITY ===== */
+body.v240-desktop-mode #v240-mobile-quick-pad {
+  display: none !important;
+}
+body.v240-desktop-mode #vung-joystick {
+  display: none !important;
+}
+
+#v240-mobile-quick-pad {
+  position: fixed;
+  right: 12px;
+  bottom: 16px;
+  z-index: 9350;
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 7px;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#v240-mobile-quick-pad.an { display: none !important; }
+
+.v240-touch-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(125, 211, 252, 0.5);
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.86), rgba(30, 41, 59, 0.86));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+.v240-touch-btn:active {
+  transform: scale(0.92);
+  border-color: #fde047;
+  background: rgba(14, 165, 233, 0.45);
+}
+.v240-touch-ic { font-size: 1.05rem; line-height: 1; }
+.v240-touch-lb { font-size: 0.56rem; font-weight: 800; color: #cbd5e1; line-height: 1; }
+
+.v240-touch-btn.primary {
+  grid-column: span 2;
+  width: 103px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(79, 70, 229, 0.88));
+  border-color: #7dd3fc;
+}
+.v240-touch-btn.boost {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.88), rgba(220, 38, 38, 0.88));
+  border-color: #fde047;
+}
+
+/* ===== 2. NEARBY FRIEND QUICK-INTERACT PILL ===== */
+#v240-friend-interact-bar {
+  position: fixed;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(49, 46, 129, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.6);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f8fafc;
+  max-width: 94vw;
+}
+#v240-friend-interact-bar.an { display: none !important; }
+
+.v240-friend-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fde047;
+  margin-right: 4px;
+}
+.v240-friend-act-btn {
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.85);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v240-friend-act-btn:hover {
+  background: rgba(14, 165, 233, 0.45);
+  border-color: #7dd3fc;
+}
+
+/* ===== 3. FRIEND VILLA & SUPERCAR SHOWCASE MODAL ===== */
+#modal-friend-showcase-v240 {
+  position: fixed;
+  inset: 0;
+  z-index: 12150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.74);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 12px;
+}
+#modal-friend-showcase-v240.an { display: none !important; }
+
+.v240-showcase-card {
+  width: min(480px, 95vw);
+  max-height: 88dvh;
+  overflow-y: auto;
+  border-radius: 20px;
+  padding: 16px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 27, 75, 0.96));
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+  color: #f8fafc;
+  position: relative;
+}
+
+/* ===== 4. 1-CLICK CACHE REFRESH BUTTON IN SETTINGS ===== */
+.v240-update-cache-box {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.16));
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v240-update-cache-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #0284c7, #7c3aed);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+}
+.v240-update-cache-btn:hover { filter: brightness(1.1); }

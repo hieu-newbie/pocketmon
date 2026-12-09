@@ -1,0 +1,1 @@
+﻿Khi tìm kiếm cấu trúc hàm, luồng xử lý hoặc trước khi đọc các file lớn như index.html, lan-multiplayer.js, cloud-sync.js, hãy luôn đọc file graphify-out/GRAPH_REPORT.md và tra cứu trong graphify-out/graph.json trước để xác định đúng vị trí code, tránh đọc toàn bộ file gây lãng phí token.

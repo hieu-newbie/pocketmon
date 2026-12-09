@@ -1,0 +1,149 @@
+/* ==========================================================================
+   POKÉMON 3D PWA — v2.2.0 STYLES
+   1. Thế Giới Gương & Rối Loạn Không Gian (Mirror World & Anomaly Rifts)
+   2. Xưởng Pháo Hoa Nghệ Thuật & Lễ Hội Trên Biển (Fireworks Workshop & Sky Show)
+   ========================================================================== */
+
+/* --- MIRROR WORLD ATMOSPHERE & HUD --- */
+#v220-mirror-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  display: none;
+  background: radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.08) 38%, rgba(88, 28, 135, 0.42) 100%);
+  mix-blend-mode: screen;
+}
+#v220-mirror-vignette.show {
+  display: block;
+}
+body.v220-in-mirror #boc-doi-thu,
+body.v220-in-mirror #anh-doi-thu {
+  filter: invert(0.86) hue-rotate(180deg) saturate(1.4) drop-shadow(0 0 12px rgba(192, 132, 252, 0.85));
+}
+
+#v220-mirror-hud {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 124;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 500px);
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(59, 7, 100, 0.94), rgba(88, 28, 135, 0.92), rgba(15, 23, 42, 0.94));
+  border: 1.5px solid #c084fc;
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.55);
+  color: #f3e8ff;
+  font-size: 12px;
+}
+#v220-mirror-hud.show {
+  display: flex;
+}
+.v220-mh-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #e9d5ff;
+  background: linear-gradient(135deg, #9333ea, #6b21a8);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- FESTIVAL BUFF HUD --- */
+#v220-festival-hud {
+  position: fixed;
+  top: 168px;
+  left: 12px;
+  z-index: 95;
+  display: none;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(190, 24, 93, 0.9), rgba(217, 119, 6, 0.9));
+  border: 1px solid #fde047;
+  color: #fffbeb;
+  font-size: 11.5px;
+  font-weight: 800;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+#v220-festival-hud.show {
+  display: block;
+}
+
+/* --- FIREWORKS WORKSHOP & SPACE STONE MODAL --- */
+.v220-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 272;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(10px);
+}
+.v220-backdrop.show {
+  display: flex;
+}
+.v220-card {
+  width: min(96vw, 560px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.97), rgba(30, 27, 75, 0.96));
+  border: 1.5px solid rgba(192, 132, 252, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  padding: 16px;
+  color: #f8fafc;
+}
+.v220-opt-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 6px 0 10px;
+}
+@media (max-width: 480px) {
+  .v220-opt-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.v220-opt-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v220-opt-btn.active {
+  border-color: #facc15;
+  background: rgba(147, 51, 234, 0.45);
+  color: #fef08a;
+}
+.v220-fw-inv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+.v220-fw-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 11.5px;
+}

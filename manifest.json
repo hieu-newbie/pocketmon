@@ -1,0 +1,38 @@
+{
+  "id": "./index.html",
+  "name": "PocketMon 3D — Quái Vật Thế Giới",
+  "short_name": "PocketMon 3D",
+  "version": "1.4.0",
+  "description": "Game nhập vai đấu quái vật 3D + 2D kết hợp Hệ sinh thái Online (Tài khoản Supabase, Cloud Save v2 + Backup Snapshots, Bạn bè, PvP 1v1/2v2 xác thực Server, Trao đổi quái nguyên tử chống nhân bản, Bảng Xếp Hạng Mùa & Sự kiện theo mùa) cùng chế độ Offline chơi đơn trọn vẹn.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b1120",
+  "background_color": "#0b1120",
+  "lang": "vi",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

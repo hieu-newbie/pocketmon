@@ -1,0 +1,237 @@
+/* ==========================================================================
+   POKÉMON 3D PWA — v2.1.0 STYLES
+   1. Biệt Thự Nông Trại (My Villa, 6-Plot Berry Farm, 3D Car Showcase, Trophy Wall)
+   2. Bách Khoa Sống PokéDex (Living PokéDex & 25/50/75/100% Mastery Perks)
+   ========================================================================== */
+
+.v210-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 270;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(10px);
+}
+.v210-backdrop.show {
+  display: flex;
+}
+.v210-card {
+  width: min(96vw, 620px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.95));
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  padding: 16px;
+  color: #f8fafc;
+}
+.v210-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.v210-tab {
+  flex: 1;
+  min-width: 110px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.8);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v210-tab.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+/* --- 6-PLOT BERRY FARM --- */
+.v210-farm-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+@media (max-width: 480px) {
+  .v210-farm-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.v210-plot {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px dashed rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  padding: 9px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: space-between;
+}
+.v210-plot.growing {
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(6, 78, 59, 0.25);
+}
+.v210-plot.ripe {
+  border-style: solid;
+  border-color: #facc15;
+  background: rgba(113, 63, 18, 0.35);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+}
+.v210-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.95);
+  overflow: hidden;
+}
+.v210-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #facc15);
+  transition: width 0.3s linear;
+}
+.v210-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.v210-showcase-slot {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  border-radius: 12px;
+  padding: 9px;
+  text-align: center;
+  font-size: 11.5px;
+}
+.v210-photo-wall {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.v210-photo-tile {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  font-size: 10px;
+  text-align: center;
+  padding-bottom: 4px;
+}
+.v210-photo-tile img {
+  width: 100%;
+  height: 72px;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- LIVING POKÉDEX --- */
+.v210-perk-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+@media (max-width: 520px) {
+  .v210-perk-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.v210-perk {
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 10.5px;
+  color: #94a3b8;
+  line-height: 1.35;
+}
+.v210-perk.unlocked {
+  border-color: #facc15;
+  background: linear-gradient(145deg, rgba(113, 63, 18, 0.45), rgba(30, 41, 59, 0.9));
+  color: #fef08a;
+}
+.v210-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+@media (max-width: 500px) {
+  .v210-dex-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.v210-dex-card {
+  border-radius: 12px;
+  padding: 9px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v210-dex-card.caught {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.92);
+}
+.v210-dex-card.unseen {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.v210-dex-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.v210-badge-shiny {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.22);
+  border: 1px solid #facc15;
+  color: #fde047;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.v210-badge-gene {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(192, 132, 252, 0.22);
+  border: 1px solid #c084fc;
+  color: #e9d5ff;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+#v210-master-title-hud {
+  position: fixed;
+  top: 138px;
+  left: 12px;
+  z-index: 94;
+  display: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(161, 98, 7, 0.92), rgba(202, 138, 4, 0.92));
+  border: 1px solid #fef08a;
+  color: #fffbeb;
+  font-size: 11px;
+  font-weight: 900;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.5);
+}
+#v210-master-title-hud.show {
+  display: block;
+}
