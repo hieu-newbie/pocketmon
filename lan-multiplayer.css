@@ -961,3 +961,117 @@
     letter-spacing: 3px;
   }
 }
+
+/* ===== V140: P2P PROXIMITY MENU, DIRECT PVP 3V3 ARENA & POKEMON TRADE ===== */
+.lan-duel-arena-v140 {
+  position: relative;
+  border-radius: 16px;
+  padding: 12px;
+  background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.2), rgba(15, 23, 42, 0.94));
+  border: 1.5px solid rgba(99, 102, 241, 0.6);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.lan-duel-arena-v140.shake-v140 {
+  animation: lanDuelShakeV140 0.18s ease-in-out 2;
+}
+@keyframes lanDuelShakeV140 {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-6px, 3px); }
+  50% { transform: translate(6px, -3px); }
+  75% { transform: translate(-4px, -2px); }
+}
+.lan-duel-vfx-v140 {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.lan-duel-vfx-v140.flash-lua { background: radial-gradient(circle, rgba(249, 115, 22, 0.65), transparent 70%); opacity: 1; }
+.lan-duel-vfx-v140.flash-nuoc { background: radial-gradient(circle, rgba(56, 189, 248, 0.65), transparent 70%); opacity: 1; }
+.lan-duel-vfx-v140.flash-dien { background: radial-gradient(circle, rgba(250, 204, 21, 0.72), transparent 70%); opacity: 1; }
+.lan-duel-vfx-v140.flash-co { background: radial-gradient(circle, rgba(34, 197, 94, 0.62), transparent 70%); opacity: 1; }
+.lan-duel-vfx-v140.flash-default { background: radial-gradient(circle, rgba(248, 250, 252, 0.55), transparent 70%); opacity: 1; }
+
+.lan-duel-vs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lan-duel-card {
+  background: rgba(15, 23, 42, 0.86);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: left;
+}
+.lan-duel-card.me { border-color: rgba(56, 189, 248, 0.72); }
+.lan-duel-card.opp { border-color: rgba(248, 113, 113, 0.72); }
+.lan-duel-card.hit-flash {
+  animation: lanHitShake 0.32s ease;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+}
+.lan-duel-balls {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 12px;
+}
+.lan-duel-hp-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.95);
+  overflow: hidden;
+  margin: 5px 0 3px;
+}
+.lan-duel-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width 0.25s ease;
+}
+.lan-duel-hp-fill.mid { background: linear-gradient(90deg, #eab308, #facc15); }
+.lan-duel-hp-fill.low { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+.lan-trade-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lan-trade-box {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  padding: 9px;
+  text-align: center;
+}
+.lan-trade-box.ready {
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+}
+.lan-trade-picker-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 6px;
+  max-height: 205px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.lan-trade-pick-btn {
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.82);
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 11.5px;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.lan-trade-pick-btn:hover { border-color: #38bdf8; }
+.lan-trade-pick-btn.selected {
+  border-color: #fde047;
+  background: rgba(113, 63, 18, 0.42);
+  box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+}

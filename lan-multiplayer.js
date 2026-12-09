@@ -156,6 +156,12 @@
     pvpTargetId: null,
     pvpTimerInterval: null,
 
+    // V140: Direct Proximity Interaction, PvP 3v3 Duel & P2P Trading
+    interactTarget: null,
+    pendingInvite: null,
+    duel3v3: null,
+    trade: null,
+
     // Lobby 3D preview
     previewRenderer: null,
     previewScene: null,
@@ -1834,6 +1840,27 @@
       hostProcessPvpAction(senderId, msg.action);
       return;
     }
+
+    // V140: Chuyển tiếp gói tin P2P trực tiếp (PvP 3v3 / Trade) & Đồng bộ Đua Xe Cầu Biển
+    if (msg.type === "p2p_direct_relay" && msg.targetId && msg.inner) {
+      const inner = { ...msg.inner, fromId: senderId };
+      if (msg.targetId === myId) {
+        handleDirectP2PPacketV140(senderId, inner);
+      } else {
+        sendToPeer(msg.targetId, { type: "p2p_direct_deliver", fromId: senderId, inner });
+      }
+      return;
+    }
+    if (msg.type === "bridge_race_start") {
+      broadcastToAll({ type: "bridge_race_start", mapId: msg.mapId, dir: msg.dir, starterName: msg.starterName }, senderId);
+      onReceiveBridgeRaceStartV140(msg);
+      return;
+    }
+    if (msg.type === "bridge_race_finish") {
+      broadcastToAll({ type: "bridge_race_finish", name: msg.name, elapsedMs: msg.elapsedMs }, senderId);
+      onReceiveBridgeRaceFinishV140(msg);
+      return;
+    }
   }
 
   function handleMemberDisconnect(peerId) {
@@ -2006,6 +2033,18 @@
     }
     if (msg.type === "pvp_turn_result" && state.phase === "pvp") {
       animatePvpTurnResult(msg.events || [], msg.pvp, msg.winnerInfo);
+      return;
+    }
+    if (msg.type === "p2p_direct_deliver" && msg.inner) {
+      handleDirectP2PPacketV140(msg.fromId || msg.inner.fromId, msg.inner);
+      return;
+    }
+    if (msg.type === "bridge_race_start") {
+      onReceiveBridgeRaceStartV140(msg);
+      return;
+    }
+    if (msg.type === "bridge_race_finish") {
+      onReceiveBridgeRaceFinishV140(msg);
       return;
     }
   }
@@ -2715,6 +2754,10 @@
     state.roomCode = "";
     state.slots = [null, null, null, null];
     state.pvp = null;
+    state.interactTarget = null;
+    state.pendingInvite = null;
+    state.duel3v3 = null;
+    state.trade = null;
     state.lobbyChat = [];
     state.raidLogs = [];
     state.ingameChatOpen = false;
@@ -2833,7 +2876,7 @@
 
   // ==================== GIAO DIỆN HTML INJECTION & RENDER ====================
   function hideAllLanModals() {
-    ["modal-lan-hub", "modal-lan-lobby", "modal-lan-boss", "modal-lan-pvp"].forEach(id => {
+    ["modal-lan-hub", "modal-lan-lobby", "modal-lan-boss", "modal-lan-pvp", "modal-lan-player-menu", "modal-lan-p2p-invite", "modal-lan-duel-3v3", "modal-lan-trade"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.add("an");
     });
@@ -2984,6 +3027,85 @@
           <button type="button" id="btn-lan-pvp-forfeit" class="nut-nguy-hiem" style="width:100%;margin-top:8px;">🚪 Rời Phòng PvP (Về Quầy LAN)</button>
         </div>
       </div>
+
+      <!-- V140: MENU TƯƠNG TÁC GẦN NGƯỜI CHƠI P2P (<= 5M) -->
+      <div id="modal-lan-player-menu" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Tương tác người chơi P2P">
+        <div class="hop-modal modal-layout-v127" style="max-width:420px;">
+          <div class="modal-header">
+            <div class="thanh-keo-modal"></div>
+            <button type="button" id="btn-lan-pmenu-x" class="nut-x-modal" aria-label="Đóng">✕</button>
+            <h2 id="lan-pmenu-title" style="color:#7dd3fc;margin-bottom:4px;">🤝 Tương tác với Người chơi</h2>
+            <div id="lan-pmenu-sub" style="font-size:12px;color:#cbd5e1;">Chọn hoạt động P2P trực tiếp với người chơi này:</div>
+          </div>
+          <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;padding-top:6px;">
+            <div id="lan-pmenu-picker-wrap" class="an"></div>
+            <button type="button" id="btn-lan-invite-duel3v3" class="nut-chinh-lon" style="background:linear-gradient(135deg,#dc2626,#ea580c);">⚔️ Thách Đấu PvP 3v3 (Thưởng Vàng + BP)</button>
+            <button type="button" id="btn-lan-invite-trade" class="nut-chinh-lon" style="background:linear-gradient(135deg,#0284c7,#7c3aed);">🔄 Trao Đổi Pokémon (Trade P2P)</button>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="btn-lan-pmenu-close" class="nut-phu-lon">Đóng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- V140: HỘP THOẠI NHẬN LỜI MỜI PVP 3V3 / TRADE P2P -->
+      <div id="modal-lan-p2p-invite" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Lời mời P2P">
+        <div class="hop-modal modal-layout-v127" style="max-width:400px;">
+          <div class="modal-header">
+            <div class="thanh-keo-modal"></div>
+            <h2 id="lan-p2p-invite-title" style="color:#fde047;margin-bottom:4px;">📨 Lời Mời P2P</h2>
+          </div>
+          <div class="modal-body" id="lan-p2p-invite-body" style="font-size:13px;color:#e2e8f0;text-align:center;padding:8px 4px;"></div>
+          <div class="modal-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="btn-lan-p2p-accept" class="nut-chinh" style="background:linear-gradient(135deg,#059669,#10b981);">✅ Chấp nhận</button>
+            <button type="button" id="btn-lan-p2p-decline" class="nut-nguy-hiem">✖ Từ chối</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- V140: ĐẤU TAY ĐÔI PVP 3V3 TRỰC TIẾP QUA P2P -->
+      <div id="modal-lan-duel-3v3" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Đấu Tay Đôi PvP 3v3">
+        <div class="hop-modal modal-layout-v127" style="max-width:540px;">
+          <div class="modal-header">
+            <div class="thanh-keo-modal"></div>
+            <h2 id="lan-duel-header" style="color:#fca5a5;margin-bottom:2px;">⚔️ Đấu Tay Đôi PvP 3v3</h2>
+            <div id="lan-duel-turn-status" style="font-size:12px;color:#fde047;font-weight:800;">Lượt 1 • Chọn chiêu thức!</div>
+          </div>
+          <div class="modal-body">
+            <div id="lan-duel-arena" class="lan-duel-arena-v140">
+              <div id="lan-duel-vfx" class="lan-duel-vfx-v140"></div>
+              <div id="lan-duel-vs-grid" class="lan-duel-vs-grid"></div>
+            </div>
+            <div id="lan-duel-log" class="lan-pvp-log"></div>
+            <div id="lan-duel-moves" class="lan-moves-grid"></div>
+            <div id="lan-duel-switch-row" class="lan-pvp-switch-row"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" id="btn-lan-duel-exit" class="nut-phu-lon">🚪 Rời Trận Đấu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- V140: GIAO DIỆN TRAO ĐỔI POKÉMON TRỰC TIẾP P2P -->
+      <div id="modal-lan-trade" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Trao Đổi Pokémon P2P">
+        <div class="hop-modal modal-layout-v127" style="max-width:540px;">
+          <div class="modal-header">
+            <div class="thanh-keo-modal"></div>
+            <button type="button" id="btn-lan-trade-x" class="nut-x-modal" aria-label="Đóng">✕</button>
+            <h2 id="lan-trade-title" style="color:#7dd3fc;margin-bottom:2px;">🔄 Trao Đổi Pokémon P2P</h2>
+            <div style="font-size:11.5px;color:#cbd5e1;">Chọn 1 Pokémon từ Đội hình hoặc Kho PC để hoán đổi trực tiếp &amp; tự cập nhật Sổ Quái!</div>
+          </div>
+          <div class="modal-body">
+            <div id="lan-trade-preview" class="lan-trade-preview-grid"></div>
+            <div style="font-size:12px;font-weight:800;color:#bae6fd;margin-bottom:6px;">📦 Chọn Pokémon của bạn để trao đổi:</div>
+            <div id="lan-trade-picker" class="lan-trade-picker-list"></div>
+          </div>
+          <div class="modal-footer" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="btn-lan-trade-confirm" class="nut-chinh" style="background:linear-gradient(135deg,#059669,#10b981);" disabled>✅ Xác nhận Trao Đổi</button>
+            <button type="button" id="btn-lan-trade-cancel" class="nut-phu-lon">✖ Hủy bỏ</button>
+          </div>
+        </div>
+      </div>
     `;
     document.body.insertAdjacentHTML("beforeend", modalsHtml);
 
@@ -2995,6 +3117,7 @@
           <div class="lan-hud-bar">
             <div id="lan-hud-room-info" class="lan-hud-room">🌐 LAN #0000 • 2/4</div>
             <div class="lan-hud-actions">
+              <button type="button" id="btn-lan-hud-interact" class="lan-mini-btn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);border-color:#7dd3fc;">🤝 PvP/Trade</button>
               <button type="button" id="btn-lan-hud-chat" class="lan-mini-btn">💬</button>
               <button type="button" id="btn-lan-hud-boss" class="lan-mini-btn boss">👹 Boss</button>
               <button type="button" id="btn-lan-hud-leave" class="lan-mini-btn danger">🚪 Rời</button>
@@ -3227,6 +3350,28 @@
       });
       enterPvpSession(pvpData);
     };
+
+    // V140: HUD Quick Interact & Proximity PvP 3v3 / Trade bindings
+    const bHudInteract = document.getElementById("btn-lan-hud-interact");
+    if (bHudInteract) bHudInteract.onclick = () => {
+      safeSfx("bam_nut");
+      openNearestOrFirstPlayerMenuV140();
+    };
+    const closePMenu = () => {
+      safeSfx("bam_nut");
+      document.getElementById("modal-lan-player-menu")?.classList.add("an");
+      if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do" && typeof batVongLap3D === "function") batVongLap3D();
+    };
+    document.getElementById("btn-lan-pmenu-x")?.addEventListener("click", closePMenu);
+    document.getElementById("btn-lan-pmenu-close")?.addEventListener("click", closePMenu);
+    document.getElementById("btn-lan-invite-duel3v3")?.addEventListener("click", () => sendP2PInviteV140("duel3v3"));
+    document.getElementById("btn-lan-invite-trade")?.addEventListener("click", () => sendP2PInviteV140("trade"));
+    document.getElementById("btn-lan-p2p-accept")?.addEventListener("click", () => respondP2PInviteV140(true));
+    document.getElementById("btn-lan-p2p-decline")?.addEventListener("click", () => respondP2PInviteV140(false));
+    document.getElementById("btn-lan-duel-exit")?.addEventListener("click", () => closeDuel3v3ModalV140(true));
+    document.getElementById("btn-lan-trade-x")?.addEventListener("click", () => closeTradeModalV140(true));
+    document.getElementById("btn-lan-trade-cancel")?.addEventListener("click", () => closeTradeModalV140(true));
+    document.getElementById("btn-lan-trade-confirm")?.addEventListener("click", () => confirmMyTradeOfferV140());
   }
 
   function toggleIngameChat(forceState) {
@@ -3769,6 +3914,687 @@
     }
   }
 
+  // ==================== V140: P2P PROXIMITY PVP 3V3, POKÉMON TRADING & BRIDGE RACE SYNC ====================
+  function sendDirectOrRelayV140(targetId, inner) {
+    if (!targetId || !inner) return;
+    if (state.isHost) {
+      sendToPeer(targetId, { type: "p2p_direct_deliver", fromId: myId, inner: { ...inner, fromId: myId } });
+    } else {
+      sendToHost({ type: "p2p_direct_relay", targetId: targetId, inner: { ...inner, fromId: myId } });
+    }
+  }
+
+  function snapshotMonV140(q) {
+    if (!q || !q.id) return null;
+    const base = (typeof DU_LIEU_QUAI !== "undefined" && DU_LIEU_QUAI[q.id]) ? DU_LIEU_QUAI[q.id] : null;
+    const moves = (Array.isArray(q.chieu) && q.chieu.length) ? q.chieu.slice(0, 4) : (base && base.chieuCoBan ? base.chieuCoBan.slice(0, 4) : ["dam_manh"]);
+    return {
+      id: q.id,
+      ten: q.ten || (base ? base.ten : q.id),
+      he: q.he || (base ? base.he : "thuong"),
+      cap: Math.max(1, Math.floor(Number(q.cap) || 1)),
+      isShiny: Boolean(q.laAnhKim || q.isShiny),
+      hpMax: Math.max(20, Math.floor(Number(q.hpToiDa) || 60)),
+      hp: Math.max(1, Math.floor(Number(q.hpToiDa) || 60)),
+      tc: Math.max(10, Math.floor(Number(q.tanCong) || 20)),
+      pt: Math.max(8, Math.floor(Number(q.phongThu) || 16)),
+      td: Math.max(8, Math.floor(Number(q.tocDo) || 16)),
+      chieu: moves,
+      nature: q.nature || "can_bang",
+      ivs: q.ivs ? { ...q.ivs } : { hp: 15, tc: 15, pt: 15, td: 15 },
+      isAwakened: Boolean(q.isAwakened)
+    };
+  }
+
+  function buildMy3v3TeamV140() {
+    const raw = (typeof TRANG_THAI !== "undefined" && Array.isArray(TRANG_THAI.doiHinh))
+      ? TRANG_THAI.doiHinh.filter(q => q && !q.isEgg).slice(0, 3)
+      : [];
+    const team = raw.map(snapshotMonV140).filter(Boolean);
+    if (team.length === 0) {
+      team.push({ id: "ho_lua", ten: "Hổ Lửa", he: "lua", cap: 5, isShiny: false, hpMax: 72, hp: 72, tc: 24, pt: 18, td: 20, chieu: ["phun_lua", "cao_manh"] });
+    }
+    return team;
+  }
+
+  function getTargetPeerInfoV140(targetId) {
+    const sl = state.slots.find(s => s && s.id === targetId);
+    if (sl) return sl;
+    const ent = state.remoteEntities.get(targetId);
+    return ent ? (ent.member || { id: targetId, name: "Người chơi", isAI: false, team: [] }) : null;
+  }
+
+  function openPlayerMenuV140(targetMember) {
+    if (!targetMember || !targetMember.id) return;
+    injectLanDom();
+    state.interactTarget = targetMember;
+    if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
+    const title = document.getElementById("lan-pmenu-title");
+    const sub = document.getElementById("lan-pmenu-sub");
+    const pickerWrap = document.getElementById("lan-pmenu-picker-wrap");
+    const name = targetMember.trainerName || targetMember.name || "Người chơi";
+    if (title) title.textContent = `🤝 Tương tác với ${name}`;
+    if (sub) sub.textContent = targetMember.isAI
+      ? "🤖 Đồng đội AI sẵn sàng nhận Thách Đấu PvP 3v3 & Trao Đổi Pokémon ngay lập tức!"
+      : "🌐 Gửi lời mời trực tiếp qua WebRTC P2P tới người chơi này:";
+    if (pickerWrap) {
+      const others = state.slots.filter(s => s && s.id !== myId);
+      if (others.length > 1) {
+        pickerWrap.classList.remove("an");
+        pickerWrap.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">` + others.map(o => `
+          <button type="button" class="lan-mini-btn" data-pick-peer="${escHtml(o.id)}" style="${o.id === targetMember.id ? "border-color:#fde047;color:#fde047;" : ""}">
+            ${o.isAI ? "🤖 " : "🎮 "}${escHtml(o.trainerName || o.name)}
+          </button>
+        `).join("") + `</div>`;
+        pickerWrap.querySelectorAll("[data-pick-peer]").forEach(b => {
+          b.onclick = () => {
+            const p = getTargetPeerInfoV140(b.getAttribute("data-pick-peer"));
+            if (p) openPlayerMenuV140(p);
+          };
+        });
+      } else {
+        pickerWrap.classList.add("an");
+      }
+    }
+    document.getElementById("modal-lan-player-menu")?.classList.remove("an");
+  }
+
+  function openNearestOrFirstPlayerMenuV140() {
+    if (state.phase !== "coop") {
+      safeToast("🌐 Hãy vào Phòng Chơi Chung (Chế độ Hợp Cảnh) để tương tác PvP 3v3 & Trao Đổi!");
+      return;
+    }
+    let best = null, bestD = Infinity;
+    const px = (typeof TRANG_THAI !== "undefined" && TRANG_THAI.viTri3D) ? TRANG_THAI.viTri3D.x : 0;
+    const pz = (typeof TRANG_THAI !== "undefined" && TRANG_THAI.viTri3D) ? TRANG_THAI.viTri3D.z : 0;
+    state.remoteEntities.forEach(ent => {
+      if (!ent || !ent.member) return;
+      const d = Math.hypot((ent.x || 0) - px, (ent.z || 0) - pz);
+      if (d < bestD) { bestD = d; best = ent.member; }
+    });
+    if (!best) best = state.slots.find(s => s && s.id !== myId) || null;
+    if (!best) {
+      safeToast("📡 Chưa có người chơi hoặc đồng đội nào khác trong phòng!");
+      return;
+    }
+    openPlayerMenuV140(best);
+  }
+
+  function sendP2PInviteV140(kind) {
+    const target = state.interactTarget;
+    if (!target || !target.id) return;
+    document.getElementById("modal-lan-player-menu")?.classList.add("an");
+    const myProf = buildMyProfile();
+    const myName = myProf.trainerName || myProf.name || "Huấn luyện viên";
+    safeSfx("bam_nut");
+
+    if (target.isAI) {
+      if (kind === "duel3v3") {
+        const oppTeam = (Array.isArray(target.team) && target.team.length ? target.team : buildMy3v3TeamV140())
+          .slice(0, 3).map(snapshotMonV140).filter(Boolean);
+        startDuel3v3SessionV140(target.id, target.trainerName || target.name, true, buildMy3v3TeamV140(), oppTeam, true);
+      } else {
+        const aiPool = (Array.isArray(target.team) && target.team.length ? target.team : [{ id: "cao_dien", ten: "Cáo Điện", cap: 12, he: "dien" }]);
+        const aiMon = snapshotMonV140(aiPool[Math.floor(Math.random() * aiPool.length)]);
+        startTradeSessionV140(target.id, target.trainerName || target.name, true, aiMon);
+      }
+      return;
+    }
+
+    const packet = {
+      kind: kind === "duel3v3" ? "duel3v3_invite" : "trade_invite",
+      fromName: myName,
+      team: kind === "duel3v3" ? buildMy3v3TeamV140() : undefined
+    };
+    sendDirectOrRelayV140(target.id, packet);
+    safeToast(kind === "duel3v3"
+      ? `⚔️ Đã gửi lời mời Đấu PvP 3v3 tới ${target.trainerName || target.name}!`
+      : `🔄 Đã gửi lời mời Trao Đổi Pokémon tới ${target.trainerName || target.name}!`);
+    if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do" && typeof batVongLap3D === "function") batVongLap3D();
+  }
+
+  function respondP2PInviteV140(accepted) {
+    const inv = state.pendingInvite;
+    state.pendingInvite = null;
+    document.getElementById("modal-lan-p2p-invite")?.classList.add("an");
+    if (!inv) return;
+    const myProf = buildMyProfile();
+    const myName = myProf.trainerName || myProf.name || "Huấn luyện viên";
+    if (!accepted) {
+      safeSfx("bam_nut");
+      sendDirectOrRelayV140(inv.fromId, { kind: inv.type === "duel3v3" ? "duel3v3_decline" : "trade_decline", fromName: myName });
+      if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do" && typeof batVongLap3D === "function") batVongLap3D();
+      return;
+    }
+    safeSfx("ting");
+    if (inv.type === "duel3v3") {
+      const myTeam = buildMy3v3TeamV140();
+      sendDirectOrRelayV140(inv.fromId, { kind: "duel3v3_accept", fromName: myName, team: myTeam });
+      startDuel3v3SessionV140(inv.fromId, inv.fromName, false, myTeam, inv.team || buildMy3v3TeamV140(), false);
+    } else {
+      sendDirectOrRelayV140(inv.fromId, { kind: "trade_accept", fromName: myName });
+      startTradeSessionV140(inv.fromId, inv.fromName, false, null);
+    }
+  }
+
+  function startDuel3v3SessionV140(oppId, oppName, isAI, myTeam, oppTeam, amAuthority) {
+    injectLanDom();
+    if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
+    state.duel3v3 = {
+      oppId: oppId,
+      oppName: oppName || "Đối thủ",
+      isAI: Boolean(isAI),
+      amAuthority: Boolean(amAuthority),
+      turn: 1,
+      myTeam: myTeam.slice(0, 3).map(m => ({ ...m, hp: m.hpMax })),
+      oppTeam: oppTeam.slice(0, 3).map(m => ({ ...m, hp: m.hpMax })),
+      myIdx: 0,
+      oppIdx: 0,
+      myAction: null,
+      oppAction: null,
+      finished: false,
+      logs: [`⚔️ Trận Đấu Tay Đôi PvP 3v3 với ${oppName || "Đối thủ"} bắt đầu!`]
+    };
+    if (typeof window.AudioEngine !== "undefined" && window.AudioEngine.playBgm) {
+      window.AudioEngine.playBgm("battle_pvp");
+    }
+    document.getElementById("modal-lan-duel-3v3")?.classList.remove("an");
+    renderDuel3v3ModalV140();
+  }
+
+  function calcDuelDamageV140(atkMon, defMon, moveId) {
+    const mv = (typeof DU_LIEU_CHIEU !== "undefined" && DU_LIEU_CHIEU[moveId]) ? DU_LIEU_CHIEU[moveId] : { ten: "Tấn công", he: atkMon.he || "thuong", sucManh: 45 };
+    const heSo = (typeof tinhHeSoKhacHe === "function") ? tinhHeSoKhacHe(mv.he, defMon.he) : 1.0;
+    const isCrit = Math.random() < 0.14;
+    const stab = (mv.he === atkMon.he) ? 1.15 : 1.0;
+    const base = Math.max(8, ((mv.sucManh || 45) * (atkMon.tc / Math.max(10, defMon.pt))) * 0.48);
+    const dmg = Math.max(4, Math.round(base * heSo * stab * (isCrit ? 1.5 : 1.0) * (0.92 + Math.random() * 0.16)));
+    return { dmg, heSo, isCrit, moveName: mv.ten || moveId, moveType: mv.he || "thuong" };
+  }
+
+  function triggerDuelVfxV140(moveType, hitSide) {
+    const arena = document.getElementById("lan-duel-arena");
+    const vfx = document.getElementById("lan-duel-vfx");
+    if (arena) {
+      arena.classList.remove("shake-v140");
+      void arena.offsetWidth;
+      arena.classList.add("shake-v140");
+      setTimeout(() => arena.classList.remove("shake-v140"), 360);
+    }
+    if (vfx) {
+      const cls = ["lua", "nuoc", "dien", "co"].includes(moveType) ? ("flash-" + moveType) : "flash-default";
+      vfx.className = "lan-duel-vfx-v140 " + cls;
+      setTimeout(() => { if (vfx) vfx.className = "lan-duel-vfx-v140"; }, 280);
+    }
+    const card = document.getElementById(hitSide === "opp" ? "lan-duel-card-opp" : "lan-duel-card-me");
+    if (card) {
+      card.classList.remove("hit-flash");
+      void card.offsetWidth;
+      card.classList.add("hit-flash");
+      setTimeout(() => card.classList.remove("hit-flash"), 340);
+    }
+    if (typeof window.AudioEngine !== "undefined" && typeof window.AudioEngine.playMoveSFX === "function") {
+      window.AudioEngine.playMoveSFX(moveType || "thuong", "pvp_" + (moveType || "thuong"));
+    } else {
+      safeSfx("danh_thuong");
+    }
+  }
+
+  function pickAiDuelActionV140(d) {
+    const oppMon = d.oppTeam[d.oppIdx];
+    const moves = (oppMon && Array.isArray(oppMon.chieu) && oppMon.chieu.length) ? oppMon.chieu : ["dam_manh"];
+    return { kind: "move", moveId: moves[Math.floor(Math.random() * moves.length)] };
+  }
+
+  function submitMyDuelActionV140(action) {
+    const d = state.duel3v3;
+    if (!d || d.finished || d.myAction) return;
+    d.myAction = action;
+    safeSfx("bam_nut");
+    if (d.isAI) {
+      d.oppAction = pickAiDuelActionV140(d);
+      resolveDuel3v3TurnV140();
+      return;
+    }
+    sendDirectOrRelayV140(d.oppId, { kind: "duel3v3_action", action: action });
+    renderDuel3v3ModalV140();
+    if (d.amAuthority && d.oppAction) {
+      resolveDuel3v3TurnV140();
+    }
+  }
+
+  function resolveDuel3v3TurnV140() {
+    const d = state.duel3v3;
+    if (!d || d.finished || !d.myAction || !d.oppAction) return;
+    const events = [];
+    const applySwitch = (side, idx) => {
+      const team = side === "me" ? d.myTeam : d.oppTeam;
+      if (team[idx] && team[idx].hp > 0) {
+        if (side === "me") d.myIdx = idx; else d.oppIdx = idx;
+        events.push({ text: `🔄 ${side === "me" ? "Bạn" : d.oppName} đổi sang ${team[idx].ten}!`, type: "thuong", hit: null });
+      }
+    };
+    if (d.myAction.kind === "switch") applySwitch("me", d.myAction.idx);
+    if (d.oppAction.kind === "switch") applySwitch("opp", d.oppAction.idx);
+
+    const order = [];
+    if (d.myAction.kind === "move") order.push("me");
+    if (d.oppAction.kind === "move") order.push("opp");
+    if (order.length === 2) {
+      const sMe = (d.myTeam[d.myIdx] && d.myTeam[d.myIdx].td) || 15;
+      const sOp = (d.oppTeam[d.oppIdx] && d.oppTeam[d.oppIdx].td) || 15;
+      if (sOp > sMe || (sOp === sMe && Math.random() < 0.5)) order.reverse();
+    }
+
+    order.forEach(side => {
+      const atk = side === "me" ? d.myTeam[d.myIdx] : d.oppTeam[d.oppIdx];
+      const def = side === "me" ? d.oppTeam[d.oppIdx] : d.myTeam[d.myIdx];
+      if (!atk || !def || atk.hp <= 0 || def.hp <= 0) return;
+      const mvId = side === "me" ? d.myAction.moveId : d.oppAction.moveId;
+      const res = calcDuelDamageV140(atk, def, mvId);
+      def.hp = Math.max(0, def.hp - res.dmg);
+      const effTxt = res.heSo > 1.05 ? " 🔥 Khắc hệ!" : (res.heSo < 0.95 ? " 🛡️ Giảm ST" : "");
+      const critTxt = res.isCrit ? " 💥 CHÍ MẠNG!" : "";
+      events.push({
+        text: `${side === "me" ? "⚡ " : "🔺 "}${atk.ten} dùng ${res.moveName} gây ${res.dmg} ST lên ${def.ten}!${effTxt}${critTxt}`,
+        type: res.moveType,
+        hit: side === "me" ? "opp" : "me"
+      });
+      if (def.hp <= 0) {
+        events.push({ text: `💫 ${def.ten} đã gục ngã!`, type: "thuong", hit: side === "me" ? "opp" : "me" });
+        const defTeam = side === "me" ? d.oppTeam : d.myTeam;
+        const nextIdx = defTeam.findIndex(m => m.hp > 0);
+        if (nextIdx >= 0) {
+          if (side === "me") d.oppIdx = nextIdx; else d.myIdx = nextIdx;
+          events.push({ text: `➡️ ${side === "me" ? d.oppName : "Bạn"} tung ${defTeam[nextIdx].ten} ra sân!`, type: "thuong", hit: null });
+        }
+      }
+    });
+
+    const myAlive = d.myTeam.some(m => m.hp > 0);
+    const oppAlive = d.oppTeam.some(m => m.hp > 0);
+    let winner = null;
+    if (!oppAlive) winner = "me";
+    else if (!myAlive) winner = "opp";
+
+    d.turn += 1;
+    d.myAction = null;
+    d.oppAction = null;
+
+    if (!d.isAI) {
+      // Đồng bộ kết quả lượt (lật góc nhìn cho đối phương)
+      sendDirectOrRelayV140(d.oppId, {
+        kind: "duel3v3_turn_sync",
+        turn: d.turn,
+        myTeam: d.oppTeam,
+        oppTeam: d.myTeam,
+        myIdx: d.oppIdx,
+        oppIdx: d.myIdx,
+        events: events.map(e => ({ ...e, hit: e.hit === "me" ? "opp" : (e.hit === "opp" ? "me" : null) })),
+        winner: winner === "me" ? "opp" : (winner === "opp" ? "me" : null)
+      });
+    }
+    applyDuelTurnPresentationV140(events, winner);
+  }
+
+  function applyDuelTurnPresentationV140(events, winner) {
+    const d = state.duel3v3;
+    if (!d) return;
+    events.forEach((ev, idx) => {
+      d.logs.push(ev.text);
+      if (ev.hit) {
+        setTimeout(() => triggerDuelVfxV140(ev.type, ev.hit), idx * 140);
+      }
+    });
+    if (d.logs.length > 24) d.logs = d.logs.slice(-24);
+    if (winner) {
+      d.finished = true;
+      if (winner === "me") {
+        d.logs.push("🏆 CHIẾN THẮNG PvP 3v3! Nhận +450 🪙 Vàng & +80 🏅 BP!");
+        if (typeof TRANG_THAI !== "undefined") {
+          TRANG_THAI.vang = (TRANG_THAI.vang || 0) + 450;
+          TRANG_THAI.battlePoints = (TRANG_THAI.battlePoints || 0) + 80;
+          if (TRANG_THAI.thongKe) TRANG_THAI.thongKe.pvpWins = (TRANG_THAI.thongKe.pvpWins || 0) + 1;
+          if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+          if (typeof capNhatMoHinhNhaCuaToi3D === "function") capNhatMoHinhNhaCuaToi3D();
+        }
+        if (typeof window.AudioEngine !== "undefined" && window.AudioEngine.playVictoryFanfare) window.AudioEngine.playVictoryFanfare();
+        safeSave("pvp_3v3_win");
+        safeToast("🏆 Thắng Đấu Tay Đôi PvP 3v3! +450 Vàng & +80 BP!");
+      } else {
+        d.logs.push(`💔 Bạn đã thua trước ${d.oppName}! Hãy luyện cấp thêm và tái đấu!`);
+        safeSfx("bat_that_bai");
+      }
+    }
+    renderDuel3v3ModalV140();
+  }
+
+  function renderDuel3v3ModalV140() {
+    const d = state.duel3v3;
+    if (!d) return;
+    const elH = document.getElementById("lan-duel-header");
+    const elSt = document.getElementById("lan-duel-turn-status");
+    const elGrid = document.getElementById("lan-duel-vs-grid");
+    const elLog = document.getElementById("lan-duel-log");
+    const elMoves = document.getElementById("lan-duel-moves");
+    const elSw = document.getElementById("lan-duel-switch-row");
+
+    if (elH) elH.textContent = `⚔️ PvP 3v3: Bạn vs ${d.oppName}`;
+    if (elSt) elSt.textContent = d.finished
+      ? "🏁 Trận đấu đã kết thúc!"
+      : (d.myAction ? `⏳ Đã chọn lệnh — đang chờ ${d.oppName}...` : `⚡ Lượt ${d.turn} • Chọn chiêu thức hoặc đổi Pokémon!`);
+
+    const renderCard = (side, label, team, activeIdx) => {
+      const m = team[activeIdx] || team[0];
+      const pct = m ? Math.max(0, Math.min(100, Math.round((m.hp / Math.max(1, m.hpMax)) * 100))) : 0;
+      const hpCls = pct <= 25 ? "low" : (pct <= 55 ? "mid" : "");
+      const balls = team.map(x => x.hp > 0 ? "🔴" : "⚫").join("");
+      return `
+        <div id="lan-duel-card-${side}" class="lan-duel-card ${side}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <span style="font-size:11px;font-weight:800;color:${side === "me" ? "#7dd3fc" : "#fca5a5"};">${escHtml(label)}</span>
+            <span class="lan-duel-balls">${balls}</span>
+          </div>
+          <div style="font-size:14px;font-weight:900;color:#fff;margin-top:3px;">${m && m.isShiny ? "✨ " : ""}${escHtml(m ? m.ten : "---")} <span style="font-size:11px;color:#fde047;">Lv.${m ? m.cap : 1}</span></div>
+          <div class="lan-duel-hp-track"><div class="lan-duel-hp-fill ${hpCls}" style="width:${pct}%;"></div></div>
+          <div style="font-size:10.5px;color:#cbd5e1;font-weight:700;">HP: ${m ? m.hp : 0}/${m ? m.hpMax : 0} • Hệ: ${escHtml(m ? m.he : "")}</div>
+        </div>
+      `;
+    };
+    if (elGrid) {
+      elGrid.innerHTML = renderCard("me", "Bạn", d.myTeam, d.myIdx) + renderCard("opp", d.oppName, d.oppTeam, d.oppIdx);
+    }
+    if (elLog) {
+      elLog.innerHTML = d.logs.slice(-6).map(l => `<div>${escHtml(l)}</div>`).join("");
+      elLog.scrollTop = elLog.scrollHeight;
+    }
+    if (elMoves) {
+      elMoves.innerHTML = "";
+      const myMon = d.myTeam[d.myIdx];
+      const typeBg = { lua: "#c2410c", nuoc: "#0369a1", co: "#15803d", dien: "#a16207", dat: "#78350f", thuong: "#475569" };
+      if (!d.finished && myMon && myMon.hp > 0) {
+        (myMon.chieu || ["dam_manh"]).slice(0, 4).forEach(mvId => {
+          const mv = (typeof DU_LIEU_CHIEU !== "undefined" && DU_LIEU_CHIEU[mvId]) ? DU_LIEU_CHIEU[mvId] : { ten: mvId, he: "thuong", sucManh: 45 };
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lan-move-btn";
+          btn.style.background = typeBg[mv.he] || "#334155";
+          btn.disabled = Boolean(d.myAction);
+          btn.innerHTML = `<span>${escHtml(mv.ten)}</span><span style="font-size:10px;opacity:0.88;">Hệ ${escHtml(mv.he)} • SM ${mv.sucManh || 45}</span>`;
+          btn.onclick = () => submitMyDuelActionV140({ kind: "move", moveId: mvId });
+          elMoves.appendChild(btn);
+        });
+      }
+    }
+    if (elSw) {
+      elSw.innerHTML = "";
+      if (!d.finished) {
+        d.myTeam.forEach((m, idx) => {
+          const pill = document.createElement("button");
+          pill.type = "button";
+          pill.className = "lan-pvp-switch-pill" + (idx === d.myIdx ? " active" : "");
+          pill.disabled = idx === d.myIdx || m.hp <= 0 || Boolean(d.myAction);
+          pill.textContent = `🔄 ${m.ten} (${m.hp}/${m.hpMax})`;
+          pill.onclick = () => submitMyDuelActionV140({ kind: "switch", idx: idx });
+          elSw.appendChild(pill);
+        });
+      }
+    }
+  }
+
+  function closeDuel3v3ModalV140(notifyPeer) {
+    const d = state.duel3v3;
+    if (d && notifyPeer && !d.isAI && !d.finished) {
+      sendDirectOrRelayV140(d.oppId, { kind: "duel3v3_forfeit" });
+    }
+    state.duel3v3 = null;
+    document.getElementById("modal-lan-duel-3v3")?.classList.add("an");
+    if (typeof window.batNhacNenBanDo === "function") window.batNhacNenBanDo();
+    if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do" && typeof batVongLap3D === "function") batVongLap3D();
+  }
+
+  // ===== TRAO ĐỔI POKÉMON TRỰC TIẾP P2P (TRADE) =====
+  function startTradeSessionV140(oppId, oppName, isAI, aiPreOffer) {
+    injectLanDom();
+    if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
+    state.trade = {
+      oppId: oppId,
+      oppName: oppName || "Bạn chơi",
+      isAI: Boolean(isAI),
+      myPick: null,      // { source: "party"|"pc", index: number, snap: {...} }
+      oppOffer: aiPreOffer || null,
+      myConfirmed: false,
+      oppConfirmed: false,
+      completed: false
+    };
+    document.getElementById("modal-lan-trade")?.classList.remove("an");
+    renderTradeModalV140();
+  }
+
+  function selectMyTradeMonV140(source, index) {
+    const tr = state.trade;
+    if (!tr || tr.completed) return;
+    const arr = source === "party" ? TRANG_THAI.doiHinh : TRANG_THAI.pcStorage;
+    const q = arr && arr[index];
+    if (!q || q.isEgg) return;
+    tr.myPick = { source, index, snap: snapshotMonV140(q) };
+    tr.myConfirmed = false;
+    tr.oppConfirmed = false;
+    safeSfx("bam_nut");
+    if (!tr.isAI) {
+      sendDirectOrRelayV140(tr.oppId, { kind: "trade_offer", offer: tr.myPick.snap });
+    }
+    renderTradeModalV140();
+  }
+
+  function confirmMyTradeOfferV140() {
+    const tr = state.trade;
+    if (!tr || tr.completed || !tr.myPick || !tr.oppOffer) return;
+    tr.myConfirmed = true;
+    safeSfx("ting");
+    if (tr.isAI) {
+      tr.oppConfirmed = true;
+      executeLocalTradeSwapV140();
+      return;
+    }
+    sendDirectOrRelayV140(tr.oppId, { kind: "trade_confirm", offer: tr.myPick.snap });
+    renderTradeModalV140();
+    if (tr.myConfirmed && tr.oppConfirmed) {
+      executeLocalTradeSwapV140();
+    }
+  }
+
+  function executeLocalTradeSwapV140() {
+    const tr = state.trade;
+    if (!tr || tr.completed || !tr.myPick || !tr.oppOffer) return;
+    tr.completed = true;
+    const srcArr = tr.myPick.source === "party" ? TRANG_THAI.doiHinh : TRANG_THAI.pcStorage;
+    const receivedSnap = tr.oppOffer;
+    let newMon = null;
+    if (typeof taoQuai === "function" && DU_LIEU_QUAI && DU_LIEU_QUAI[receivedSnap.id]) {
+      newMon = taoQuai(receivedSnap.id, Math.max(1, receivedSnap.cap || 1), Boolean(receivedSnap.isShiny));
+      if (receivedSnap.nature && typeof DU_LIEU_TINH_CACH !== "undefined" && DU_LIEU_TINH_CACH[receivedSnap.nature]) newMon.nature = receivedSnap.nature;
+      if (receivedSnap.ivs) newMon.ivs = { ...receivedSnap.ivs };
+      newMon.isAwakened = Boolean(receivedSnap.isAwakened);
+      if (typeof capNhatChiSoTheoCap === "function") capNhatChiSoTheoCap(newMon, true);
+      newMon.hpHienTai = newMon.hpToiDa;
+    }
+    if (srcArr && srcArr[tr.myPick.index] && newMon) {
+      srcArr.splice(tr.myPick.index, 1, newMon);
+      if (typeof ghiNhanSoQuai === "function") ghiNhanSoQuai(newMon.id, true);
+      if (newMon.laAnhKim && TRANG_THAI.soSuuTap && Array.isArray(TRANG_THAI.soSuuTap.anhKim) && !TRANG_THAI.soSuuTap.anhKim.includes(newMon.id)) {
+        TRANG_THAI.soSuuTap.anhKim.push(newMon.id);
+      }
+      if (TRANG_THAI.thongKe) TRANG_THAI.thongKe.tradesDone = (TRANG_THAI.thongKe.tradesDone || 0) + 1;
+      if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+      if (typeof capNhatQuaiDiTheo3D === "function") capNhatQuaiDiTheo3D();
+      if (typeof capNhatMoHinhNhaCuaToi3D === "function") capNhatMoHinhNhaCuaToi3D();
+      if (typeof StorageManager !== "undefined" && StorageManager.save) StorageManager.save("p2p_trade");
+      else safeSave("p2p_trade");
+      safeSfx(newMon.laAnhKim ? "shiny_sparkle" : "len_cap");
+      safeToast(`🎉 Trao đổi thành công! Đã nhận ${newMon.laAnhKim ? "✨ " : ""}${newMon.ten} (Lv.${newMon.cap}) & cập nhật Sổ Quái!`);
+    }
+    closeTradeModalV140(false);
+  }
+
+  function renderTradeModalV140() {
+    const tr = state.trade;
+    if (!tr) return;
+    const title = document.getElementById("lan-trade-title");
+    const prev = document.getElementById("lan-trade-preview");
+    const picker = document.getElementById("lan-trade-picker");
+    const btnOk = document.getElementById("btn-lan-trade-confirm");
+    if (title) title.textContent = `🔄 Trao Đổi Pokémon với ${tr.oppName}`;
+    if (prev) {
+      const box = (label, snap, confirmed) => `
+        <div class="lan-trade-box ${confirmed ? "ready" : ""}">
+          <div style="font-size:11px;font-weight:800;color:#7dd3fc;">${escHtml(label)}</div>
+          <div style="font-size:14px;font-weight:900;color:#fff;margin:5px 0 3px;">
+            ${snap ? `${snap.isShiny ? "✨ " : ""}${escHtml(snap.ten)}` : "<span style='color:#64748b;'>Chưa chọn...</span>"}
+          </div>
+          <div style="font-size:11px;color:#cbd5e1;">${snap ? `Lv.${snap.cap} • Hệ ${escHtml(snap.he)}` : "Đang chờ chọn Pokémon"}</div>
+          <div style="font-size:11px;font-weight:800;margin-top:5px;color:${confirmed ? "#4ade80" : "#fde047"};">${confirmed ? "✅ Đã xác nhận" : "⏳ Chưa xác nhận"}</div>
+        </div>
+      `;
+      prev.innerHTML = box("Của bạn", tr.myPick ? tr.myPick.snap : null, tr.myConfirmed) + box(tr.oppName, tr.oppOffer, tr.oppConfirmed);
+    }
+    if (picker) {
+      picker.innerHTML = "";
+      const entries = [];
+      (TRANG_THAI.doiHinh || []).forEach((q, idx) => { if (q && !q.isEgg) entries.push({ source: "party", index: idx, q }); });
+      (TRANG_THAI.pcStorage || []).forEach((q, idx) => { if (q && !q.isEgg) entries.push({ source: "pc", index: idx, q }); });
+      entries.forEach(item => {
+        const isSel = tr.myPick && tr.myPick.source === item.source && tr.myPick.index === item.index;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "lan-trade-pick-btn" + (isSel ? " selected" : "");
+        b.innerHTML = `<div style="font-weight:800;">${item.q.laAnhKim ? "✨ " : ""}${escHtml(item.q.ten)}</div><div style="font-size:10px;color:#cbd5e1;">Lv.${item.q.cap} • ${item.source === "party" ? "Đội hình" : "Kho PC"}</div>`;
+        b.onclick = () => selectMyTradeMonV140(item.source, item.index);
+        picker.appendChild(b);
+      });
+    }
+    if (btnOk) {
+      btnOk.disabled = !(tr.myPick && tr.oppOffer && !tr.myConfirmed);
+      btnOk.textContent = tr.myConfirmed ? "⏳ Chờ đối phương xác nhận..." : "✅ Xác nhận Trao Đổi";
+    }
+  }
+
+  function closeTradeModalV140(notifyPeer) {
+    const tr = state.trade;
+    if (tr && notifyPeer && !tr.isAI && !tr.completed) {
+      sendDirectOrRelayV140(tr.oppId, { kind: "trade_cancel" });
+    }
+    state.trade = null;
+    document.getElementById("modal-lan-trade")?.classList.add("an");
+    if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "ban_do" && typeof batVongLap3D === "function") batVongLap3D();
+  }
+
+  function handleDirectP2PPacketV140(fromId, pkt) {
+    if (!pkt || !pkt.kind) return;
+    if (pkt.kind === "duel3v3_invite" || pkt.kind === "trade_invite") {
+      injectLanDom();
+      state.pendingInvite = {
+        type: pkt.kind === "duel3v3_invite" ? "duel3v3" : "trade",
+        fromId: fromId,
+        fromName: pkt.fromName || "Người chơi",
+        team: pkt.team || null
+      };
+      if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
+      const tEl = document.getElementById("lan-p2p-invite-title");
+      const bEl = document.getElementById("lan-p2p-invite-body");
+      if (tEl) tEl.textContent = state.pendingInvite.type === "duel3v3" ? "⚔️ Lời Mời Đấu PvP 3v3!" : "🔄 Lời Mời Trao Đổi Pokémon!";
+      if (bEl) bEl.innerHTML = state.pendingInvite.type === "duel3v3"
+        ? `<strong>${escHtml(state.pendingInvite.fromName)}</strong> muốn thách đấu tay đôi <strong>PvP 3v3</strong> với bạn!`
+        : `<strong>${escHtml(state.pendingInvite.fromName)}</strong> muốn <strong>Trao Đổi Pokémon</strong> trực tiếp với bạn!`;
+      document.getElementById("modal-lan-p2p-invite")?.classList.remove("an");
+      safeSfx("ting");
+      return;
+    }
+    if (pkt.kind === "duel3v3_decline") { safeToast(`✖ ${pkt.fromName || "Đối thủ"} đã từ chối lời mời PvP 3v3.`); return; }
+    if (pkt.kind === "trade_decline") { safeToast(`✖ ${pkt.fromName || "Bạn chơi"} đã từ chối lời mời Trao Đổi.`); return; }
+    if (pkt.kind === "duel3v3_accept") {
+      startDuel3v3SessionV140(fromId, pkt.fromName || "Đối thủ", false, buildMy3v3TeamV140(), pkt.team || buildMy3v3TeamV140(), true);
+      return;
+    }
+    if (pkt.kind === "duel3v3_action" && state.duel3v3 && state.duel3v3.oppId === fromId) {
+      state.duel3v3.oppAction = pkt.action;
+      if (state.duel3v3.amAuthority && state.duel3v3.myAction) resolveDuel3v3TurnV140();
+      else renderDuel3v3ModalV140();
+      return;
+    }
+    if (pkt.kind === "duel3v3_turn_sync" && state.duel3v3 && state.duel3v3.oppId === fromId) {
+      state.duel3v3.turn = pkt.turn || state.duel3v3.turn + 1;
+      state.duel3v3.myTeam = pkt.myTeam || state.duel3v3.myTeam;
+      state.duel3v3.oppTeam = pkt.oppTeam || state.duel3v3.oppTeam;
+      state.duel3v3.myIdx = pkt.myIdx || 0;
+      state.duel3v3.oppIdx = pkt.oppIdx || 0;
+      state.duel3v3.myAction = null;
+      state.duel3v3.oppAction = null;
+      applyDuelTurnPresentationV140(pkt.events || [], pkt.winner || null);
+      return;
+    }
+    if (pkt.kind === "duel3v3_forfeit" && state.duel3v3 && state.duel3v3.oppId === fromId) {
+      applyDuelTurnPresentationV140([{ text: `🚪 ${state.duel3v3.oppName} đã rút lui khỏi trận PvP 3v3!`, type: "thuong", hit: null }], "me");
+      return;
+    }
+    if (pkt.kind === "trade_accept") {
+      startTradeSessionV140(fromId, pkt.fromName || "Bạn chơi", false, null);
+      return;
+    }
+    if (pkt.kind === "trade_offer" && state.trade && state.trade.oppId === fromId) {
+      state.trade.oppOffer = pkt.offer || null;
+      state.trade.myConfirmed = false;
+      state.trade.oppConfirmed = false;
+      renderTradeModalV140();
+      return;
+    }
+    if (pkt.kind === "trade_confirm" && state.trade && state.trade.oppId === fromId) {
+      if (pkt.offer) state.trade.oppOffer = pkt.offer;
+      state.trade.oppConfirmed = true;
+      renderTradeModalV140();
+      if (state.trade.myConfirmed && state.trade.oppConfirmed) executeLocalTradeSwapV140();
+      return;
+    }
+    if (pkt.kind === "trade_cancel" && state.trade && state.trade.oppId === fromId) {
+      safeToast(`✖ ${state.trade.oppName} đã hủy phiên Trao Đổi Pokémon.`);
+      closeTradeModalV140(false);
+    }
+  }
+
+  // ===== ĐỒNG BỘ MINI-GAME ĐUA XE CẦU VƯỢT BIỂN P2P =====
+  function broadcastBridgeRaceStart(mapId, dir) {
+    if (state.phase !== "coop") return;
+    const myProf = buildMyProfile();
+    const payload = { type: "bridge_race_start", mapId: mapId || state.mapId, dir: dir || "bac", starterName: myProf.trainerName || myProf.name || "Tay đua" };
+    if (state.isHost) broadcastToAll(payload);
+    else sendToHost(payload);
+  }
+
+  function broadcastBridgeRaceFinish(name, elapsedMs) {
+    if (state.phase !== "coop") return;
+    const payload = { type: "bridge_race_finish", name: name || "Tay đua", elapsedMs: elapsedMs || 0 };
+    if (state.isHost) broadcastToAll(payload);
+    else sendToHost(payload);
+  }
+
+  function onReceiveBridgeRaceStartV140(msg) {
+    if (!msg || typeof TRANG_THAI === "undefined" || TRANG_THAI.manHienTai !== "ban_do") return;
+    const dangLaiXe = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+    safeToast(`🏁 ${msg.starterName || "Đồng đội"} vừa bấm còi xuất phát Đua Xe Cầu Biển (3 - 2 - 1 - GO!)`);
+    if (dangLaiXe && typeof window.batDauDuaXeCauBienV140 === "function" && window.BRIDGE_RACE_V140 && !window.BRIDGE_RACE_V140.active && !window.BRIDGE_RACE_V140.countdownActive) {
+      window.batDauDuaXeCauBienV140(null, true);
+    }
+  }
+
+  function onReceiveBridgeRaceFinishV140(msg) {
+    if (!msg) return;
+    const sec = ((Number(msg.elapsedMs) || 0) / 1000).toFixed(2);
+    if (window.BRIDGE_RACE_V140 && !window.BRIDGE_RACE_V140.finishedWinnerName) {
+      window.BRIDGE_RACE_V140.finishedWinnerName = msg.name || "Tay đua";
+    }
+    safeToast(`🏁 ${msg.name || "Tay đua"} vừa cán đích Đua Xe Cầu Biển (${sec}s)!`);
+  }
+
   // ==================== VÒNG LẶP 3D, MINIMAP & HOOKS TÍCH HỢP ====================
   function update3D(dt) {
     const now = performance.now();
@@ -3989,6 +4815,12 @@
     xetFn("quay_lan", "🌐 Quầy Chơi Chung LAN & Online", LAN_KIOSK_POS, LAN_KIOSK_POS.x, LAN_KIOSK_POS.z, 4.6);
 
     if (state.phase === "coop") {
+      // V140: Tương tác gần với người chơi khác trong phòng P2P (<= 5m) -> PvP 3v3 & Trao Đổi Pokémon!
+      state.remoteEntities.forEach(ent => {
+        if (!ent || !ent.member) return;
+        const pName = ent.member.trainerName || ent.member.name || "Người chơi";
+        xetFn("lan_player_interact", `🤝 Tương tác với ${pName}`, ent.member, ent.x, ent.z, 5.0);
+      });
       if (state.raidBoss && state.raidBoss.alive) {
         xetFn("lan_raid_boss", `⚔️ Đánh ${state.raidBoss.name}`, state.raidBoss, state.raidBoss.x, state.raidBoss.z, 6.2);
       }
@@ -4003,6 +4835,11 @@
     if (mt.loai === "quay_lan") {
       safeSfx("bam_nut");
       openLanHubModal();
+      return true;
+    }
+    if (mt.loai === "lan_player_interact") {
+      safeSfx("bam_nut");
+      openPlayerMenuV140(mt.duLieu);
       return true;
     }
     if (mt.loai === "lan_raid_boss") {
@@ -4054,7 +4891,7 @@
   }
 
   function isAnyLanModalOpen() {
-    return ["modal-lan-hub", "modal-lan-lobby", "modal-lan-boss", "modal-lan-pvp"]
+    return ["modal-lan-hub", "modal-lan-lobby", "modal-lan-boss", "modal-lan-pvp", "modal-lan-player-menu", "modal-lan-p2p-invite", "modal-lan-duel-3v3", "modal-lan-trade"]
       .some(id => {
         const el = document.getElementById(id);
         return el && !el.classList.contains("an");
@@ -4130,6 +4967,8 @@
   function onCloseAllModals() {
     document.getElementById("modal-lan-hub")?.classList.add("an");
     document.getElementById("modal-lan-boss")?.classList.add("an");
+    document.getElementById("modal-lan-player-menu")?.classList.add("an");
+    document.getElementById("modal-lan-p2p-invite")?.classList.add("an");
   }
 
   // Gửi thông báo rời phòng sạch khi đóng tab (hỗ trợ cả Desktop & iPhone Safari pagehide)
@@ -4195,7 +5034,11 @@
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
     buildInviteUrl: buildInviteUrl,
-    normalizeRoomCode: normalizeRoomCode
+    normalizeRoomCode: normalizeRoomCode,
+    broadcastBridgeRaceStart: broadcastBridgeRaceStart,
+    broadcastBridgeRaceFinish: broadcastBridgeRaceFinish,
+    openPlayerMenu: openPlayerMenuV140,
+    openNearestPlayerMenu: openNearestOrFirstPlayerMenuV140
   };
 
   function bootLanModule() {
