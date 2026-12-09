@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.2.0" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.2.0" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.3.0" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.3.0" />
   <style>
     :root {
       --rpg-bg: #0b1120;
@@ -4968,6 +4968,55 @@
       transform: translateY(-1px);
     }
 
+    /* ===== V130 PHASE 2: COMBAT ROLES, GUARD, BOSS PHASES & WORLD EVENTS ===== */
+    .hang-nut-phu { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; }
+    .nut-hanh-dong.thu {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
+      color: #f0f9ff !important;
+      border: 1.5px solid rgba(125, 211, 252, 0.72) !important;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+    }
+    .nut-hanh-dong.thu:active:not(:disabled) { transform: scale(0.96); }
+    .nhan-vai-tro-v130 {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 6px; border-radius: 999px;
+      font-size: 9.5px; font-weight: 900; letter-spacing: 0.2px;
+      color: #f8fafc; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(15, 23, 42, 0.78); white-space: nowrap;
+    }
+    .hang-buff-stage-v130 {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; min-height: 0;
+    }
+    .hang-buff-stage-v130:empty { display: none; }
+    .pill-stage-v130 {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 1px 5px; border-radius: 6px;
+      font-size: 9px; font-weight: 900; line-height: 1.25;
+      background: rgba(15, 23, 42, 0.82); color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+    .pill-stage-v130.buff { background: rgba(22, 163, 74, 0.28); border-color: rgba(74, 222, 128, 0.7); color: #bbf7d0; }
+    .pill-stage-v130.debuff { background: rgba(220, 38, 38, 0.28); border-color: rgba(248, 113, 113, 0.7); color: #fecaca; }
+    .pill-stage-v130.guard { background: rgba(14, 165, 233, 0.32); border-color: rgba(125, 211, 252, 0.85); color: #e0f2fe; }
+    .pill-stage-v130.boss-phase {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.9), rgba(234, 88, 12, 0.9));
+      border-color: #fde047; color: #fef9c3;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+    }
+    .boc-nhan-vat.dang-phong-thu-v130 {
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 4px rgba(186, 230, 253, 0.9));
+    }
+    .chip-su-kien-3d-v130 {
+      position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 50%; transform: translateX(-50%);
+      z-index: 16; pointer-events: none;
+      padding: 6px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.9));
+      border: 1.5px solid rgba(250, 204, 21, 0.78);
+      color: #fef08a; font-size: 11.5px; font-weight: 900;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(8px); white-space: nowrap; max-width: 88vw; overflow: hidden; text-overflow: ellipsis;
+    }
+
   </style>
 </head>
 <body>
@@ -5143,7 +5192,7 @@
           <span>Giới thiệu</span>
         </button>
       </div>
-      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.2.0 (6 Màn • PC &amp; Mobile) • Bản phi thương mại</div>
+      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.3.0 (6 Màn • PC &amp; Mobile) • Bản phi thương mại</div>
     </section>
 
     <!-- MÀN TẠO / TÙY CHỈNH NHÂN VẬT NAM HOẶC NỮ -->
@@ -5263,6 +5312,7 @@
 
 
       <div id="badge-huong-dan-du" class="badge-huong-dan-du an">🧿 Hương Dẫn Dụ: 0 trận</div>
+      <div id="chip-su-kien-3d-v130" class="chip-su-kien-3d-v130 an" aria-live="polite"></div>
       <div id="badge-do-ben-xe" class="badge-do-ben-xe an"><div id="chu-do-ben-xe">🚗 Độ bền: 100%</div><div class="thanh-nen-ben-xe"><div id="ruot-do-ben-xe" class="ruot-ben-xe" style="width:100%;"></div></div></div>
       <div id="hud-tien-do-cau-bien-v111" class="hud-tien-do-cau-bien-v111 an" aria-live="polite">
         <div class="dong-td-cau-v111"><span id="ten-td-cau-v111" class="ten-td-cau-v111">🌉 Cầu Vượt Biển</span><span id="met-td-cau-v111" class="met-td-cau-v111">114m</span></div>
@@ -5344,9 +5394,12 @@
         <div class="hud-quai hud-doi-thu">
           <div class="hud-hang-phu">
             <span id="hiem-doi-thu" class="nhan-hiem"></span>
+            <span id="vai-tro-doi-thu" class="nhan-vai-tro-v130"></span>
+            <span id="phase-boss-doi-thu" class="pill-stage-v130 boss-phase an"></span>
             <span id="trang-thai-doi-thu" class="nhan-trang-thai an"></span>
             <span id="nhan-phe-doi-thu" class="hud-nhan-phu an"></span>
           </div>
+          <div id="stage-buff-doi-thu" class="hang-buff-stage-v130"></div>
           <div id="cham-doi-thu" class="cham-doi-thu an"></div>
           <div class="hud-hang-ten">
             <div class="hud-ten-nhom">
@@ -5364,8 +5417,10 @@
         <div class="hud-quai hud-nguoi-choi">
           <div class="hud-hang-phu">
             <span id="hiem-nguoi-choi" class="nhan-hiem"></span>
+            <span id="vai-tro-nguoi-choi" class="nhan-vai-tro-v130"></span>
             <span id="trang-thai-nguoi-choi" class="nhan-trang-thai an"></span>
           </div>
+          <div id="stage-buff-nguoi-choi" class="hang-buff-stage-v130"></div>
           <div id="cham-nguoi-choi" class="cham-doi-thu cham-nguoi-choi"></div>
           <div class="hud-hang-ten">
             <div class="hud-ten-nhom">
@@ -5409,8 +5464,9 @@
           <div class="hang-nut-sieu-cap"><button type="button" id="nut-mega-burst" class="nut-mega-burst an" title="Kích hoạt Bùng Nổ Siêu Cấp (1 lần/trận: +30% Công/Thủ/Tốc & +20% Sát thương)">🧬 ⚡ SIÊU CẤP</button><button type="button" id="nut-tuyet-ky" class="nut-tuyet-ky an">⚡ TUYỆT KỸ</button></div>
           <div id="luoi-nut-chieu" class="luoi-nut-chieu"></div>
           <div class="hang-nut-phu" style="margin-top: 8px;">
-            <button type="button" id="nut-tui-do" class="nut-hanh-dong tui">🎒 Túi đồ</button>
-            <button type="button" id="nut-doi-quai" class="nut-hanh-dong doi">🔄 Đổi quái</button>
+            <button type="button" id="nut-phong-thu" class="nut-hanh-dong thu" title="Phòng thủ: Giảm 55% sát thương lượt này (Đỡ Đòn 65%), chặn Chí mạng & +20% Nộ [Phím G]">🛡️ Thủ</button>
+            <button type="button" id="nut-tui-do" class="nut-hanh-dong tui">🎒 Túi</button>
+            <button type="button" id="nut-doi-quai" class="nut-hanh-dong doi">🔄 Đổi</button>
             <button type="button" id="nut-chay" class="nut-hanh-dong chay">🏃 Chạy</button>
           </div>
         </div>
@@ -5640,6 +5696,7 @@
         <div class="tieu-de-nhom-cd">Âm thanh</div>
         <div class="dong-cai-dat"><span>Nhạc nền (<span id="val-nhac">70%</span>)</span><input type="range" id="cd-nhac" min="0" max="100" value="70"/></div>
         <div class="dong-cai-dat"><span>Hiệu ứng (<span id="val-sfx">100%</span>)</span><input type="range" id="cd-sfx" min="0" max="100" value="100"/></div>
+        <div class="dong-cai-dat"><span>Môi trường (<span id="val-moi-truong">65%</span>)</span><input type="range" id="cd-moi-truong" min="0" max="100" value="65"/></div>
         <div class="dong-cai-dat"><span>Tắt toàn bộ âm thanh</span><button type="button" id="cd-tat-het-am" class="nut-chon-cd">Đang bật</button></div>
       </div>
       <div class="nhom-cai-dat">
@@ -6099,7 +6156,7 @@
       <button type="button" class="nut-x-modal" data-dong-modal="modal-gioi-thieu" aria-label="Đóng">✕</button>
       <h2>Giới thiệu</h2>
       <div style="font-size:20px;font-weight:900;color:#fde047;">QUÁI VẬT THẾ GIỚI</div>
-      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 1.2.0 • 6 Màn 3D • 68 Loài Quái • 78 Chiêu Thức</div>
+      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 1.3.0 • 6 Màn 3D • 68 Loài Quái • 78 Chiêu Thức</div>
       <p id="mo-ta-gioi-thieu-chinh" style="font-size:13px;color:#e2e8f0;line-height:1.55;">Cảm ơn bạn đã dành thời gian khám phá thế giới quái vật, thu phục đội hình, vượt qua 18 huấn luyện viên &amp; 6 Thủ Lĩnh để chinh phục Đảo Thiên Đường!</p>
       <div style="background:#0f172a;border:1.5px solid #334155;border-radius:12px;padding:10px;font-size:12px;color:#fde68a;font-weight:700;">Lưu ý: Đây là game phi thương mại, nhân vật nguyên bản.</div>
       <button type="button" id="nut-dong-gioi-thieu" class="nut-chinh">Đóng</button>
@@ -7971,25 +8028,55 @@
       }
     };
 
-    // ===== DỮ LIỆU NHIỆM VỤ (CHÍNH, PHỤ, HẰNG NGÀY) =====
+    // ===== DỮ LIỆU NHIỆM VỤ (CHÍNH — 8 CHƯƠNG LIÊN KẾT 6 MAP, PHỤ ĐA DẠNG, HẰNG NGÀY) =====
     const NV_CHINH = [
-      { id: "c1", ten: "Người bạn đồng hành mới", moTa: "Bắt thêm 1 quái vật hoang dã", mucTieu: 1, loai: "bat_quai", thuongVang: 80, thuongVp: "bong_thuong" },
-      { id: "c2", ten: "Thử thách Huấn luyện viên", moTa: "Đánh bại 1 Huấn luyện viên", mucTieu: 1, loai: "thang_hlv", thuongVang: 120, thuongVp: "thuoc_nho" },
-      { id: "c3", ten: "Vượt qua Thủ Lĩnh Rừng", moTa: "Đánh bại Thủ Lĩnh Rừng ở Đồng Cỏ", mucTieu: 1, loai: "ha_tl_dong_co", thuongVang: 250, thuongVp: "bong_xin" },
-      { id: "c4", ten: "Chinh phục Bờ Hồ Gương", moTa: "Đánh bại Thủ Lĩnh Hồ", mucTieu: 1, loai: "ha_tl_bo_ho", thuongVang: 400, thuongVp: "thuoc_lon" },
-      { id: "c5", ten: "Nhà vô địch Đỉnh Mây", moTa: "Đánh bại Thủ Lĩnh Huyền Thoại", mucTieu: 1, loai: "ha_tl_dinh_may", thuongVang: 1000, thuongVp: "bong_xin" }
+      { id: "c1", chuong: "Chương 1", ten: "Người bạn đồng hành mới", moTa: "Bắt thêm 1 quái vật hoang dã tại Đồng Cỏ Khởi Đầu", mucTieu: 1, loai: "bat_quai", thuongVang: 80, thuongVp: "bong_thuong" },
+      { id: "c2", chuong: "Chương 2", ten: "Thử thách Huấn luyện viên", moTa: "Đánh bại 1 Huấn luyện viên trên đồng cỏ", mucTieu: 1, loai: "thang_hlv", thuongVang: 120, thuongVp: "thuoc_nho" },
+      { id: "c3", chuong: "Chương 3", ten: "Vượt qua Thủ Lĩnh Rừng", moTa: "Đánh bại Thủ Lĩnh Rừng (Map 1) để mở khóa cầu sang Núi Lửa", mucTieu: 1, loai: "ha_tl_dong_co", thuongVang: 250, thuongVp: "bong_xin" },
+      { id: "c4", chuong: "Chương 4", ten: "Chinh phục Núi Lửa Rực", moTa: "Lái xe vượt biển sang Map 2 và đánh bại Thủ Lĩnh Dung Nham", mucTieu: 1, loai: "ha_tl_nui_lua_ruc", thuongVang: 420, thuongVp: "thuoc_lon" },
+      { id: "c5", chuong: "Chương 5", ten: "Bí ẩn Rừng Sương Mù", moTa: "Đánh bại Thủ Lĩnh Sương Mù (Map 3) để mở lối lên miền tuyết", mucTieu: 1, loai: "ha_tl_rung_suong", thuongVang: 600, thuongVp: "bong_xin" },
+      { id: "c6", chuong: "Chương 6", ten: "Pháo đài Đỉnh Tuyết Băng", moTa: "Vượt bão tuyết Map 4 và đánh bại Thủ Lĩnh Băng Giá", mucTieu: 1, loai: "ha_tl_dinh_tuyet", thuongVang: 800, thuongVp: "bong_sieu_cap" },
+      { id: "c7", chuong: "Chương 7", ten: "Thử lửa Sa Mạc Lửa", moTa: "Chinh phục Thủ Lĩnh Sa Mạc (Map 5) để mở cổng Đỉnh Mây", mucTieu: 1, loai: "ha_tl_sa_mac_lua", thuongVang: 1000, thuongVp: "bong_sieu_cap" },
+      { id: "c8", chuong: "Chương 8", ten: "Nhà Vô Địch Đỉnh Mây", moTa: "Đánh bại Thủ Lĩnh Huyền Thoại (Map 6) và xưng vương PocketMon!", mucTieu: 1, loai: "ha_tl_dinh_may", thuongVang: 1500, thuongVp: "bong_huyen_thoai" }
     ];
 
     const NV_PHU = [
-      { id: "p_ruong", ten: "Thợ săn kho báu", moTa: "Mở 3 rương kho báu", mucTieu: 3, loai: "mo_ruong", thuongVang: 150, thuongVp: "bong_xin" },
-      { id: "p_nuoc", ten: "Sưu tầm hệ Nước", moTa: "Bắt 1 quái hệ Nước", mucTieu: 1, loai: "bat_he_nuoc", thuongVang: 120, thuongVp: "thuoc_giai" },
-      { id: "p_cap10", ten: "Rèn luyện chăm chỉ", moTa: "Đưa 1 quái đạt cấp 10", mucTieu: 10, loai: "cap_cao_nhat", thuongVang: 200, thuongVp: "thuoc_lon" },
-      { id: "p_hlv5", ten: "Bậc thầy đấu trường", moTa: "Thắng 5 Huấn luyện viên", mucTieu: 5, loai: "thang_hlv", thuongVang: 350, thuongVp: "bong_xin" },
-      { id: "p_manh_holua", ten: "Linh hồn Hồ Lửa", moTa: "Thu thập 10 Mảnh Linh Hồn của Hồ Lửa", mucTieu: 10, loai: "manh_ho_lua", thuongVang: 250, thuongVp: "thuoc_lon" },
-      { id: "p_den_hangda", ten: "Thử thách Đền Hang Đá", moTa: "Thức tỉnh 1 quái tại Đền Hang Đá (Thân Đá)", mucTieu: 1, loai: "hoc_kn_hang_da", thuongVang: 400, thuongVp: "bong_xin" },
-      { id: "p_sao3", ten: "Ánh sáng Thức Tỉnh", moTa: "Đưa 1 quái đạt Thức Tỉnh ★3", mucTieu: 3, loai: "sao_cao_nhat", thuongVang: 500, thuongVp: "bong_xin" },
-      { id: "p_ruong5", ten: "Thợ săn 5 rương", moTa: "Mở 5 rương kho báu (thưởng trang trí Hiếm+)", mucTieu: 5, loai: "mo_ruong", thuongVang: 200, thuongTrangTri: "hiem" },
-      { id: "p_hlv10", ten: "Đánh bại 10 HLV", moTa: "Thắng 10 Huấn luyện viên (thưởng trang trí Hiếm+)", mucTieu: 10, loai: "thang_hlv", thuongVang: 400, thuongTrangTri: "hiem" }
+      { id: "p_ruong", nhom: "🧭 Khám phá", ten: "Thợ săn kho báu", moTa: "Mở 3 rương kho báu trên bản đồ", mucTieu: 3, loai: "mo_ruong", thuongVang: 150, thuongVp: "bong_xin" },
+      { id: "p_kham_pha_4", nhom: "🧭 Khám phá", ten: "Dấu chân Lữ Hành", moTa: "Khám phá 4 Điểm Kỳ Quan trên khắp các bản đồ", mucTieu: 4, loai: "kham_pha_moc", thuongVang: 280, thuongVp: "bong_xin" },
+      { id: "p_kham_pha_10", nhom: "🧭 Khám phá", ten: "Nhà Thám Hiểm Đại Lục", moTa: "Khám phá 10/12 Điểm Kỳ Quan cổ đại", mucTieu: 10, loai: "kham_pha_moc", thuongVang: 700, thuongVp: "bong_sieu_cap" },
+      { id: "p_nuoc", nhom: "🔴 Thu phục", ten: "Sưu tầm hệ Nước", moTa: "Bắt 1 quái hệ Nước", mucTieu: 1, loai: "bat_he_nuoc", thuongVang: 120, thuongVp: "thuoc_giai" },
+      { id: "p_suu_tam_12", nhom: "🔴 Thu phục", ten: "Bách khoa Quái vật", moTa: "Thu phục 12 loài Pokémon khác nhau vào Pokédex", mucTieu: 12, loai: "so_loai_bat", thuongVang: 380, thuongVp: "bong_xin" },
+      { id: "p_cap10", nhom: "⚔️ Rèn luyện", ten: "Rèn luyện chăm chỉ", moTa: "Đưa 1 quái đạt cấp 10", mucTieu: 10, loai: "cap_cao_nhat", thuongVang: 200, thuongVp: "thuoc_lon" },
+      { id: "p_hlv5", nhom: "⚔️ Đấu sĩ", ten: "Bậc thầy đấu trường", moTa: "Thắng 5 Huấn luyện viên", mucTieu: 5, loai: "thang_hlv", thuongVang: 350, thuongVp: "bong_xin" },
+      { id: "p_san_boss_3", nhom: "👹 Săn Boss", ten: "Thợ săn Thủ Lĩnh", moTa: "Đánh bại 3 Thủ Lĩnh Khu Vực khác nhau", mucTieu: 3, loai: "tong_boss", thuongVang: 450, thuongVp: "bong_sieu_cap" },
+      { id: "p_manh_holua", nhom: "✨ Thức tỉnh", ten: "Linh hồn Hồ Lửa", moTa: "Thu thập 10 Mảnh Linh Hồn của Hồ Lửa", mucTieu: 10, loai: "manh_ho_lua", thuongVang: 250, thuongVp: "thuoc_lon" },
+      { id: "p_den_thuc_tinh", nhom: "✨ Khu vực", ten: "Thử thách Đền Thức Tỉnh", moTa: "Thức tỉnh ít nhất 1 kỹ năng tại bất kỳ Đền Thức Tỉnh nào", mucTieu: 1, loai: "hoc_kn_bat_ky", thuongVang: 400, thuongVp: "bong_xin" },
+      { id: "p_sao3", nhom: "✨ Thức tỉnh", ten: "Ánh sáng Thức Tỉnh", moTa: "Đưa 1 quái đạt Thức Tỉnh ★3", mucTieu: 3, loai: "sao_cao_nhat", thuongVang: 500, thuongVp: "bong_xin" },
+      { id: "p_ruong5", nhom: "🧭 Khám phá", ten: "Thợ săn 5 rương", moTa: "Mở 5 rương kho báu (thưởng trang trí Hiếm+)", mucTieu: 5, loai: "mo_ruong", thuongVang: 200, thuongTrangTri: "hiem" },
+      { id: "p_hlv10", nhom: "⚔️ Đấu sĩ", ten: "Đánh bại 10 HLV", moTa: "Thắng 10 Huấn luyện viên (thưởng trang trí Hiếm+)", mucTieu: 10, loai: "thang_hlv", thuongVang: 400, thuongTrangTri: "hiem" }
+    ];
+
+    // ===== V130 PHASE 2: 12 ĐIỂM KHÁM PHÁ KỲ QUAN (2 ĐIỂM / MAP) & SỰ KIỆN THẾ GIỚI NGẪU NHIÊN =====
+    const DIEM_KHAM_PHA_V130 = [
+      { id: "kp_dc_1", banDo: "dong_co",     x: -20, z: -18, ten: "Cối Xay Gió Cổ",          vang: 120, exp: 45,  mau: 0x4ade80, lore: "Cối xay gió đầu tiên của Đồng Cỏ, nơi các HLV tân thủ khắc tên trước khi vượt biển." },
+      { id: "kp_dc_2", banDo: "dong_co",     x:  21, z: -15, ten: "Bia Đá Khởi Nguyên",      vang: 140, exp: 55,  mau: 0x38bdf8, lore: "Tấm bia ghi lại bản đồ 6 vùng đất nối liền nhau qua những cây cầu vượt đại dương." },
+      { id: "kp_nl_1", banDo: "nui_lua_ruc", x: -20, z: -16, ten: "Miệng Phun Hỏa Tinh",     vang: 200, exp: 85,  mau: 0xf97316, lore: "Dòng dung nham ngầm nuôi dưỡng những loài quái hệ Lửa mạnh mẽ nhất vùng." },
+      { id: "kp_nl_2", banDo: "nui_lua_ruc", x:  21, z:  16, ten: "Lò Rèn Cổ Đại",           vang: 220, exp: 95,  mau: 0xef4444, lore: "Di tích lò rèn từng đúc nên những chiếc Vòng Tay Siêu Cấp đầu tiên." },
+      { id: "kp_rs_1", banDo: "rung_suong",  x: -21, z:  14, ten: "Cây Thần Ngàn Năm",       vang: 260, exp: 120, mau: 0x34d399, lore: "Tán lá phát sáng dịu nhẹ trong sương mù, che chở các quái vật nhút nhát." },
+      { id: "kp_rs_2", banDo: "rung_suong",  x:  20, z: -18, ten: "Hồ Sương Ảo Ảnh",         vang: 280, exp: 130, mau: 0xa78bfa, lore: "Mặt nước phản chiếu bầu trời sao ngay cả vào ban ngày." },
+      { id: "kp_dt_1", banDo: "dinh_tuyet",  x: -21, z: -17, ten: "Tinh Thể Băng Vĩnh Cửu",  vang: 320, exp: 165, mau: 0x7dd3fc, lore: "Khối pha lê băng chưa từng tan chảy suốt hàng trăm năm bão tuyết." },
+      { id: "kp_dt_2", banDo: "dinh_tuyet",  x:  20, z:  15, ten: "Đài Quan Sát Cực Bắc",    vang: 350, exp: 180, mau: 0x93c5fd, lore: "Từ đây có thể nhìn thấy ánh cực quang tỏa sáng tận Đỉnh Mây." },
+      { id: "kp_sm_1", banDo: "sa_mac_lua",  x: -20, z:  17, ten: "Ốc Đảo Ánh Dương",        vang: 380, exp: 210, mau: 0xfacc15, lore: "Nguồn nước quý hiếm giữa biển cát nóng rực, điểm dừng chân của lữ khách." },
+      { id: "kp_sm_2", banDo: "sa_mac_lua",  x:  21, z: -16, ten: "Kim Tự Tháp Cát Đỏ",      vang: 420, exp: 230, mau: 0xfb923c, lore: "Lăng mộ cổ giấu bí mật về sức mạnh của Thần Sa Mạc." },
+      { id: "kp_dm_1", banDo: "dinh_may",    x: -19, z: -16, ten: "Cổng Trời Tinh Tú",        vang: 480, exp: 280, mau: 0xfef08a, lore: "Cánh cổng mây dẫn vào thánh địa của những Nhà Vô Địch Huyền Thoại." },
+      { id: "kp_dm_2", banDo: "dinh_may",    x:  20, z:  15, ten: "Đài Vinh Quang Tứ Hệ",    vang: 550, exp: 320, mau: 0xc084fc, lore: "Nơi giao hòa của Lửa, Nước, Cỏ và Điện — đỉnh cao của thế giới PocketMon." }
+    ];
+    window.DIEM_KHAM_PHA_V130 = DIEM_KHAM_PHA_V130;
+
+    const SU_KIEN_NGAU_NHIEN_V130 = [
+      { id: "gio_anh_kim",  ten: "✨ Cơn Gió Ánh Kim",    moTa: "x2 tỷ lệ gặp Shiny!",        thoiLuong: 60 },
+      { id: "dong_chay_exp",ten: "🌈 Dòng Chảy Nguyên Tố",moTa: "+50% EXP chiến thắng!",      thoiLuong: 60 },
+      { id: "mua_sao_bang", ten: "☄️ Mưa Sao Băng",       moTa: "Nhặt được kho báu rơi!",     thoiLuong: 0  }
     ];
 
     const KHO_NV_HANG_NGAY = [
@@ -8640,6 +8727,9 @@
     };
 
     function layThoiTietHienTai() {
+      if (TRANG_THAI.manHienTai === "chien_dau" && TRANG_THAI.thoiTietTranGhiDeV130 && DU_LIEU_THOI_TIET[TRANG_THAI.thoiTietTranGhiDeV130]) {
+        return DU_LIEU_THOI_TIET[TRANG_THAI.thoiTietTranGhiDeV130];
+      }
       const bd = layBanDoHienTai();
       if (TRANG_THAI.thoiTietDong && DU_LIEU_THOI_TIET[TRANG_THAI.thoiTietDong]) return DU_LIEU_THOI_TIET[TRANG_THAI.thoiTietDong];
       if (bd.id === "dinh_tuyet") return DU_LIEU_THOI_TIET.bao_tuyet;
@@ -8829,7 +8919,7 @@
       const activeTrainers = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && Array.isArray(DU_LIEU_BAN_DO[mid].hlv)) ? DU_LIEU_BAN_DO[mid].hlv.length : 0), 0);
       const activeBosses = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && DU_LIEU_BAN_DO[mid].thuLinh) ? 1 : 0), 0);
       return Object.freeze({
-        appVersion: "1.2.0",
+        appVersion: "1.3.0",
         saveSchemaVersion: PHIEN_BAN_LUU,
         maxPartySize: MAX_PARTY_SIZE,
         speciesCount: Object.keys(DU_LIEU_QUAI).length,
@@ -8842,6 +8932,8 @@
         activeMapIds: Object.freeze([...activeMaps]),
         activeTrainerCount: activeTrainers,
         bossCount: activeBosses,
+        landmarkCount: Array.isArray(DIEM_KHAM_PHA_V130) ? DIEM_KHAM_PHA_V130.length : 0,
+        mainStoryChapters: Array.isArray(NV_CHINH) ? NV_CHINH.length : 0,
         achievementCount: Array.isArray(DU_LIEU_THANH_TUU) ? DU_LIEU_THANH_TUU.length : 0
       });
     })();
@@ -8886,8 +8978,9 @@
     let boDemNhieuTrang = null;
 
     const AudioEngine = (function () {
-      let ctx = null, masterGain = null, bgmBus = null, bgmFilter = null, sfxBus = null, noiseBuf = null;
+      let ctx = null, masterGain = null, bgmBus = null, bgmFilter = null, sfxBus = null, ambientBus = null, noiseBuf = null;
       let bgmTimer = null, currentTrack = null, stepIdx = 0, pausedByHidden = false, pausedTrack = null;
+      let ambSrc = null, ambFilter = null, ambGain = null, ambZone = null;
 
       // Bảng tần số nốt nhạc chuẩn (Hz)
       const N = {
@@ -8975,8 +9068,92 @@
             "E3","B3","G3","D3","C3","G3","A3","E3",
             "B3","Fs3","B3","D3","E3","B3","E3","B3"
           ]
+        },
+        zone_nui_lua_ruc: {
+          bpm: 134, melWave: "sawtooth", bassWave: "triangle", melVol: 0.048, bassVol: 0.085, filterHz: 3200,
+          mel: [
+            "D5","Eb5","D5","A4","Bb4","A4","G4","_",
+            "D5","F5","Eb5","D5","C5","Bb4","A4","_",
+            "D5","Eb5","F5","G5","F5","Eb5","D5","A4",
+            "Bb4","A4","G4","F4","D5","_","D5","_"
+          ],
+          bass: [
+            "D3","A3","D3","A3","Bb3","F3","Bb3","F3",
+            "C3","G3","C3","G3","A3","E3","A3","E3",
+            "D3","A3","G3","D3","F3","C4","Eb3","Bb3",
+            "A3","E3","A3","E3","D3","A3","D3","_"
+          ]
+        },
+        zone_rung_suong: {
+          bpm: 102, melWave: "sine", bassWave: "triangle", melVol: 0.064, bassVol: 0.072, filterHz: 2600,
+          mel: [
+            "A4","C5","E5","_","D5","C5","B4","_",
+            "G4","B4","D5","_","C5","B4","A4","_",
+            "E5","G5","Fs5","E5","D5","C5","B4","E5",
+            "C5","B4","A4","G4","A4","_","A4","_"
+          ],
+          bass: [
+            "A3","_","E3","_","F3","_","C3","_",
+            "G3","_","D3","_","A3","_","E3","_",
+            "C3","_","G3","_","D3","_","E3","_",
+            "F3","_","E3","_","A3","_","A3","_"
+          ]
+        },
+        zone_dinh_tuyet: {
+          bpm: 112, melWave: "sine", bassWave: "triangle", melVol: 0.065, bassVol: 0.064, filterHz: 5200,
+          mel: [
+            "C6","G5","E5","G5","B5","G5","D5","_",
+            "A5","E5","C5","E5","G5","D5","B4","_",
+            "C6","D6","E6","C6","B5","G5","A5","E5",
+            "F5","A5","G5","B5","C6","_","C6","_"
+          ],
+          bass: [
+            "C3","G3","C4","G3","G3","D3","G3","D3",
+            "A3","E3","A3","E3","G3","D3","G3","_",
+            "C3","G3","E3","B3","F3","C4","A3","E3",
+            "F3","C4","G3","D3","C3","G3","C3","_"
+          ]
+        },
+        zone_sa_mac_lua: {
+          bpm: 128, melWave: "triangle", bassWave: "triangle", melVol: 0.062, bassVol: 0.080, filterHz: 3900,
+          mel: [
+            "E5","F5","Ab5","F5","E5","D5","C5","_",
+            "E5","Ab5","B5","Ab5","F5","E5","D5","_",
+            "E5","F5","Ab5","B5","C6","B5","Ab5","F5",
+            "E5","D5","F5","E5","E5","_","B4","_"
+          ],
+          bass: [
+            "E3","B3","E3","B3","F3","C4","F3","C4",
+            "E3","B3","D3","A3","C3","G3","B3","_",
+            "E3","B3","F3","C4","Ab3","Eb3","F3","C4",
+            "E3","B3","D3","A3","E3","B3","E3","_"
+          ]
+        },
+        zone_dinh_may: {
+          bpm: 120, melWave: "triangle", bassWave: "sine", melVol: 0.066, bassVol: 0.075, filterHz: 5400,
+          mel: [
+            "G5","A5","B5","D6","C6","B5","A5","G5",
+            "Fs5","G5","A5","D6","B5","_","G5","_",
+            "E6","D6","B5","G5","A5","B5","D6","E6",
+            "D6","B5","A5","Fs5","G5","_","G5","_"
+          ],
+          bass: [
+            "G3","D3","G3","D3","C3","G3","C3","G3",
+            "D3","A3","D3","A3","G3","D3","G3","_",
+            "E3","B3","C3","G3","D3","A3","G3","D3",
+            "C3","G3","D3","A3","G3","D3","G3","_"
+          ]
         }
       };
+
+      function getAmbientScale() {
+        if (!TRANG_THAI.batAmThanh) return 0;
+        if (typeof CAI_DAT !== "undefined") {
+          if (CAI_DAT.tatHetAm) return 0;
+          return Math.max(0, Math.min(1, (CAI_DAT.amLuongMoiTruong ?? 65) / 100));
+        }
+        return 0.65;
+      }
 
       function getBgmScale() {
         if (!TRANG_THAI.batAmThanh) return 0;
@@ -9018,6 +9195,10 @@
             sfxBus = ctx.createGain();
             sfxBus.gain.value = getSfxScale();
             sfxBus.connect(masterGain);
+
+            ambientBus = ctx.createGain();
+            ambientBus.gain.value = getAmbientScale();
+            ambientBus.connect(masterGain);
           }
           if (ctx.state === "suspended") ctx.resume?.().catch(() => {});
           return ctx;
@@ -9032,8 +9213,10 @@
           const now = ctx.currentTime || 0;
           if (bgmBus) bgmBus.gain.setTargetAtTime?.(getBgmScale(), now, 0.03) ?? (bgmBus.gain.value = getBgmScale());
           if (sfxBus) sfxBus.gain.setTargetAtTime?.(getSfxScale(), now, 0.02) ?? (sfxBus.gain.value = getSfxScale());
+          if (ambientBus) ambientBus.gain.setTargetAtTime?.(getAmbientScale(), now, 0.05) ?? (ambientBus.gain.value = getAmbientScale());
           if (getBgmScale() <= 0 && bgmTimer) stopBgm();
           if (getSfxScale() <= 0 && engOsc) stopCarEngine();
+          if (getAmbientScale() <= 0 && ambSrc) stopBiomeAmbient();
         } catch (e) {}
       }
 
@@ -9209,6 +9392,55 @@
           engFilter.frequency.setTargetAtTime((carId === "xe_rolls_royce" ? 200 : 300) + t * 520, now, 0.07);
           const vol = (carId === "xe_rolls_royce" ? 0.020 : 0.026) + t * 0.024;
           engGain.gain.setTargetAtTime(vol, now, 0.08);
+        } catch (_) {}
+      }
+
+      const BIOME_AMBIENT_CFG = {
+        dong_co:     { freq: 520, q: 0.7, vol: 0.018 },
+        nui_lua_ruc: { freq: 145, q: 0.9, vol: 0.028 },
+        rung_suong:  { freq: 340, q: 1.1, vol: 0.020 },
+        dinh_tuyet:  { freq: 880, q: 1.5, vol: 0.022 },
+        sa_mac_lua:  { freq: 640, q: 1.2, vol: 0.020 },
+        dinh_may:    { freq: 1080, q: 0.8, vol: 0.016 }
+      };
+
+      function stopBiomeAmbient() {
+        try {
+          if (ambSrc) { try { ambSrc.stop(); } catch (_) {} try { ambSrc.disconnect(); } catch (_) {} }
+          if (ambFilter) { try { ambFilter.disconnect(); } catch (_) {} }
+          if (ambGain) { try { ambGain.disconnect(); } catch (_) {} }
+        } catch (_) {}
+        ambSrc = null; ambFilter = null; ambGain = null; ambZone = null;
+      }
+
+      function startBiomeAmbient(zoneId) {
+        try {
+          const z = BIOME_AMBIENT_CFG[zoneId] ? zoneId : "dong_co";
+          if (getAmbientScale() <= 0 || document.hidden || TRANG_THAI.manHienTai !== "ban_do") { stopBiomeAmbient(); return; }
+          if (ambSrc && ambZone === z) return;
+          stopBiomeAmbient();
+          if (!ensureContext() || !ambientBus) return;
+          const cfg = BIOME_AMBIENT_CFG[z];
+          const len = Math.max(2048, Math.floor((ctx.sampleRate || 44100) * 1.5));
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate || 44100);
+          const ch = buf.getChannelData(0);
+          let b0 = 0, b1 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.94 * b0 + w * 0.06;
+            b1 = 0.82 * b1 + b0 * 0.18;
+            ch[i] = b1 * 2.2;
+          }
+          const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = ctx.createBiquadFilter(); flt.type = "bandpass";
+          flt.frequency.setValueAtTime(cfg.freq, ctx.currentTime || 0);
+          flt.Q.setValueAtTime(cfg.q, ctx.currentTime || 0);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, ctx.currentTime || 0);
+          g.gain.linearRampToValueAtTime(cfg.vol, (ctx.currentTime || 0) + 0.35);
+          src.connect(flt); flt.connect(g); g.connect(ambientBus);
+          src.start(ctx.currentTime || 0);
+          ambSrc = src; ambFilter = flt; ambGain = g; ambZone = z;
         } catch (_) {}
       }
 
@@ -9694,6 +9926,7 @@
           } else {
             stopBgm();
             stopCarEngine();
+            stopBiomeAmbient();
           }
         }
         return !isMuted();
@@ -9703,7 +9936,7 @@
       return {
         ensureContext, unlock: ensureContext, syncVolumes, playBgm, stopBgm, playVictoryFanfare,
         playSfx, playMoveSFX, startCarEngine, updateCarEngine, stopCarEngine,
-        updateBridgeAmbience, stopBridgeAmbience,
+        updateBridgeAmbience, stopBridgeAmbience, startBiomeAmbient, stopBiomeAmbient,
         isMuted, toggleMute, getCurrentTrack: () => currentTrack, getContextState
       };
     })();
@@ -13448,7 +13681,7 @@
       TG3D.idBanDoDangHienThi = null;
       TG3D.mayInstancedV100 = null; TG3D.mayDataV100 = [];
       TG3D.nhomBanDo = null; TG3D.nhomNhaCuaToi = null; TG3D.tramGachaHienTai = null; TG3D.dsZombieDem = []; TG3D.dsCongMesh = []; TG3D.vatTheCheCam = []; TG3D.vatCanTron = []; TG3D.cayQuaMong3D = []; TG3D.dsQuaiAnNap = []; TG3D.mayTroi3D = []; TG3D.hatMoiTruong3D = null; TG3D.dsBuiTimKiem3D = []; TG3D.matHoSong3D = []; TG3D.canhCoiXay3D = null; TG3D.buomChim3D = []; TG3D.cuaSoPhatSang3D = []; if (typeof dungVongCauCa === 'function') dungVongCauCa(); if (typeof tatAutoBattle === 'function') tatAutoBattle(); donSachVfxTranChien();
-      TG3D.dsRuongMesh = {}; TG3D.dsVatPhamMesh = {}; TG3D.dsHlvMesh = {}; TG3D.dsHlvTrangThai = {}; TG3D.dsQuaiAnNap = []; TG3D.dsNpcMesh = []; TG3D.dsDenNhay = []; TG3D.dsVongTuongTac = []; TG3D.dsHatNo3D.forEach(h => { if (TG3D.scene) TG3D.scene.remove(h.pts); if (h.pts && h.pts.geometry) h.pts.geometry.dispose(); if (h.pts && h.pts.material) h.pts.material.dispose(); }); TG3D.dsHatNo3D = []; TG3D.muiTenChiDuong3D = null; TG3D.cotMocNv3D = null; TG3D.vatCanChanTamNhin = []; TG3D.suKienHlvChay = null; TG3D.bieuTuongNpcNv = null;
+      TG3D.dsRuongMesh = {}; TG3D.dsVatPhamMesh = {}; TG3D.dsHlvMesh = {}; TG3D.dsHlvTrangThai = {}; TG3D.dsQuaiAnNap = []; TG3D.dsDiemKhamPha3D = []; TG3D.dsNpcMesh = []; TG3D.dsDenNhay = []; TG3D.dsVongTuongTac = []; TG3D.dsHatNo3D.forEach(h => { if (TG3D.scene) TG3D.scene.remove(h.pts); if (h.pts && h.pts.geometry) h.pts.geometry.dispose(); if (h.pts && h.pts.material) h.pts.material.dispose(); }); TG3D.dsHatNo3D = []; TG3D.muiTenChiDuong3D = null; TG3D.cotMocNv3D = null; TG3D.vatCanChanTamNhin = []; TG3D.suKienHlvChay = null; TG3D.bieuTuongNpcNv = null;
       TG3D.duLieuCoCao = []; TG3D.coCaoInstanced = null; TG3D.nhomMay = []; TG3D.dsKhoiOngKhoi = []; TG3D.denDemMeshes = []; TG3D.dsNuocShader = []; TG3D.dsCaBoi = []; TG3D.dsHoaSung = []; TG3D.bauTroiMesh = null; TG3D.matTroi3D = null; TG3D.saoDem3D = null; TG3D.hatThoiTiet = null; TG3D.hatKhiQuyen = null; TG3D.dsHatKhiQuyenData = []; TG3D.denThucTinhMesh = null;
       if (typeof window.LAN_MP !== "undefined" && window.LAN_MP.onClearMap) window.LAN_MP.onClearMap();
     }
@@ -13588,11 +13821,14 @@
       nui_lua_ruc:  { wave: "sawtooth", tempo: 410, notes: [164.8, 174.6, 220.0, 246.9, 220.0, 174.6, 164.8, 146.8] },
       dinh_may:     { wave: "sine",     tempo: 500, notes: [392.0, 493.9, 587.3, 784.0, 659.3, 587.3, 493.9, 587.3] }
     };
-    function tatNhacNenBanDo() { AudioEngine.stopBgm(); AudioEngine.stopCarEngine(); }
+    function tatNhacNenBanDo() { AudioEngine.stopBgm(); AudioEngine.stopCarEngine(); AudioEngine.stopBiomeAmbient(); }
     function batNhacNenBanDo(idMap) {
       if (!DA_CHAM_LAN_DAU || TRANG_THAI.manHienTai !== "ban_do") return;
+      const mapId = idMap || TRANG_THAI.banDoHienTai || "dong_co";
       const laDem = typeof dangLaBanDemV89 === "function" && TRANG_THAI.batNgayDem && dangLaBanDemV89();
-      AudioEngine.playBgm(laDem ? "overworld_night" : "overworld");
+      const zoneTrack = (!laDem && mapId !== "dong_co") ? ("zone_" + mapId) : (laDem ? "overworld_night" : "overworld");
+      AudioEngine.playBgm(zoneTrack);
+      AudioEngine.startBiomeAmbient(mapId);
     }
 
     // === V116: STATIC GEOMETRY BATCHER — GOM HÀNG TRĂM MESH TĨNH THÀNH 1–2 DRAW CALLS DUY NHẤT (< 80 CALLS, 60FPS!) ===
@@ -13621,6 +13857,7 @@
         if (TG3D.dsRuongMesh) Object.values(TG3D.dsRuongMesh).forEach(addSkip);
         if (TG3D.dsVatPhamMesh) Object.values(TG3D.dsVatPhamMesh).forEach(addSkip);
         if (Array.isArray(TG3D.dsQuaiAnNap)) TG3D.dsQuaiAnNap.forEach(x => x && addSkip(x.mesh));
+        if (Array.isArray(TG3D.dsDiemKhamPha3D)) TG3D.dsDiemKhamPha3D.forEach(x => x && addSkip(x.group));
         if (Array.isArray(TG3D.dsBuiTimKiem3D)) TG3D.dsBuiTimKiem3D.forEach(x => x && addSkip(x.mesh));
         if (Array.isArray(TG3D.cayQuaMong3D)) TG3D.cayQuaMong3D.forEach(x => x && addSkip(x.nhomQua));
         if (Array.isArray(TG3D.dsDenNhay)) TG3D.dsDenNhay.forEach(addSkip);
@@ -15124,9 +15361,16 @@
           const tai2 = tai1.clone(); tai2.position.x = 0.24; tai2.rotation.z = -0.25;
           const mat1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x0f172a })); mat1.position.set(-0.18, 0.66, 0.46);
           const mat2 = mat1.clone(); mat2.position.x = 0.18;
-          const dauHoi = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.08), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture(isShiny ? "✨?" : "?", isShiny ? "#b45309" : "#0369a1", "#fef08a", "#ffffff") }));
+          const vtAi = (typeof phanLoaiVaiTroQuai === "function") ? phanLoaiVaiTroQuai(qData) : { id: "toan_dien" };
+          const tinhCachAi = (qData.doHiem === "cuc_hiem" || qData.doHiem === "huyen_thoai" || vtAi.id === "chu_luc") ? "hung_hang"
+            : (vtAi.id === "do_don") ? "lanh_tho"
+            : (vtAi.id === "toc_bien" || vtAi.id === "toan_dien") ? "to_mo"
+            : "nhut_nhat";
+          const nhanDauHoi = isShiny ? "✨?" : (tinhCachAi === "hung_hang" ? "💢" : tinhCachAi === "lanh_tho" ? "⚠️" : tinhCachAi === "to_mo" ? "👀" : "?");
+          const mauDauHoi = isShiny ? "#b45309" : (tinhCachAi === "hung_hang" ? "#991b1b" : tinhCachAi === "lanh_tho" ? "#b45309" : tinhCachAi === "to_mo" ? "#0f766e" : "#0369a1");
+          const dauHoi = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.08), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture(nhanDauHoi, mauDauHoi, "#fef08a", "#ffffff") }));
           dauHoi.position.set(0, 1.65, 0);
-          const dauThan = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.1), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture("!", "#dc2626", "#fef08a", "#ffffff") }));
+          const dauThan = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.1), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture(tinhCachAi === "nhut_nhat" ? "!" : "💢", "#dc2626", "#fef08a", "#ffffff") }));
           dauThan.position.set(0, 1.75, 0); dauThan.visible = false;
           g.add(taoBongMem3D(0.55), thanQ, tai1, tai2, mat1, mat2, dauHoi, dauThan);
           gopMeshTinhToanBanDoV116(g, [dauHoi, dauThan], { minCount: 2, skipGlobal: true });
@@ -15136,11 +15380,39 @@
           TG3D.dsQuaiAnNap.push({
             id: `an_nap_${idx}`, x: pt.x, z: pt.z, xGoc: pt.x, zGoc: pt.z, goc: pt.goc, gocGoc: pt.goc,
             quai: qData, mesh: g, dauHoi: dauHoi, dauThan: dauThan,
-            trangThai: "an_nap", // "an_nap" | "chay_tron" | "bien_mat"
-            thoiGianChay: 0, thoiGianHoiSinh: 0, pha: idx * 1.3
+            tinhCachAi: tinhCachAi, // "nhut_nhat" | "hung_hang" | "lanh_tho" | "to_mo"
+            trangThai: "an_nap", // "an_nap" | "chay_tron" | "truy_duoi" | "canh_bao" | "tien_lai" | "bien_mat"
+            thoiGianChay: 0, thoiGianHoiSinh: 0, pha: idx * 1.3,
+            gocTuanTra: pt.goc, henDoiHuong: 1.5 + (idx % 3)
           });
         });
       })();
+      // V130: Dựng 2 Điểm Khám Phá Kỳ Quan 3D trên bản đồ hiện tại (nhẹ CPU, dùng chung hình học)
+      TG3D.dsDiemKhamPha3D = [];
+      if (Array.isArray(DIEM_KHAM_PHA_V130)) {
+        const daMoSet = new Set(Array.isArray(TRANG_THAI.diemKhamPhaDaMo) ? TRANG_THAI.diemKhamPhaDaMo : []);
+        const geoDeKp = new THREE.CylinderGeometry(1.15, 1.4, 0.28, 8);
+        const geoTinhTheKp = new THREE.OctahedronGeometry(0.55, 0);
+        DIEM_KHAM_PHA_V130.filter(kp => kp.banDo === bd.id).forEach((kp, kIdx) => {
+          const daMo = daMoSet.has(kp.id);
+          const gKp = new THREE.Group();
+          const yKp = layDoCaoDiaHinh(kp.x, kp.z);
+          const deKp = new THREE.Mesh(geoDeKp, taoVatLieuLP(daMo ? 0x065f46 : 0x334155));
+          deKp.position.y = 0.14;
+          const matTinhThe = new THREE.MeshLambertMaterial({ color: daMo ? 0x4ade80 : kp.mau, emissive: daMo ? 0x16a34a : kp.mau, emissiveIntensity: daMo ? 0.45 : 0.9 });
+          const tinhThe = new THREE.Mesh(geoTinhTheKp, matTinhThe);
+          tinhThe.position.y = 1.65;
+          const bienKp = new THREE.Mesh(
+            new THREE.BoxGeometry(2.8, 0.52, 0.1),
+            new THREE.MeshBasicMaterial({ map: taoBienHieuTexture((daMo ? "✅ " : "🧭 ") + kp.ten, daMo ? "#065f46" : "#0f172a", "#fde047", "#ffffff") })
+          );
+          bienKp.position.y = 2.65;
+          gKp.add(deKp, tinhThe, bienKp);
+          gKp.position.set(kp.x, yKp, kp.z);
+          nhom.add(gKp);
+          TG3D.dsDiemKhamPha3D.push({ data: kp, group: gKp, crystal: tinhThe, sign: bienKp, daMo: daMo, pha: kIdx * 1.7 });
+        });
+      }
       // Bệ Thờ / Cổng Triệu Hồi Pokémon Huyền Thoại trên bản đồ hiện tại
       BE_TRIEU_HOI_HUYEN_THOAI.filter(b => b.banDo === bd.id).forEach(be => {
         const tt = kiemTraDieuKienBeHuyenThoai(be);
@@ -16855,19 +17127,88 @@
             kichHoatGapQuaiTu3D(layBanDoHienTai().diaHinhTran);
             break;
           }
-          if (s.trangThai === "an_nap") {
-            s.mesh.rotation.y = s.gocGoc + Math.sin(TG3D.thoiGianChay * 1.8 + s.pha) * 0.45;
+          if (s.trangThai === "an_nap" || s.trangThai === "canh_bao" || s.trangThai === "tien_lai") {
+            // Di chuyển tuần tra tự nhiên quanh điểm gốc (zero-GC, giới hạn bán kính 2.6m)
+            s.henDoiHuong = (s.henDoiHuong || 2) - dt;
+            if (s.henDoiHuong <= 0) {
+              s.henDoiHuong = 2.0 + Math.random() * 2.2;
+              s.gocTuanTra = s.gocGoc + (Math.random() - 0.5) * 2.6;
+            }
+            const tcAi = s.tinhCachAi || "nhut_nhat";
+            if (s.trangThai === "an_nap") {
+              const tocTuan = (tcAi === "lanh_tho" ? 0.55 : 0.95) * dt;
+              const nx = s.x + Math.sin(s.gocTuanTra || s.gocGoc) * tocTuan;
+              const nz = s.z + Math.cos(s.gocTuanTra || s.gocGoc) * tocTuan;
+              if (Math.hypot(nx - s.xGoc, nz - s.zGoc) <= 2.6) {
+                s.x = nx; s.z = nz;
+              } else {
+                s.gocTuanTra = Math.atan2(s.xGoc - s.x, s.zGoc - s.z);
+              }
+              s.mesh.position.set(s.x, layDoCaoDiaHinh(s.x, s.z) + Math.abs(Math.sin(TG3D.thoiGianChay * 4.5 + s.pha)) * 0.08, s.z);
+              s.mesh.rotation.y = (s.gocTuanTra || s.gocGoc) + Math.sin(TG3D.thoiGianChay * 1.6 + s.pha) * 0.25;
+            }
             s.dauHoi.position.y = 1.65 + Math.sin(TG3D.thoiGianChay * 3.5 + s.pha) * 0.1;
             const fx = Math.sin(s.mesh.rotation.y), fz = Math.cos(s.mesh.rotation.y);
             const dot = (dxP * fx + dzP * fz) / Math.max(0.01, kcP);
             const phiaSauLung = dot < -0.25;
-            const banKinhPhatHien = phiaSauLung ? (dangDiRonRen ? 2.0 : 3.1) : (dangDiRonRen ? 3.1 : 6.2);
-            if (kcP < banKinhPhatHien) {
-              s.trangThai = "chay_tron";
-              s.thoiGianChay = 2.8 + Math.random() * 0.7;
-              s.goc = Math.atan2(-dxP, -dzP);
-              s.dauHoi.visible = false; s.dauThan.visible = true;
-              phatAmThanh("gap_quai");
+            const banKinhPhatHien = phiaSauLung ? (dangDiRonRen ? 2.2 : 3.4) : (dangDiRonRen ? 3.5 : 6.6);
+            if (tcAi === "hung_hang") {
+              if (kcP < banKinhPhatHien) {
+                s.trangThai = "truy_duoi";
+                s.thoiGianChay = 4.2;
+                s.dauHoi.visible = false; s.dauThan.visible = true;
+                phatAmThanh("gap_quai");
+              }
+            } else if (tcAi === "lanh_tho") {
+              if (kcP < 4.2) {
+                s.trangThai = "truy_duoi";
+                s.thoiGianChay = 3.5;
+                s.dauHoi.visible = false; s.dauThan.visible = true;
+                phatAmThanh("gap_quai");
+              } else if (kcP < 7.2) {
+                s.trangThai = "canh_bao";
+                s.mesh.rotation.y = Math.atan2(dxP, dzP);
+                s.mesh.position.y = layDoCaoDiaHinh(s.x, s.z) + Math.abs(Math.sin(TG3D.thoiGianChay * 10)) * 0.16;
+              } else {
+                s.trangThai = "an_nap";
+              }
+            } else if (tcAi === "to_mo") {
+              if (kcP < banKinhPhatHien) {
+                if (!dangDiRonRen && doLonJoy > 0.78) {
+                  s.trangThai = "chay_tron"; s.thoiGianChay = 2.6;
+                  s.goc = Math.atan2(-dxP, -dzP); s.dauHoi.visible = false; s.dauThan.visible = true;
+                  phatAmThanh("gap_quai");
+                } else {
+                  s.trangThai = "tien_lai";
+                  const gocDen = Math.atan2(dxP, dzP);
+                  const tocToMo = 2.1 * dt;
+                  s.x += Math.sin(gocDen) * tocToMo; s.z += Math.cos(gocDen) * tocToMo;
+                  s.mesh.position.set(s.x, layDoCaoDiaHinh(s.x, s.z) + Math.abs(Math.sin(TG3D.thoiGianChay * 8)) * 0.12, s.z);
+                  s.mesh.rotation.y = gocDen;
+                }
+              } else {
+                s.trangThai = "an_nap";
+              }
+            } else {
+              // nhut_nhat (Timid)
+              if (kcP < banKinhPhatHien) {
+                s.trangThai = "chay_tron";
+                s.thoiGianChay = 2.8 + Math.random() * 0.7;
+                s.goc = Math.atan2(-dxP, -dzP);
+                s.dauHoi.visible = false; s.dauThan.visible = true;
+                phatAmThanh("gap_quai");
+              }
+            }
+          } else if (s.trangThai === "truy_duoi") {
+            s.thoiGianChay -= dt;
+            const gocDuoi = Math.atan2(dxP, dzP);
+            const tocDuoi = 5.4 * dt;
+            s.x += Math.sin(gocDuoi) * tocDuoi; s.z += Math.cos(gocDuoi) * tocDuoi;
+            s.mesh.position.set(s.x, layDoCaoDiaHinh(s.x, s.z) + Math.abs(Math.sin(TG3D.thoiGianChay * 15)) * 0.24, s.z);
+            s.mesh.rotation.y = gocDuoi;
+            if (s.thoiGianChay <= 0 || Math.hypot(s.x - s.xGoc, s.z - s.zGoc) > 13.5) {
+              s.trangThai = "an_nap"; s.dauHoi.visible = true; s.dauThan.visible = false;
+              s.gocTuanTra = Math.atan2(s.xGoc - s.x, s.zGoc - s.z);
             }
           } else if (s.trangThai === "chay_tron") {
             s.thoiGianChay -= dt;
@@ -16881,6 +17222,69 @@
               s.mesh.visible = false;
               phatAmThanh("truot");
               hienThongBaoNoi("🍃 Pokémon hoang dã đã giật mình bỏ chạy mất!");
+            }
+          }
+        }
+      }
+
+      // V130: Cập nhật Điểm Khám Phá Kỳ Quan 3D & Sự Kiện Thế Giới Ngẫu Nhiên
+      if (Array.isArray(TG3D.dsDiemKhamPha3D) && TG3D.dsDiemKhamPha3D.length > 0 && !TRANG_THAI.dangChuyenCanh) {
+        for (let ki = 0; ki < TG3D.dsDiemKhamPha3D.length; ki++) {
+          const kp = TG3D.dsDiemKhamPha3D[ki];
+          if (!kp || !kp.group) continue;
+          const dxK = pxCull - kp.data.x, dzK = pzCull - kp.data.z, d2K = dxK * dxK + dzK * dzK;
+          kp.group.visible = d2K <= MAX_ACT_D2;
+          if (!kp.group.visible) continue;
+          if (kp.crystal) {
+            kp.crystal.rotation.y += dt * 1.4;
+            kp.crystal.position.y = 1.65 + Math.sin(TG3D.thoiGianChay * 2.6 + kp.pha) * 0.16;
+          }
+          if (!kp.daMo && d2K <= 23.04) { // <= 4.8m
+            kp.daMo = true;
+            if (!Array.isArray(TRANG_THAI.diemKhamPhaDaMo)) TRANG_THAI.diemKhamPhaDaMo = [];
+            if (!TRANG_THAI.diemKhamPhaDaMo.includes(kp.data.id)) TRANG_THAI.diemKhamPhaDaMo.push(kp.data.id);
+            TRANG_THAI.vang += kp.data.vang;
+            const leadKp = layQuaiDangDau();
+            if (leadKp && leadKp.cap < CAP_TOI_DA) leadKp.kinhNghiem = (leadKp.kinhNghiem || 0) + kp.data.exp;
+            if (kp.crystal && kp.crystal.material) { kp.crystal.material.color.setHex(0x4ade80); kp.crystal.material.emissive.setHex(0x16a34a); }
+            if (kp.sign && kp.sign.material) { kp.sign.material.map = taoBienHieuTexture("✅ " + kp.data.ten, "#065f46", "#fde047", "#ffffff"); kp.sign.material.needsUpdate = true; }
+            phatAmThanh("shiny_sparkle");
+            hienThongBaoNoi(`🧭 Khám phá Kỳ Quan: ${kp.data.ten}! +${kp.data.vang}🪙 & +${kp.data.exp} EXP — ${kp.data.lore}`);
+            capNhatThanhTrangThaiBanDo(); capNhatHudNhiemVu();
+            autoSaveGame("kham_pha_ky_quan");
+          }
+        }
+      }
+      if (!TRANG_THAI.dangChuyenCanh && !dangMoBatKyModal()) {
+        if (typeof TG3D.henSuKienV130 !== "number") TG3D.henSuKienV130 = 85 + Math.random() * 40;
+        const elSk = document.getElementById("chip-su-kien-3d-v130");
+        if (TRANG_THAI.suKienTheGioiV130 && TRANG_THAI.suKienTheGioiV130.conLai > 0) {
+          TRANG_THAI.suKienTheGioiV130.conLai -= dt;
+          if (elSk) {
+            elSk.classList.remove("an");
+            elSk.textContent = `${TRANG_THAI.suKienTheGioiV130.ten} • ${TRANG_THAI.suKienTheGioiV130.moTa} (${Math.ceil(TRANG_THAI.suKienTheGioiV130.conLai)}s)`;
+          }
+          if (TRANG_THAI.suKienTheGioiV130.conLai <= 0) {
+            TRANG_THAI.suKienTheGioiV130 = null;
+            if (elSk) elSk.classList.add("an");
+          }
+        } else {
+          if (elSk && !elSk.classList.contains("an")) elSk.classList.add("an");
+          TG3D.henSuKienV130 -= dt;
+          if (TG3D.henSuKienV130 <= 0) {
+            TG3D.henSuKienV130 = 95 + Math.random() * 45;
+            const sk = SU_KIEN_NGAU_NHIEN_V130[Math.floor(Math.random() * SU_KIEN_NGAU_NHIEN_V130.length)];
+            if (sk.id === "mua_sao_bang") {
+              const vangRoi = 120 + (layBanDoHienTai().soThuTu || 1) * 35;
+              TRANG_THAI.vang += vangRoi;
+              if (typeof themNguyenLieuCheTao === "function") themNguyenLieuCheTao("bui_sao_huyen_bi", 1);
+              phatAmThanh("shiny_sparkle");
+              hienThongBaoNoi(`☄️ Mưa Sao Băng rơi gần bạn! Nhặt được +${vangRoi}🪙 & +1 ✨ Bụi Sao Huyền Bí!`);
+              capNhatThanhTrangThaiBanDo(); autoSaveGame("su_kien_sao_bang");
+            } else {
+              TRANG_THAI.suKienTheGioiV130 = { id: sk.id, ten: sk.ten, moTa: sk.moTa, conLai: sk.thoiLuong };
+              phatAmThanh("ting");
+              hienThongBaoNoi(`🌍 Sự kiện thế giới: ${sk.ten} — ${sk.moTa} (${sk.thoiLuong}s)`);
             }
           }
         }
@@ -17188,13 +17592,20 @@
       if (nv.loai === "bat_quai") return TRANG_THAI.thongKe.soQuaiBat;
       if (nv.loai === "thang_hlv") return demTongHlvDaThang();
       if (nv.loai === "ha_tl_dong_co") return TRANG_THAI.thuLinhDaHa.includes("dong_co") ? 1 : 0;
-      if (nv.loai === "ha_tl_bo_ho") return TRANG_THAI.thuLinhDaHa.includes("bo_ho") ? 1 : 0;
+      if (nv.loai === "ha_tl_nui_lua_ruc") return TRANG_THAI.thuLinhDaHa.includes("nui_lua_ruc") ? 1 : 0;
+      if (nv.loai === "ha_tl_rung_suong") return TRANG_THAI.thuLinhDaHa.includes("rung_suong") ? 1 : 0;
+      if (nv.loai === "ha_tl_dinh_tuyet") return TRANG_THAI.thuLinhDaHa.includes("dinh_tuyet") ? 1 : 0;
+      if (nv.loai === "ha_tl_sa_mac_lua") return TRANG_THAI.thuLinhDaHa.includes("sa_mac_lua") ? 1 : 0;
+      if (nv.loai === "ha_tl_bo_ho") return TRANG_THAI.thuLinhDaHa.includes("nui_lua_ruc") ? 1 : 0;
       if (nv.loai === "ha_tl_dinh_may") return TRANG_THAI.thuLinhDaHa.includes("dinh_may") ? 1 : 0;
       if (nv.loai === "mo_ruong") return TRANG_THAI.thongKe.soRuongMo;
+      if (nv.loai === "kham_pha_moc") return Array.isArray(TRANG_THAI.diemKhamPhaDaMo) ? TRANG_THAI.diemKhamPhaDaMo.length : 0;
+      if (nv.loai === "tong_boss") return Array.isArray(TRANG_THAI.thuLinhDaHa) ? TRANG_THAI.thuLinhDaHa.length : 0;
+      if (nv.loai === "so_loai_bat") return (TRANG_THAI.soSuuTap && Array.isArray(TRANG_THAI.soSuuTap.daBat)) ? TRANG_THAI.soSuuTap.daBat.length : 0;
       if (nv.loai === "bat_he_nuoc") return TRANG_THAI.thongKe.soQuaiNuocBat;
       if (nv.loai === "cap_cao_nhat") return TRANG_THAI.doiHinh.reduce((m, q) => Math.max(m, q.cap), 0);
       if (nv.loai === "manh_ho_lua") return (TRANG_THAI.nguyenLieu.manhLinhHon && TRANG_THAI.nguyenLieu.manhLinhHon.ho_lua) || 0;
-      if (nv.loai === "hoc_kn_hang_da") return TRANG_THAI.doiHinh.some(q => coKnThucTinh(q, "kn_giap_nham")) ? 1 : 0;
+      if (nv.loai === "hoc_kn_hang_da" || nv.loai === "hoc_kn_bat_ky") return TRANG_THAI.doiHinh.some(q => (q.kyNangThucTinh && q.kyNangThucTinh.length > 0)) ? 1 : 0;
       if (nv.loai === "sao_cao_nhat") return TRANG_THAI.doiHinh.reduce((m, q) => Math.max(m, q.saoThucTinh || 0), 0);
       return 0;
     }
@@ -17259,19 +17670,20 @@
             const stB = TG3D.dsHlvTrangThai[best.id] || best.viTri;
             return { x: stB.x, z: stB.z, nhan: `Đấu ${best.ten}` };
           }
-          return huongToiMan("bo_ho", "màn tiếp theo tìm HLV");
+          return huongToiMan("nui_lua_ruc", "Núi Lửa tìm HLV");
         }
-        if (nv.loai === "ha_tl_dong_co") {
-          if (bd.id === "dong_co") return { x: bd.thuLinh.x, z: bd.thuLinh.z, nhan: "Thách đấu Thủ Lĩnh Rừng" };
-          return huongToiMan("dong_co", "Đồng Cỏ");
-        }
-        if (nv.loai === "ha_tl_bo_ho") {
-          if (bd.id === "bo_ho") return { x: bd.thuLinh.x, z: bd.thuLinh.z, nhan: "Thách đấu Thủ Lĩnh Hồ" };
-          return huongToiMan("bo_ho", "Bờ Hồ Gương");
-        }
-        if (nv.loai === "ha_tl_dinh_may") {
-          if (bd.id === "dinh_may") return { x: bd.thuLinh.x, z: bd.thuLinh.z, nhan: "Thách đấu Thủ Lĩnh Huyền Thoại" };
-          return huongToiMan("dinh_may", "Đỉnh Mây");
+        const mapBossQuest = {
+          ha_tl_dong_co: ["dong_co", "Đồng Cỏ", "Thủ Lĩnh Rừng"],
+          ha_tl_nui_lua_ruc: ["nui_lua_ruc", "Núi Lửa Rực", "Thủ Lĩnh Dung Nham"],
+          ha_tl_rung_suong: ["rung_suong", "Rừng Sương Mù", "Thủ Lĩnh Sương Mù"],
+          ha_tl_dinh_tuyet: ["dinh_tuyet", "Đỉnh Tuyết", "Thủ Lĩnh Băng Giá"],
+          ha_tl_sa_mac_lua: ["sa_mac_lua", "Sa Mạc Lửa", "Thủ Lĩnh Sa Mạc"],
+          ha_tl_dinh_may: ["dinh_may", "Đỉnh Mây", "Thủ Lĩnh Huyền Thoại"]
+        };
+        if (mapBossQuest[nv.loai]) {
+          const [idM, tenM, tenB] = mapBossQuest[nv.loai];
+          if (bd.id === idM) return { x: bd.thuLinh.x, z: bd.thuLinh.z, nhan: `Thách đấu ${tenB}` };
+          return huongToiMan(idM, tenM);
         }
       }
       if (!TRANG_THAI.thuLinhDaHa.includes(bd.id)) return { x: bd.thuLinh.x, z: bd.thuLinh.z, nhan: `Đấu ${bd.thuLinh.ten}` };
@@ -17649,7 +18061,7 @@
         soSuuTap: { daGap: [...TRANG_THAI.soSuuTap.daGap], daBat: [...TRANG_THAI.soSuuTap.daBat], anhKim: [...TRANG_THAI.soSuuTap.anhKim], saoCaoNhat: { ...(TRANG_THAI.soSuuTap.saoCaoNhat || {}) } },
         thanhTuuDaMo: [...TRANG_THAI.thanhTuuDaMo], thongKe: { ...TRANG_THAI.thongKe },
         nhiemVu: JSON.parse(JSON.stringify(TRANG_THAI.nhiemVu)),
-        thoiGianChoiGiay: Math.floor(TRANG_THAI.thoiGianChoiGiay), daNhanQuaNpc: Boolean(TRANG_THAI.daNhanQuaNpc), daGapHuyenThoai: Boolean(TRANG_THAI.daGapHuyenThoai), huyHieuDaNhan: [...TRANG_THAI.huyHieuDaNhan], manDaTham: [...TRANG_THAI.manDaTham], doKho: TRANG_THAI.doKho || 'thuong', lichSu10Tran: TRANG_THAI.lichSu10Tran.slice(-10), dieuChinhDong: Number((TRANG_THAI.dieuChinhDong || 0).toFixed(2)), daMoThuThach: Boolean(TRANG_THAI.daMoThuThach), cheDoThuThach: Boolean(TRANG_THAI.cheDoThuThach), soLanThangThuThach: TRANG_THAI.soLanThangThuThach || 0,
+        thoiGianChoiGiay: Math.floor(TRANG_THAI.thoiGianChoiGiay), daNhanQuaNpc: Boolean(TRANG_THAI.daNhanQuaNpc), daGapHuyenThoai: Boolean(TRANG_THAI.daGapHuyenThoai), huyHieuDaNhan: [...TRANG_THAI.huyHieuDaNhan], manDaTham: [...TRANG_THAI.manDaTham], diemKhamPhaDaMo: Array.isArray(TRANG_THAI.diemKhamPhaDaMo) ? [...TRANG_THAI.diemKhamPhaDaMo] : [], doKho: TRANG_THAI.doKho || 'thuong', lichSu10Tran: TRANG_THAI.lichSu10Tran.slice(-10), dieuChinhDong: Number((TRANG_THAI.dieuChinhDong || 0).toFixed(2)), daMoThuThach: Boolean(TRANG_THAI.daMoThuThach), cheDoThuThach: Boolean(TRANG_THAI.cheDoThuThach), soLanThangThuThach: TRANG_THAI.soLanThangThuThach || 0,
         gioTrongNgay: Number(TRANG_THAI.gioTrongNgay.toFixed(2)), batNgayDem: Boolean(TRANG_THAI.batNgayDem),
         caiDat: { batAmThanh: TRANG_THAI.batAmThanh, chatLuongDoHoa: TRANG_THAI.chatLuongDoHoa, tangToc2x: TRANG_THAI.tangToc2x }
       };
@@ -17891,6 +18303,7 @@
         if (Object.keys(ssC).length > 0) out.ss = ssC;
       }
       if (Array.isArray(rawObj.thanhTuuDaMo) && rawObj.thanhTuuDaMo.length > 0) out.tt = [...rawObj.thanhTuuDaMo];
+      if (Array.isArray(rawObj.diemKhamPhaDaMo) && rawObj.diemKhamPhaDaMo.length > 0) out.dkp = [...rawObj.diemKhamPhaDaMo];
       const tk = locMapDuongV117(rawObj.thongKe); if (tk) out.tk = tk;
       if (rawObj.nhiemVu && typeof rawObj.nhiemVu === "object") {
         const nvqC = {};
@@ -18067,6 +18480,7 @@
         daGapHuyenThoai: Boolean(raw.ht),
         huyHieuDaNhan: Array.isArray(raw.hh) ? raw.hh : [],
         manDaTham: Array.isArray(raw.mt) ? raw.mt : ["dong_co"],
+        diemKhamPhaDaMo: Array.isArray(raw.dkp) ? raw.dkp : [],
         doKho: raw.dk || "thuong",
         lichSu10Tran: Array.isArray(raw.ls) ? raw.ls.map(x => Array.isArray(x) ? { thang: Boolean(x[0]), matMauPt: Number(x[1]) || 0 } : x) : [],
         dieuChinhDong: Number(raw.dd) || 0,
@@ -18190,7 +18604,7 @@
         thanhTuuDaMo: Array.isArray(d.thanhTuuDaMo) ? d.thanhTuuDaMo : [],
         thongKe: Object.assign({ soTranThang: 0, soQuaiBat: 0, soVatPhamNhat: 0, soRuongMo: 0, soLanTienHoa: 0, soQuaiNuocBat: 0 }, d.thongKe || {}),
         nhiemVu: (d.nhiemVu && typeof d.nhiemVu.buocChinh === "number") ? d.nhiemVu : { buocChinh: 0, phuDaNhan: [], hangNgay: taoNhiemVuHangNgayMoi() },
-        thoiGianChoiGiay: Math.max(0, Math.floor(d.thoiGianChoiGiay || 0)), daNhanQuaNpc: Boolean(d.daNhanQuaNpc), daGapHuyenThoai: Boolean(d.daGapHuyenThoai), huyHieuDaNhan: Array.isArray(d.huyHieuDaNhan) ? d.huyHieuDaNhan : thuLinhDaHa.map(id => DU_LIEU_BAN_DO[id] && DU_LIEU_BAN_DO[id].thuLinh.huyHieu).filter(Boolean), manDaTham: Array.isArray(d.manDaTham) ? d.manDaTham : [...banDoDaMo], doKho: ['de','thuong','kho'].includes(d.doKho) ? d.doKho : 'thuong', lichSu10Tran: Array.isArray(d.lichSu10Tran) ? d.lichSu10Tran.slice(-10) : [], dieuChinhDong: typeof d.dieuChinhDong === 'number' ? Math.max(-3, Math.min(3, d.dieuChinhDong)) : 0, daMoThuThach: Boolean(d.daMoThuThach || thuLinhDaHa.includes('dinh_may')), cheDoThuThach: Boolean(d.cheDoThuThach), soLanThangThuThach: Math.max(0, Math.floor(d.soLanThangThuThach || 0)),
+        thoiGianChoiGiay: Math.max(0, Math.floor(d.thoiGianChoiGiay || 0)), daNhanQuaNpc: Boolean(d.daNhanQuaNpc), daGapHuyenThoai: Boolean(d.daGapHuyenThoai), huyHieuDaNhan: Array.isArray(d.huyHieuDaNhan) ? d.huyHieuDaNhan : thuLinhDaHa.map(id => DU_LIEU_BAN_DO[id] && DU_LIEU_BAN_DO[id].thuLinh.huyHieu).filter(Boolean), manDaTham: Array.isArray(d.manDaTham) ? d.manDaTham : [...banDoDaMo], diemKhamPhaDaMo: Array.isArray(d.diemKhamPhaDaMo) ? d.diemKhamPhaDaMo.filter(x => typeof x === "string") : [], doKho: ['de','thuong','kho'].includes(d.doKho) ? d.doKho : 'thuong', lichSu10Tran: Array.isArray(d.lichSu10Tran) ? d.lichSu10Tran.slice(-10) : [], dieuChinhDong: typeof d.dieuChinhDong === 'number' ? Math.max(-3, Math.min(3, d.dieuChinhDong)) : 0, daMoThuThach: Boolean(d.daMoThuThach || thuLinhDaHa.includes('dinh_may')), cheDoThuThach: Boolean(d.cheDoThuThach), soLanThangThuThach: Math.max(0, Math.floor(d.soLanThangThuThach || 0)),
         gioTrongNgay: typeof d.gioTrongNgay === "number" ? d.gioTrongNgay % 24 : 10, batNgayDem: d.batNgayDem !== false, caiDat: d.caiDat || null
       };
     }
@@ -19058,7 +19472,7 @@
       TRANG_THAI.ruongDaMoTheoMap = dl.ruongDaMoTheoMap; TRANG_THAI.vatPhamDaNhatTheoMap = dl.vatPhamDaNhatTheoMap;
       TRANG_THAI.soSuuTap = dl.soSuuTap; TRANG_THAI.thanhTuuDaMo = dl.thanhTuuDaMo; TRANG_THAI.thongKe = dl.thongKe;
       TRANG_THAI.nhiemVu = dl.nhiemVu; lamMoiNhiemVuHangNgayNeuCan();
-      TRANG_THAI.thoiGianChoiGiay = dl.thoiGianChoiGiay; TRANG_THAI.daNhanQuaNpc = dl.daNhanQuaNpc; TRANG_THAI.daGapHuyenThoai = Boolean(dl.daGapHuyenThoai); TRANG_THAI.huyHieuDaNhan = dl.huyHieuDaNhan || []; TRANG_THAI.manDaTham = dl.manDaTham || ['dong_co']; TRANG_THAI.doKho = dl.doKho || 'thuong'; TRANG_THAI.lichSu10Tran = dl.lichSu10Tran || []; TRANG_THAI.dieuChinhDong = dl.dieuChinhDong || 0; TRANG_THAI.daMoThuThach = Boolean(dl.daMoThuThach); TRANG_THAI.cheDoThuThach = Boolean(dl.cheDoThuThach); TRANG_THAI.soLanThangThuThach = dl.soLanThangThuThach || 0;
+      TRANG_THAI.thoiGianChoiGiay = dl.thoiGianChoiGiay; TRANG_THAI.daNhanQuaNpc = dl.daNhanQuaNpc; TRANG_THAI.daGapHuyenThoai = Boolean(dl.daGapHuyenThoai); TRANG_THAI.huyHieuDaNhan = dl.huyHieuDaNhan || []; TRANG_THAI.manDaTham = dl.manDaTham || ['dong_co']; TRANG_THAI.diemKhamPhaDaMo = Array.isArray(dl.diemKhamPhaDaMo) ? [...dl.diemKhamPhaDaMo] : []; TRANG_THAI.doKho = dl.doKho || 'thuong'; TRANG_THAI.lichSu10Tran = dl.lichSu10Tran || []; TRANG_THAI.dieuChinhDong = dl.dieuChinhDong || 0; TRANG_THAI.daMoThuThach = Boolean(dl.daMoThuThach); TRANG_THAI.cheDoThuThach = Boolean(dl.cheDoThuThach); TRANG_THAI.soLanThangThuThach = dl.soLanThangThuThach || 0;
       TRANG_THAI.gioTrongNgay = dl.gioTrongNgay; TRANG_THAI.batNgayDem = dl.batNgayDem;
       if (dl.caiDat) { TRANG_THAI.batAmThanh = dl.caiDat.batAmThanh !== false; if (["sieu_cao","cao","trung_binh","thap"].includes(dl.caiDat.chatLuongDoHoa)) TRANG_THAI.chatLuongDoHoa = dl.caiDat.chatLuongDoHoa; TRANG_THAI.tangToc2x = Boolean(dl.caiDat.tangToc2x); }
       capNhatNutMenu();
@@ -19802,17 +20216,71 @@
       return td;
     }
 
+    // ===== V130 PHASE 2: HỆ THỐNG VAI TRÒ CHIẾN ĐẤU (5 ROLES) & PHÒNG THỦ CHIẾN THUẬT =====
+    const VAI_TRO_QUAI_V130 = {
+      chu_luc:   { id: "chu_luc",   icon: "⚔️", ten: "Chủ Lực",    mau: "#ef4444", moTa: "+6% sát thương khi HP > 50% & +12% sát thương Chí mạng" },
+      do_don:    { id: "do_don",    icon: "🛡️", ten: "Đỡ Đòn",     mau: "#3b82f6", moTa: "-8% sát thương gánh chịu & Phòng thủ chặn tới 65% ST" },
+      toc_bien:  { id: "toc_bien",  icon: "⚡", ten: "Tốc Biến",   mau: "#eab308", moTa: "+6% né đòn tự nhiên & +8% ST khi đánh trước đối thủ" },
+      ho_tro:    { id: "ho_tro",    icon: "✨", ten: "Hỗ Trợ",     mau: "#10b981", moTa: "+15% hiệu quả Hồi máu & +10% tỷ lệ gây trạng thái" },
+      toan_dien: { id: "toan_dien", icon: "🌟", ten: "Toàn Diện",  mau: "#a855f7", moTa: "+5% sát thương ổn định & +20% tốc độ nạp Thanh Nộ" }
+    };
+
+    function phanLoaiVaiTroQuai(idOrQuai) {
+      const id = typeof idOrQuai === "string" ? idOrQuai : (idOrQuai && idOrQuai.id);
+      const q = id ? DU_LIEU_QUAI[id] : null;
+      if (!q) return VAI_TRO_QUAI_V130.toan_dien;
+      if (q.vaiTro && VAI_TRO_QUAI_V130[q.vaiTro]) return VAI_TRO_QUAI_V130[q.vaiTro];
+      const hp = Number(q.hp) || 35, tc = Number(q.tanCong) || 12, pt = Number(q.phongThu) || 10, td = Number(q.tocDo) || 10;
+      const tong = Math.max(1, hp * 0.35 + tc + pt + td);
+      const rTank = (hp * 0.35 + pt) / tong;
+      const rAtk = tc / tong;
+      const rSpd = td / tong;
+      const ntId = q.noiTai && q.noiTai.id;
+      const dsC = Array.isArray(q.hocChieu) ? q.hocChieu.map(x => x.id) : [];
+      const coChieuHoTro = dsC.some(c => {
+        const m = DU_LIEU_CHIEU[c];
+        return m && (m.laHoiMau || m.buff || m.debuff || (m.sucManh === 0 && m.trangThai));
+      });
+      if (ntId && ["quang_hop", "phan_hoa", "noc_doc", "bao_tu_doc", "xuc_tu_te"].includes(ntId)) return VAI_TRO_QUAI_V130.ho_tro;
+      if (q.doHiem === "huyen_thoai" && Math.abs(tc - pt) <= 4 && Math.abs(tc - td) <= 4) return VAI_TRO_QUAI_V130.toan_dien;
+      if (rTank >= 0.56 || (pt >= tc + 2 && hp >= 44)) return VAI_TRO_QUAI_V130.do_don;
+      if (rSpd >= 0.28 && td >= tc + 1) return VAI_TRO_QUAI_V130.toc_bien;
+      if (rAtk >= 0.30 && tc >= pt + 4) return VAI_TRO_QUAI_V130.chu_luc;
+      if (coChieuHoTro && pt >= tc && hp >= 36) return VAI_TRO_QUAI_V130.ho_tro;
+      return VAI_TRO_QUAI_V130.toan_dien;
+    }
+    window.phanLoaiVaiTroQuai = phanLoaiVaiTroQuai;
+
+    function taoHtmlBadgeVaiTroV130(idOrQuai) {
+      const vt = phanLoaiVaiTroQuai(idOrQuai);
+      return `<span class="nhan-vai-tro-v130" style="border-color:${vt.mau};background:${vt.mau}2b;" title="${vt.ten}: ${vt.moTa}">${vt.icon} ${vt.ten}</span>`;
+    }
+
+    function taoHtmlBuffStageV130(q) {
+      if (!q) return "";
+      const pills = [];
+      const tc = Number(q.bacTc) || 0, pt = Number(q.bacPt) || 0;
+      if (tc !== 0) pills.push(`<span class="pill-stage-v130 ${tc > 0 ? "buff" : "debuff"}">TC ${tc > 0 ? "+" + tc : tc}</span>`);
+      if (pt !== 0) pills.push(`<span class="pill-stage-v130 ${pt > 0 ? "buff" : "debuff"}">PT ${pt > 0 ? "+" + pt : pt}</span>`);
+      if (q.dangPhongThuV130) pills.push(`<span class="pill-stage-v130 guard">🛡️ ĐANG THỦ</span>`);
+      if (q.giapBossV130 > 0) pills.push(`<span class="pill-stage-v130 guard">💠 GIÁP BOSS (${q.giapBossV130}L)</span>`);
+      return pills.join("");
+    }
+
     function kiemTraTrung(chinhXac, benRaDon, benNhanDon) {
       const cx = Math.max(10, Math.min(100, Number(chinhXac) || 100));
       const tt = layThoiTietHienTai();
       const neSuong = tt.id === "suong_mu" ? 8 : 0;
-      if (cx >= 100 && neSuong === 0) return true;
-      return Math.random() * 100 < Math.max(15, cx - neSuong);
+      const vtNhan = phanLoaiVaiTroQuai(benNhanDon);
+      const neTocBien = (vtNhan && vtNhan.id === "toc_bien") ? 6 : 0;
+      const tongNe = neSuong + neTocBien;
+      if (cx >= 100 && tongNe === 0) return true;
+      return Math.random() * 100 < Math.max(20, cx - tongNe);
     }
 
     function tinhSatThuong(nguoiDanh, mucTieu, chieu, tuyChon = {}) {
       if (!nguoiDanh || !mucTieu || !chieu) {
-        return { satThuong: 1, heSoKhacHe: 1, laChiMang: false, kichHoatBungNo: false, kichHoatThanDa: false };
+        return { satThuong: 1, heSoKhacHe: 1, laChiMang: false, kichHoatBungNo: false, kichHoatThanDa: false, daChanDon: false };
       }
       const cfg = CAN_BANG_SAT_THUONG;
       const heChieu = chieu.he || "thuong", heMucTieu = mucTieu.he || "thuong";
@@ -19821,10 +20289,12 @@
       const heSoNN = tuyChon.trungBinh ? 1.0 : ((1 - cfg.BIEN_DO_NGAU_NHIEN) + Math.random() * (cfg.BIEN_DO_NGAU_NHIEN * 2));
       const dlDanh = DU_LIEU_QUAI[nguoiDanh.id] || {}, dlNhan = DU_LIEU_QUAI[mucTieu.id] || {};
       const ntDanh = dlDanh.noiTai, ntNhan = dlNhan.noiTai;
+      const vtDanh = phanLoaiVaiTroQuai(nguoiDanh), vtNhan = phanLoaiVaiTroQuai(mucTieu);
+      const dangThu = Boolean(mucTieu.dangPhongThuV130) && !tuyChon.boQuaPhongThu;
       const hsCmNt = (ntDanh && ntDanh.id === "sat_thu_dem") ? 2 : 1;
       const hsCmThanMat = chuanHoaFriendship(nguoiDanh.friendship, 20) >= 80 ? 2 : 1;
       const hsCmChieu = chieu.tangChiMangCao ? 2.5 : 1;
-      const laChiMang = tuyChon.trungBinh ? false : (Math.random() < (TI_LE_CHI_MANG * hsCmNt * hsCmThanMat * hsCmChieu));
+      const laChiMang = (tuyChon.trungBinh || dangThu) ? false : (Math.random() < (TI_LE_CHI_MANG * hsCmNt * hsCmThanMat * hsCmChieu));
 
       let tc = Math.max(1, (Number(nguoiDanh.tanCong) || 12) * (1 + (nguoiDanh.bacTc ?? 0) * 0.25) * (coKnThucTinh(nguoiDanh, "kn_thien_gioi_an") ? 1.1 : 1));
       if (nguoiDanh.trangThai === "bong") tc *= 0.75;
@@ -19836,6 +20306,12 @@
       const tiLeChiSo = Math.max(cfg.GIOI_HAN_CHI_SO_MIN, Math.min(cfg.GIOI_HAN_CHI_SO_MAX, Math.pow(tc / pt, cfg.MU_CHI_SO)));
       const hsCap = Math.max(cfg.GIOI_HAN_CAP_MIN, Math.min(cfg.GIOI_HAN_CAP_MAX, 1 + ((Number(nguoiDanh.cap) || 1) - (Number(mucTieu.cap) || 1)) * cfg.HE_SO_LECH_CAP));
       let st = hpMaxMucTieu * cfg.TY_LE_HP_CHIEU_THUONG * (sm / cfg.SUC_MANH_CHUAN) * tiLeChiSo * hsCap * cfg.DAMAGE_SCALE;
+
+      // Hiệu ứng Vai trò Chiến đấu (V130)
+      if (vtDanh.id === "chu_luc" && nguoiDanh.hpHienTai > nguoiDanh.hpToiDa * 0.5) st *= 1.06;
+      else if (vtDanh.id === "toc_bien" && tocDoThucTe(nguoiDanh) > tocDoThucTe(mucTieu)) st *= 1.08;
+      else if (vtDanh.id === "toan_dien") st *= 1.05;
+      if (vtNhan.id === "do_don") st *= 0.92;
 
       // Nội tại
       if (nguoiDanh.laMega) st *= 1.20;
@@ -19891,12 +20367,16 @@
       } else if (ttTran.id === "cuc_quang") {
         if (heChieu === "dien" || ["rong", "tien", "tam_linh", "dien"].includes(chieu.type || "")) heSoThoiTiet = 1.25;
       }
-      st = st * heSoNN * heSoKhacHe * heSoThoiTiet * (laChiMang ? cfg.HE_SO_CHI_MANG : 1);
+      const hsChiMangThuc = laChiMang ? (cfg.HE_SO_CHI_MANG + (vtDanh.id === "chu_luc" ? 0.12 : 0)) : 1;
+      st = st * heSoNN * heSoKhacHe * heSoThoiTiet * hsChiMangThuc;
+      // Giảm sát thương từ Giáp Boss Giai đoạn 2 (-25%) và Phòng thủ chủ động (-55% / -65% cho Đỡ Đòn)
+      if ((mucTieu.giapBossV130 || 0) > 0) st *= 0.75;
+      if (dangThu) st *= (vtNhan.id === "do_don" ? 0.35 : 0.45);
       // Giới hạn trần sát thương: thường tối đa 60% HP, chí mạng / khắc hệ / Tuyệt Kỹ tối đa 90% HP
       const laDacBiet = laChiMang || heSoKhacHe > 1 || Boolean(chieu.laTuyetKy);
       const tranMax = Math.max(1, Math.floor(mucTieu.hpToiDa * (laDacBiet ? cfg.TRAN_ST_DAC_BIET : cfg.TRAN_ST_THUONG)));
       const kqCuoi = Math.max(1, Math.min(tranMax, Math.round(st)));
-      return { satThuong: kqCuoi, heSoKhacHe: heSoKhacHe, laChiMang: laChiMang, kichHoatBungNo: kichHoatBungNo, kichHoatThanDa: kichHoatThanDa };
+      return { satThuong: kqCuoi, heSoKhacHe: heSoKhacHe, laChiMang: laChiMang, kichHoatBungNo: kichHoatBungNo, kichHoatThanDa: kichHoatThanDa, daChanDon: dangThu };
     }
 
     function calculateCatchRate(enemyPokemon, ballMultiplier = 1, ballId = "") {
@@ -20129,11 +20609,79 @@
       return tot;
     }
 
+    // ===== V130 PHASE 2: HỒ SƠ BOSS ĐA GIAI ĐOẠN & AI PHẢN ỨNG CHIẾN THUẬT (6 ACTIVE MAPS) =====
+    const HO_SO_BOSS_V130 = {
+      dong_co: {
+        phongCach: "Phục Hồi & Giáp Rễ Cây",
+        p2Ten: "🌿 Rễ Cây Hộ Mệnh (Giai đoạn 2)",
+        p2MoTa: "Thủ Lĩnh Rừng dựng Giáp Boss 2 lượt (-25% ST), tăng +1 PT và hồi 15% HP!",
+        p2Effect: (dt) => { dt.giapBossV130 = 2; dt.bacPt = Math.min(3, (dt.bacPt || 0) + 1); dt.hpHienTai = Math.min(dt.hpToiDa, dt.hpHienTai + Math.round(dt.hpToiDa * 0.15)); },
+        p3Ten: "🔥 Sức Mạnh Rừng Già (Giai đoạn 3)",
+        p3No: 40, thuongBp: 30, thuongBong: "bong_xin"
+      },
+      nui_lua_ruc: {
+        phongCach: "Hỏa Ngục & Nắng Gắt",
+        p2Ten: "🌋 Phun Trào Dung Nham (Giai đoạn 2)",
+        p2MoTa: "Nắng Gắt bùng lên (+30% ST Lửa) & Thủ Lĩnh tăng +1 TC!",
+        p2Effect: (dt) => { dt.bacTc = Math.min(3, (dt.bacTc || 0) + 1); TRANG_THAI.thoiTietTranGhiDeV130 = "nang_gat"; },
+        p3Ten: "🔥 Hỏa Ngục Cuồng Nộ (Giai đoạn 3)",
+        p3No: 50, thuongBp: 45, thuongBong: "bong_sieu_cap"
+      },
+      rung_suong: {
+        phongCach: "Ảo Ảnh Sương Mù & Suy Yếu",
+        p2Ten: "🌫️ Màn Sương Ảo Ảnh (Giai đoạn 2)",
+        p2MoTa: "Sương Mù bao phủ (+né đòn), Boss tự giải trạng thái & giảm -1 TC đối thủ!",
+        p2Effect: (dt, nc) => { dt.trangThai = null; TRANG_THAI.thoiTietTranGhiDeV130 = "suong_mu"; if (nc) nc.bacTc = Math.max(-2, (nc.bacTc || 0) - 1); },
+        p3Ten: "💀 Bóng Ma Rừng Sâu (Giai đoạn 3)",
+        p3No: 55, thuongBp: 60, thuongBong: "bong_sieu_cap"
+      },
+      dinh_tuyet: {
+        phongCach: "Pháo Đài Băng Giá",
+        p2Ten: "❄️ Giáp Băng Vĩnh Cửu (Giai đoạn 2)",
+        p2MoTa: "Bão Tuyết ập tới & Boss kích hoạt Giáp Băng 3 lượt (-25% ST, +1 PT)!",
+        p2Effect: (dt) => { dt.giapBossV130 = 3; dt.bacPt = Math.min(3, (dt.bacPt || 0) + 1); TRANG_THAI.thoiTietTranGhiDeV130 = "bao_tuyet"; },
+        p3Ten: "❄️ Bão Tuyết Tuyệt Đối (Giai đoạn 3)",
+        p3No: 60, thuongBp: 80, thuongBong: "bong_huyen_thoai"
+      },
+      sa_mac_lua: {
+        phongCach: "Bão Cát Xuyên Phá",
+        p2Ten: "🏜️ Cuồng Phong Bão Cát (Giai đoạn 2)",
+        p2MoTa: "Bão Cát nổi lên (+25% ST Đất), Boss +1 TC & phá -1 PT của bạn!",
+        p2Effect: (dt, nc) => { dt.bacTc = Math.min(3, (dt.bacTc || 0) + 1); TRANG_THAI.thoiTietTranGhiDeV130 = "bao_cat"; if (nc) nc.bacPt = Math.max(-2, (nc.bacPt || 0) - 1); },
+        p3Ten: "🔥 Thần Sa Mạc Thức Tỉnh (Giai đoạn 3)",
+        p3No: 65, thuongBp: 100, thuongBong: "bong_huyen_thoai"
+      },
+      dinh_may: {
+        phongCach: "Tứ Hệ Thiên Giới Tối Thượng",
+        p2Ten: "🌌 Thánh Vực Cực Quang (Giai đoạn 2)",
+        p2MoTa: "Cực Quang giáng xuống! Boss dựng Giáp 2 lượt, giải hiệu ứng xấu, hồi 18% HP & +1 TC/PT!",
+        p2Effect: (dt) => { dt.giapBossV130 = 2; dt.trangThai = null; dt.bacTc = Math.min(3, (dt.bacTc || 0) + 1); dt.bacPt = Math.min(3, (dt.bacPt || 0) + 1); dt.hpHienTai = Math.min(dt.hpToiDa, dt.hpHienTai + Math.round(dt.hpToiDa * 0.18)); TRANG_THAI.thoiTietTranGhiDeV130 = "cuc_quang"; },
+        p3Ten: "👑 Long Vương Tối Thượng (Giai đoạn 3)",
+        p3No: 75, thuongBp: 150, thuongBong: "bong_huyen_thoai"
+      }
+    };
+    window.HO_SO_BOSS_V130 = HO_SO_BOSS_V130;
+
     function hlvQuyetDinhHanhDong(dt, nc) {
-      // Boss màn 4+: khi Nộ đầy -> cảnh báo "Đang tụ lực!" 1 lượt, lượt sau tung Tuyệt Kỹ!
+      // Boss màn 4+ hoặc Phase 2+: khi Nộ đầy -> cảnh báo "Đang tụ lực!" 1 lượt, lượt sau tung Tuyệt Kỹ!
       if (TRANG_THAI.laTranThuLinh && quaiCoThanhNo(dt) && TRANG_THAI.soLanDungTkDt < 2) {
         if (dt.dangTuLuc) return { loai: "tuyet_ky_boss" };
         if ((dt.no || 0) >= 100) return { loai: "tu_luc_boss" };
+      }
+      // 0) AI Phản Ứng Chiến Thuật của Boss (V130): đọc bài người chơi!
+      if (TRANG_THAI.laTranThuLinh && TRANG_THAI.playerPatternV130 && !TRANG_THAI.bossDaPhanUngLuotV130) {
+        const pat = TRANG_THAI.playerPatternV130;
+        // Nếu người chơi spam buff TC/PT >= 2 -> Boss phá buff (đưa về 0 & tăng nhẹ TC)
+        if ((nc.bacTc || 0) >= 2 || (nc.bacPt || 0) >= 2) {
+          TRANG_THAI.bossDaPhanUngLuotV130 = true;
+          return { loai: "pha_buff_boss" };
+        }
+        // Nếu người chơi spam cùng 1 chiêu khắc hệ >= 2 lượt liên tiếp -> Boss chủ động Phòng Thủ & phản đòn!
+        if (pat.repeatCount >= 2 && pat.seTurns >= 2 && dt.hpHienTai > dt.hpToiDa * 0.25 && Math.random() < 0.65) {
+          TRANG_THAI.bossDaPhanUngLuotV130 = true;
+          pat.repeatCount = 0;
+          return { loai: "phong_thu_boss" };
+        }
       }
       // 1) Đổi quái thông minh khi bị khắc hệ (cả Thủ lĩnh Gym & HLV)
       if ((TRANG_THAI.laTranThuLinh || TRANG_THAI.laTranHlv) && !TRANG_THAI.hlvDaDoiQuai && (BANG_KHAC_CHE[nc.he]?.[dt.he] || 1) > 1) {
@@ -20186,6 +20734,29 @@
         capNhatGiaoDienTranDau();
         hienDienBien(`🔥 MEGA ${dt.ten} thức tỉnh!`, "+30% Công/Thủ/Tốc & +20% sát thương chiêu thức!");
         await choNhanh(700);
+      }
+      if (hd.loai === "pha_buff_boss") {
+        phatAmThanh("am_debuff");
+        if (nc) { nc.bacTc = Math.min(0, nc.bacTc || 0); nc.bacPt = Math.min(0, nc.bacPt || 0); }
+        dt.bacTc = Math.min(3, (dt.bacTc || 0) + 1);
+        chayHieuUngChieuPhu({ debuff: "tc", he: dt.he || "thuong" }, elSanNguoiChoi, false);
+        hienSoBay(false, "XÓA BUFF!", "khong-hieu-qua");
+        capNhatGiaoDienTranDau();
+        hienDienBien(`🧠 ${dt.ten} đọc bài và XÓA SẠCH BUFF của bạn!`, "Boss phản ứng với chiến thuật dồn chỉ số (+1 TC cho Boss)!");
+        await choNhanh(950); return;
+      }
+      if (hd.loai === "phong_thu_boss") {
+        phatAmThanh("am_khien");
+        dt.dangPhongThuV130 = true;
+        dt.giapBossV130 = Math.max(dt.giapBossV130 || 0, 1);
+        dt.trangThai = null;
+        napNoChoQuai(dt, 25);
+        if (elBocDoiThu) elBocDoiThu.classList.add("dang-phong-thu-v130");
+        chayHieuUngChieuPhu({ buff: "pt", he: dt.he || "thuong" }, elSanDoiThu, true);
+        hienSoBay(true, "🛡️ KHÁNG CHIÊU!", "hoi-mau");
+        capNhatGiaoDienTranDau();
+        hienDienBien(`🧠 ${dt.ten} nhận ra chiêu lặp lại và Dựng Khiên Phản Công!`, "Giải trạng thái xấu, +25% Nộ & giảm sát thương!");
+        await choNhanh(950); return;
       }
       if (hd.loai === "tu_luc_boss") {
         dt.dangTuLuc = true; phatAmThanh("am_chieu_manh");
@@ -20306,12 +20877,22 @@
       const sanNhan = nguoiChoiLaBenDanh ? elSanDoiThu : elSanNguoiChoi;
 
       hienDienBien(`${benRaDon.ten} dùng ${chieu.ten}!`, "");
+      const vtRaDonV130 = phanLoaiVaiTroQuai(benRaDon);
+      if (nguoiChoiLaBenDanh) {
+        if (!TRANG_THAI.playerPatternV130) TRANG_THAI.playerPatternV130 = { lastMoveId: null, repeatCount: 0, buffTurns: 0, seTurns: 0, guardTurns: 0 };
+        const pat = TRANG_THAI.playerPatternV130;
+        pat.repeatCount = (pat.lastMoveId === idChieu) ? (pat.repeatCount + 1) : 1;
+        pat.lastMoveId = idChieu;
+        if (chieu.buff) pat.buffTurns += 1;
+        if (chieu.sucManh > 0 && ((BANG_KHAC_CHE[chieu.he]?.[benNhanDon.he]) || 1) > 1) pat.seTurns += 1;
+      }
       if (chieu.laHoiMau) {
         hienTenChieuGiuaCanh(chieu.ten, "#4ade80"); await choNhanh(360);
-        const tr = benRaDon.hpHienTai; benRaDon.hpHienTai = Math.min(benRaDon.hpToiDa, benRaDon.hpHienTai + Math.floor(benRaDon.hpToiDa * chieu.tyLeHoi));
+        const hsRoleHoi = vtRaDonV130.id === "ho_tro" ? 1.15 : 1.0;
+        const tr = benRaDon.hpHienTai; benRaDon.hpHienTai = Math.min(benRaDon.hpToiDa, benRaDon.hpHienTai + Math.floor(benRaDon.hpToiDa * chieu.tyLeHoi * hsRoleHoi));
         phatAmThanh("hoi_mau"); chayHieuUngHoiMau(!nguoiChoiLaBenDanh);
         hienSoBay(!nguoiChoiLaBenDanh, `+${benRaDon.hpHienTai - tr}`, "hoi-mau"); capNhatGiaoDienTranDau();
-        hienDienBien(`${benRaDon.ten} hồi ${benRaDon.hpHienTai - tr} máu!`, ""); await choNhanh(600); return;
+        hienDienBien(`${benRaDon.ten} hồi ${benRaDon.hpHienTai - tr} máu!`, vtRaDonV130.id === "ho_tro" ? "✨ Vai trò Hỗ Trợ (+15% hồi máu)!" : ""); await choNhanh(600); return;
       }
       if (chieu.buff) {
         hienTenChieuGiuaCanh(chieu.ten, thongTinHe.mau);
@@ -20319,6 +20900,7 @@
         chayHieuUngChieuPhu(chieu, sanDanh, !nguoiChoiLaBenDanh);
         if (chieu.buff === "tc") benRaDon.bacTc = Math.min(3, (benRaDon.bacTc || 0) + 1);
         if (chieu.buff === "pt") benRaDon.bacPt = Math.min(3, (benRaDon.bacPt || 0) + 1);
+        capNhatGiaoDienTranDau();
         hienSoBay(!nguoiChoiLaBenDanh, chieu.buff === "tc" ? "TC ▲" : "PT ▲", "hoi-mau");
         hienDienBien(`${benRaDon.ten} ${chieu.moTaPhu}!`, ""); await choNhanh(680); return;
       }
@@ -20334,12 +20916,14 @@
           hienSoBay(nguoiChoiLaBenDanh, "TC ▼", "khong-hieu-qua");
           hienDienBien(`${benNhanDon.ten} bị giảm Tấn công!`, "");
         }
+        capNhatGiaoDienTranDau();
         await choNhanh(680); return;
       }
       if (chieu.sucManh === 0 && chieu.trangThai) {
         hienTenChieuGiuaCanh(chieu.ten, thongTinHe.mau); playMoveSFX(chieu.type || chieu.he, idChieu);
         chayHieuUngChieuPhu(chieu, sanNhan, nguoiChoiLaBenDanh);
-        if (!benNhanDon.trangThai && Math.random() < (chieu.tiLeTT || 0.8)) {
+        const bonusTtRole = vtRaDonV130.id === "ho_tro" ? 0.10 : 0;
+        if (!benNhanDon.trangThai && Math.random() < Math.min(0.98, (chieu.tiLeTT || 0.8) + bonusTtRole)) {
           benNhanDon.trangThai = chieu.trangThai; if (chieu.trangThai === "choang") benNhanDon.soLuotChoang = 2;
           capNhatGiaoDienTranDau();
           hienDienBien(`${benNhanDon.ten} bị ${DU_LIEU_TRANG_THAI[chieu.trangThai].ten}!`, "");
@@ -20418,14 +21002,20 @@
         elBocNhan.classList.add("nhay-trung-v99");
         setTimeout(() => elBocNhan.classList.remove("nhay-trung-v99"), thoiGianTheoTocDo(260));
       }
+      if (kq.daChanDon) {
+        phu.push("🛡️ Đã chặn đòn!");
+        phatAmThanh("am_khien");
+        hienSoBay(nguoiChoiLaBenDanh, "🛡️ CHẮN ĐÒN!", "hoi-mau");
+      }
       if (kq.heSoKhacHe === 1.5) { phu.push("Hiệu quả cao!"); if (!kq.laChiMang) { mauSo = "hieu-qua-cao"; phatAmThanh("hieu_qua_cao"); } }
       else if (kq.heSoKhacHe === 0.5) { phu.push("Không hiệu quả..."); if (!kq.laChiMang) { mauSo = "khong-hieu-qua"; phatAmThanh("khong_hieu_qua"); } }
-      else if (!kq.laChiMang) phatAmThanh("danh_trung");
+      else if (!kq.laChiMang && !kq.daChanDon) phatAmThanh("danh_trung");
 
       // Gây trạng thái từ chiêu phụ hoặc Nội tại Nọc độc
       if (benNhanDon.hpHienTai > 0 && !benNhanDon.trangThai) {
         const ntDanhId = DU_LIEU_QUAI[benRaDon.id] && DU_LIEU_QUAI[benRaDon.id].noiTai && DU_LIEU_QUAI[benRaDon.id].noiTai.id;
-        if (chieu.trangThai && Math.random() < (chieu.tiLeTT || 0)) {
+        const bonusTtRole2 = vtRaDonV130.id === "ho_tro" ? 0.10 : 0;
+        if (chieu.trangThai && Math.random() < Math.min(0.95, (chieu.tiLeTT || 0) + bonusTtRole2)) {
           benNhanDon.trangThai = chieu.trangThai; if (chieu.trangThai === "choang") benNhanDon.soLuotChoang = 2;
           const tenTtC = (DU_LIEU_TRANG_THAI[chieu.trangThai] && DU_LIEU_TRANG_THAI[chieu.trangThai].ten) || chieu.trangThai;
           phu.push(`Bị ${tenTtC}!`);
@@ -20462,20 +21052,39 @@
       chayLopHoatHinh(elBocNhan, nguoiChoiLaBenDanh ? "bi-danh-hat-len" : "bi-danh-hat-xuong", 400);
       chayLopHoatHinh(elBocNhan, "nhap-nhay-trung", 380); chayLopHoatHinh(elBocNhan, "tt-bi-danh", 460);
       chayLopHoatHinh(elManChienDau, (kq.laChiMang || kq.heSoKhacHe === 1.5 || (chieu.sucManh || 0) >= 65) ? "rung-manh" : "rung-nhe", 420);
-      napNoChoQuai(benRaDon, 15 + (kq.heSoKhacHe === 1.5 ? 10 : 0));
+      const hsNoRoleV130 = vtRaDonV130.id === "toan_dien" ? 1.20 : 1.0;
+      napNoChoQuai(benRaDon, Math.round((15 + (kq.heSoKhacHe === 1.5 ? 10 : 0)) * hsNoRoleV130));
       napNoChoQuai(benNhanDon, 10);
       hienSoBay(nguoiChoiLaBenDanh, `-${kq.satThuong}`, mauSo); capNhatGiaoDienTranDau();
-      // Boss Giai đoạn 2: khi quái cuối của Boss còn dưới 30% máu -> Nổi giận!
-      if (nguoiChoiLaBenDanh && TRANG_THAI.laTranThuLinh && !TRANG_THAI.bossDaNoiGian && benNhanDon.hpHienTai > 0 && benNhanDon.hpHienTai < benNhanDon.hpToiDa * 0.3 && TRANG_THAI.doiHinhDoiThuNhieu.filter(q => q.hpHienTai > 0).length === 1) {
-        TRANG_THAI.bossDaNoiGian = true;
-        benNhanDon.bacTc = Math.min(3, (benNhanDon.bacTc || 0) + 2);
-        const cm = layBanDoHienTai().thuLinh.chieuNoiGian;
-        if (cm && DU_LIEU_CHIEU[cm] && !benNhanDon.chieu.includes(cm)) { benNhanDon.chieu[benNhanDon.chieu.length - 1] = cm; benNhanDon.pp[cm] = DU_LIEU_CHIEU[cm].ppToiDa; }
-        elBocDoiThu.classList.add("boss-noi-gian");
-        phatAmThanh("am_chieu_manh"); chayLopHoatHinh(elManChienDau, "rung-manh", 460);
-        banHatCanvas("lua", 0.72, 0.34, 28);
-        hienDienBien(`🔥 ${benNhanDon.ten} NỔI GIẬN (Giai đoạn 2)!`, "Tấn công tăng mạnh & kích hoạt tuyệt kỹ!");
-        await choNhanh(950);
+      // Boss Đa Giai Đoạn (V130): Phase 2 (<= 65% HP) chiến thuật theo từng Boss & Phase 3 (<= 30% HP) Cuồng Nộ!
+      if (nguoiChoiLaBenDanh && TRANG_THAI.laTranThuLinh && benNhanDon.hpHienTai > 0) {
+        const bdBoss = layBanDoHienTai();
+        const hsBossV130 = HO_SO_BOSS_V130[bdBoss && bdBoss.id] || HO_SO_BOSS_V130.dong_co;
+        const conLaiBoss = TRANG_THAI.doiHinhDoiThuNhieu.filter(q => q.hpHienTai > 0).length;
+        if ((TRANG_THAI.bossPhaseV130 || 1) < 2 && benNhanDon.hpHienTai <= benNhanDon.hpToiDa * 0.65 && conLaiBoss <= 2) {
+          TRANG_THAI.bossPhaseV130 = 2;
+          try { if (typeof hsBossV130.p2Effect === "function") hsBossV130.p2Effect(benNhanDon, benRaDon); } catch (_) {}
+          phatAmThanh("am_chieu_manh");
+          chayLopHoatHinh(elManChienDau, "rung-nhe", 420);
+          banHatCanvas("sao", 0.72, 0.34, 22);
+          capNhatGiaoDienTranDau();
+          hienDienBien(`⚡ ${hsBossV130.p2Ten}!`, hsBossV130.p2MoTa);
+          await choNhanh(1050);
+        }
+        if (!TRANG_THAI.bossDaNoiGian && benNhanDon.hpHienTai < benNhanDon.hpToiDa * 0.3 && conLaiBoss === 1) {
+          TRANG_THAI.bossDaNoiGian = true;
+          TRANG_THAI.bossPhaseV130 = 3;
+          benNhanDon.bacTc = Math.min(3, (benNhanDon.bacTc || 0) + 2);
+          napNoChoQuai(benNhanDon, hsBossV130.p3No || 45);
+          const cm = bdBoss.thuLinh.chieuNoiGian;
+          if (cm && DU_LIEU_CHIEU[cm] && !benNhanDon.chieu.includes(cm)) { benNhanDon.chieu[benNhanDon.chieu.length - 1] = cm; benNhanDon.pp[cm] = DU_LIEU_CHIEU[cm].ppToiDa; }
+          elBocDoiThu.classList.add("boss-noi-gian");
+          phatAmThanh("am_chieu_manh"); chayLopHoatHinh(elManChienDau, "rung-manh", 460);
+          banHatCanvas("lua", 0.72, 0.34, 28);
+          capNhatGiaoDienTranDau();
+          hienDienBien(`💀 ${hsBossV130.p3Ten}!`, `${benNhanDon.ten} tăng +2 TC, +${hsBossV130.p3No || 45}% Nộ & mở Tuyệt Kỹ!`);
+          await choNhanh(1000);
+        }
       }
       hienDienBien(soDon > 1 ? `Trúng ${soDon} đòn, tổng ${tongSt} sát thương!` : `Gây ${tongSt} sát thương!`, phu.join(" ")); await choNhanh(480);
 
@@ -20907,6 +21516,13 @@
         if (nc.hpHienTai <= 0) { await xuLyKhiQuaiNguoiChoiGuc(); return; }
         await xuLyHieuUngCuoiLuot(TRANG_THAI.quaiDoiThu, true);
         if (TRANG_THAI.quaiDoiThu && TRANG_THAI.quaiDoiThu.hpHienTai <= 0) { await xuLyKhiDoiThuGuc(); return; }
+        nc.dangPhongThuV130 = false;
+        if (TRANG_THAI.quaiDoiThu) {
+          TRANG_THAI.quaiDoiThu.dangPhongThuV130 = false;
+          if ((TRANG_THAI.quaiDoiThu.giapBossV130 || 0) > 0) TRANG_THAI.quaiDoiThu.giapBossV130 -= 1;
+        }
+        if (elBocNguoiChoi) elBocNguoiChoi.classList.remove("dang-phong-thu-v130");
+        if (elBocDoiThu) elBocDoiThu.classList.remove("dang-phong-thu-v130");
         if (TRANG_THAI.dangGapQuaiAnNap && !TRANG_THAI.laTranHlv && !TRANG_THAI.laTranThuLinh && TRANG_THAI.soLuotTrongTran >= 4) {
           const dtAn = TRANG_THAI.quaiDoiThu;
           if (dtAn && dtAn.hpHienTai > dtAn.hpToiDa * 0.5 && !dtAn.trangThai && Math.random() < 0.18) {
@@ -20953,6 +21569,7 @@
       const hsExpMan = (bd.soThuTu || 1) <= 3 ? CAN_BANG_GAME.HS_EXP_MAN_1_3 : 1;
       let expNhan = Math.round(10 * dtHa.cap * hsMan * buYeu * hsExpMan * dkCfg.hsExp);
       if (hsNhaCap5 > 1) expNhan = Math.round(expNhan * hsNhaCap5);
+      if (TRANG_THAI.suKienTheGioiV130 && TRANG_THAI.suKienTheGioiV130.id === "dong_chay_exp" && TRANG_THAI.suKienTheGioiV130.conLai > 0) expNhan = Math.round(expNhan * 1.5);
       nc.kinhNghiem += expNhan;
       if (!TRANG_THAI.tongKetTran) TRANG_THAI.tongKetTran = { exp: 0, vang: 0, bp: 0 }; TRANG_THAI.tongKetTran.exp += expNhan;
       hienDienBien(`${nc.ten} nhận ${expNhan} EXP!`, `Nhận thêm ${vangNhan} vàng!`); capNhatThanhExp(); await choNhanh(850);
@@ -21054,6 +21671,14 @@
         let dongThuong = [];
         if (lanDau) {
           TRANG_THAI.thuLinhDaHa.push(bd.id); TRANG_THAI.vang += tl.thuongVang; dongThuong.push(`+${tl.thuongVang} vàng`);
+          const hsBossThuong = HO_SO_BOSS_V130[bd.id];
+          if (hsBossThuong) {
+            if (hsBossThuong.thuongBp > 0) { TRANG_THAI.battlePoints = (TRANG_THAI.battlePoints || 0) + hsBossThuong.thuongBp; dongThuong.push(`+${hsBossThuong.thuongBp} 💠 BP (Thưởng Boss 3 Giai Đoạn)`); }
+            if (hsBossThuong.thuongBong && DU_LIEU_VAT_PHAM[hsBossThuong.thuongBong]) {
+              TRANG_THAI.tuiDo[hsBossThuong.thuongBong] = (TRANG_THAI.tuiDo[hsBossThuong.thuongBong] || 0) + 1;
+              dongThuong.push(`+1 ${DU_LIEU_VAT_PHAM[hsBossThuong.thuongBong].emoji} ${DU_LIEU_VAT_PHAM[hsBossThuong.thuongBong].ten}`);
+            }
+          }
           if (!TRANG_THAI.tuiDo.vong_tay_sieu_cap) { TRANG_THAI.tuiDo.vong_tay_sieu_cap = 1; dongThuong.push("💍 Vòng Tay Siêu Cấp (Mở khóa ⚡ SIÊU CẤP!)"); hienThongBaoNoi("💍 Bạn nhận được Vòng Tay Siêu Cấp (Mega Ring)! Đã mở khóa ⚡ SIÊU CẤP trong trận!"); }
           if (tl.thuongVp) { TRANG_THAI.tuiDo[tl.thuongVp] = (TRANG_THAI.tuiDo[tl.thuongVp] || 0) + 1; dongThuong.push(`+1 ${DU_LIEU_VAT_PHAM[tl.thuongVp].ten}`); }
           TRANG_THAI.nguyenLieu.tinhThachThucTinh += 2; dongThuong.push("+2 Tinh Thạch Thức Tỉnh");
@@ -21100,6 +21725,41 @@
       capNhatHudNhiemVu(); kiemTraThanhTuu(); luuGame(true); hienNutSauTran(false, "VICTORY");
     }
 
+    async function xuLyPhongThuNguoiChoi() {
+      if (TRANG_THAI.dangXuLyLuot || TRANG_THAI.tranDaKetThuc || TRANG_THAI.dangMoBangDoiQuai || TRANG_THAI.dangMoTuiTrongTran) return;
+      const nc = layQuaiDangDau(), dt = TRANG_THAI.quaiDoiThu;
+      if (!nc || !dt || nc.hpHienTai <= 0 || dt.hpHienTai <= 0) return;
+      chuanHoaQuaiTran(nc); chuanHoaQuaiTran(dt);
+      phatAmThanh("am_khien");
+      TRANG_THAI.dangXuLyLuot = true;
+      veTatCaNutChienDau();
+      try {
+        nc.dangPhongThuV130 = true;
+        if (!TRANG_THAI.playerPatternV130) TRANG_THAI.playerPatternV130 = { lastMoveId: null, repeatCount: 0, buffTurns: 0, seTurns: 0, guardTurns: 0 };
+        TRANG_THAI.playerPatternV130.guardTurns += 1;
+        const vtNc = phanLoaiVaiTroQuai(nc);
+        const giamPct = vtNc.id === "do_don" ? 65 : 55;
+        const hoiNhip = Math.max(1, Math.round(nc.hpToiDa * 0.06));
+        const truocHp = nc.hpHienTai;
+        nc.hpHienTai = Math.min(nc.hpToiDa, nc.hpHienTai + hoiNhip);
+        napNoChoQuai(nc, 20);
+        if (elBocNguoiChoi) elBocNguoiChoi.classList.add("dang-phong-thu-v130");
+        chayHieuUngChieuPhu({ buff: "pt", he: nc.he || "thuong" }, elSanNguoiChoi, false);
+        hienSoBay(false, `🛡️ -${giamPct}% ST`, "hoi-mau");
+        capNhatGiaoDienTranDau();
+        const hoiThuc = nc.hpHienTai - truocHp;
+        hienDienBien(`🛡️ ${nc.ten} dựng thế Phòng Thủ!`, `Giảm ${giamPct}% ST, chặn Chí mạng, +20% Nộ${hoiThuc > 0 ? ` & hồi +${hoiThuc} HP` : ""}!`);
+        await choNhanh(650);
+        await doiThuRaDonPhanCong();
+      } catch (err) {
+        console.error("Lỗi phòng thủ:", err);
+        nc.dangPhongThuV130 = false;
+        if (elBocNguoiChoi) elBocNguoiChoi.classList.remove("dang-phong-thu-v130");
+        TRANG_THAI.dangXuLyLuot = false;
+        capNhatGiaoDienTranDau(); veTatCaNutChienDau();
+      }
+    }
+
     async function xuLyLuotNguoiChoi(idChieuNC) {
       if (TRANG_THAI.dangXuLyLuot || TRANG_THAI.tranDaKetThuc || TRANG_THAI.dangMoBangDoiQuai || TRANG_THAI.dangMoTuiTrongTran) return;
       const nc = layQuaiDangDau(), dt = TRANG_THAI.quaiDoiThu;
@@ -21110,7 +21770,7 @@
       try {
         const hdDt = hlvQuyetDinhHanhDong(dt, nc);
         // Nếu HLV đổi quái hoặc dùng thuốc, hành động đó diễn ra trước đòn đánh của người chơi
-        if (hdDt.loai === "doi_quai" || hdDt.loai === "dung_thuoc" || hdDt.loai === "tu_luc_boss" || hdDt.loai === "tuyet_ky_boss") {
+        if (hdDt.loai === "doi_quai" || hdDt.loai === "dung_thuoc" || hdDt.loai === "tu_luc_boss" || hdDt.loai === "tuyet_ky_boss" || hdDt.loai === "pha_buff_boss" || hdDt.loai === "phong_thu_boss") {
           await thucHienHanhDongDoiThu(hdDt, dt, nc);
           const dtMoi = TRANG_THAI.quaiDoiThu;
           if (dtMoi && dtMoi.hpHienTai > 0 && nc.hpHienTai > 0) {
@@ -21139,7 +21799,14 @@
         if (nc.hpHienTai <= 0) { await xuLyKhiQuaiNguoiChoiGuc(); return; }
         await xuLyHieuUngCuoiLuot(TRANG_THAI.quaiDoiThu, true);
         if (TRANG_THAI.quaiDoiThu && TRANG_THAI.quaiDoiThu.hpHienTai <= 0) { await xuLyKhiDoiThuGuc(); return; }
-        TRANG_THAI.soLuotTrongTran += 1; TRANG_THAI.dangXuLyLuot = false; hienDienBien("Chọn chiêu cho lượt tiếp theo!", ""); veTatCaNutChienDau();
+        nc.dangPhongThuV130 = false;
+        if (TRANG_THAI.quaiDoiThu) {
+          TRANG_THAI.quaiDoiThu.dangPhongThuV130 = false;
+          if ((TRANG_THAI.quaiDoiThu.giapBossV130 || 0) > 0) TRANG_THAI.quaiDoiThu.giapBossV130 -= 1;
+        }
+        if (elBocNguoiChoi) elBocNguoiChoi.classList.remove("dang-phong-thu-v130");
+        if (elBocDoiThu) elBocDoiThu.classList.remove("dang-phong-thu-v130");
+        TRANG_THAI.soLuotTrongTran += 1; TRANG_THAI.dangXuLyLuot = false; hienDienBien("Chọn chiêu cho lượt tiếp theo!", ""); capNhatGiaoDienTranDau(); veTatCaNutChienDau();
       } catch (err) {
         console.error("Lỗi trong lượt đánh người chơi:", err);
         TRANG_THAI.dangXuLyLuot = false;
@@ -21289,7 +21956,7 @@
       }
       const bd = layBanDoHienTai();
 
-      TRANG_THAI.daDungMegaTran = false; TRANG_THAI.doiThuDaDungMegaTran = false; TRANG_THAI.bossDaNoiGian = false; TRANG_THAI.soLuotTrongTran = 1; TRANG_THAI.soLanDungTkNc = 0; TRANG_THAI.soLanDungTkDt = 0;
+      TRANG_THAI.daDungMegaTran = false; TRANG_THAI.doiThuDaDungMegaTran = false; TRANG_THAI.bossDaNoiGian = false; TRANG_THAI.bossPhaseV130 = 1; TRANG_THAI.bossDaPhanUngLuotV130 = false; TRANG_THAI.thoiTietTranGhiDeV130 = null; TRANG_THAI.playerPatternV130 = { lastMoveId: null, repeatCount: 0, buffTurns: 0, seTurns: 0, guardTurns: 0 }; TRANG_THAI.soLuotTrongTran = 1; TRANG_THAI.soLanDungTkNc = 0; TRANG_THAI.soLanDungTkDt = 0;
       TRANG_THAI.hpDauTranTong = TRANG_THAI.doiHinh.reduce((t, q) => t + q.hpHienTai, 0);
       const denManHien = DU_LIEU_DEN_THUC_TINH[bd.id];
       function ganKnManCao(qObj, laBoss) {
@@ -21451,7 +22118,7 @@
     // ==================== HỆ THỐNG CÀI ĐẶT, NHẠC NỀN MENU, HƯỚNG DẪN & MENU TRƯỢT ====================
     const KHOA_CAI_DAT = "quaivat_caidat";
     const CAI_DAT = {
-      amLuongNhac: 70, amLuongSfx: 100, tatHetAm: false,
+      amLuongNhac: 70, amLuongSfx: 100, amLuongMoiTruong: 65, tatHetAm: false,
       cheDoGiaoDien: "auto", hienThanhPhimTatPc: true, nguoiDungTuChonFps: false, nguoiDungTuChonDoHoa: false,
       chatLuongDoHoa: "trung_binh", gioiHanFps: null, bongDo: false, hieuUngHat: true, giamChuyenDong: false, batNgayDem: true,
       doSang3D: 0.9, bannerDong: true, mauNhanVat: "mac_dinh", mauAoNv: "#2563eb", coCan: "vua", viTriCan: "trai", doNhayCam: 1.0, rungDienThoai: true,
@@ -21542,6 +22209,8 @@
       if (!elNhac) return;
       elNhac.value = CAI_DAT.amLuongNhac; document.getElementById("val-nhac").textContent = CAI_DAT.amLuongNhac + "%";
       elSfx.value = CAI_DAT.amLuongSfx; document.getElementById("val-sfx").textContent = CAI_DAT.amLuongSfx + "%";
+      const elMt = document.getElementById("cd-moi-truong"), elValMt = document.getElementById("val-moi-truong");
+      if (elMt && elValMt) { const vMt = Math.max(0, Math.min(100, Number(CAI_DAT.amLuongMoiTruong ?? 65))); elMt.value = vMt; elValMt.textContent = vMt + "%"; }
       elCam.value = Math.round(CAI_DAT.doNhayCam * 10); document.getElementById("val-cam").textContent = CAI_DAT.doNhayCam.toFixed(1) + "x";
       const elDS = document.getElementById("cd-do-sang"), dsVal = Number(CAI_DAT.doSang3D) || 0.9;
       if (elDS) { elDS.value = Math.round(dsVal * 100); document.getElementById("val-do-sang").textContent = dsVal.toFixed(2); }
@@ -21798,12 +22467,17 @@
       elDanhSachNhiemVu.innerHTML = "";
 
       if (tab === "chinh") {
+        const soKpDaMo = Array.isArray(TRANG_THAI.diemKhamPhaDaMo) ? TRANG_THAI.diemKhamPhaDaMo.length : 0;
+        const headerStory = document.createElement("div");
+        headerStory.style.cssText = "font-size:11.5px;color:#bae6fd;background:rgba(14,165,233,0.12);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:7px 10px;margin-bottom:4px;line-height:1.4;";
+        headerStory.innerHTML = `<strong>📖 Hành Trình 6 Vùng Đất</strong> • Đã hoàn thành: <strong>${Math.min(NV_CHINH.length, TRANG_THAI.nhiemVu.buocChinh)}/${NV_CHINH.length}</strong> chương • Kỳ quan: <strong>${soKpDaMo}/${DIEM_KHAM_PHA_V130.length}</strong>`;
+        elDanhSachNhiemVu.appendChild(headerStory);
         NV_CHINH.forEach((nv, idx) => {
           const daXong = idx < TRANG_THAI.nhiemVu.buocChinh, hienTai = idx === TRANG_THAI.nhiemVu.buocChinh;
           const td = daXong ? nv.mucTieu : hienTai ? Math.min(nv.mucTieu, layTienDoNv(nv)) : 0;
           const duDieuKien = hienTai && td >= nv.mucTieu;
           const the = document.createElement("div"); the.className = "the-vat-pham";
-          the.innerHTML = `<div class="thong-tin-vat-pham"><div class="ten-vat-pham">${daXong ? "✅" : hienTai ? "📌" : "🔒"} ${nv.ten}</div><div class="mo-ta-vat-pham">${nv.moTa} (${td}/${nv.mucTieu}) • Thưởng: ${nv.thuongVang}🪙</div></div><button type="button" class="nut-vat-pham-nho" ${duDieuKien ? "" : "disabled"}>${daXong ? "Xong" : duDieuKien ? "Nhận" : hienTai ? "Đang làm" : "Khóa"}</button>`;
+          the.innerHTML = `<div class="thong-tin-vat-pham"><div class="ten-vat-pham">${daXong ? "✅" : hienTai ? "📌" : "🔒"} <span style="color:#fde047;font-size:11px;">[${nv.chuong || ("C" + (idx + 1))}]</span> ${nv.ten}</div><div class="mo-ta-vat-pham">${nv.moTa} (${td}/${nv.mucTieu}) • Thưởng: ${nv.thuongVang}🪙</div></div><button type="button" class="nut-vat-pham-nho" ${duDieuKien ? "" : "disabled"}>${daXong ? "Xong" : duDieuKien ? "Nhận" : hienTai ? "Đang làm" : "Khóa"}</button>`;
           if (duDieuKien) the.querySelector("button").onclick = function () { nhanThuongNvChinh(); moModalNhiemVu("chinh"); };
           elDanhSachNhiemVu.appendChild(the);
         });
@@ -21811,7 +22485,8 @@
         NV_PHU.forEach(nv => {
           const daNhan = TRANG_THAI.nhiemVu.phuDaNhan.includes(nv.id), td = Math.min(nv.mucTieu, layTienDoNv(nv)), du = !daNhan && td >= nv.mucTieu;
           const the = document.createElement("div"); the.className = "the-vat-pham";
-          the.innerHTML = `<div class="thong-tin-vat-pham"><div class="ten-vat-pham">${daNhan ? "✅" : "⭐"} ${nv.ten}</div><div class="mo-ta-vat-pham">${nv.moTa} (${td}/${nv.mucTieu}) • Thưởng: ${nv.thuongVang}🪙</div></div><button type="button" class="nut-vat-pham-nho" ${du ? "" : "disabled"}>${daNhan ? "Xong" : du ? "Nhận" : "Chưa xong"}</button>`;
+          const tagNhom = nv.nhom ? `<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);color:#7dd3fc;margin-right:4px;">${nv.nhom}</span>` : "";
+          the.innerHTML = `<div class="thong-tin-vat-pham"><div class="ten-vat-pham">${daNhan ? "✅" : "⭐"} ${tagNhom}${nv.ten}</div><div class="mo-ta-vat-pham">${nv.moTa} (${td}/${nv.mucTieu}) • Thưởng: ${nv.thuongVang}🪙</div></div><button type="button" class="nut-vat-pham-nho" ${du ? "" : "disabled"}>${daNhan ? "Xong" : du ? "Nhận" : "Chưa xong"}</button>`;
           if (du) the.querySelector("button").onclick = function () {
             TRANG_THAI.nhiemVu.phuDaNhan.push(nv.id); TRANG_THAI.vang += nv.thuongVang;
             if (nv.thuongVp) TRANG_THAI.tuiDo[nv.thuongVp] = (TRANG_THAI.tuiDo[nv.thuongVp] || 0) + 1;
@@ -21880,11 +22555,13 @@
             elChiTietSoQuai.innerHTML = `<div class="ten-vat-pham">${maSo} ${q.ten} • ${h.icon} Hệ ${h.ten} <span style="color:#94a3b8;font-size:11px;">(Đã gặp)</span></div><div class="mo-ta-vat-pham">🔒 Bắt được ${q.ten} để mở khóa chỉ số cơ bản, thông tin tiến hóa và khu vực xuất hiện!</div>`;
           } else {
             const h = DU_LIEU_HE[q.he];
+            const vtDex = phanLoaiVaiTroQuai(id);
             const ttEvo = DU_LIEU_TIEN_HOA[id];
             const chuoiEvo = ttEvo && DU_LIEU_QUAI[ttEvo.thanhId] ? `Tiến hóa: ${DU_LIEU_QUAI[ttEvo.thanhId].ten} (Lv.${ttEvo.capCan})` : "Dạng cuối";
             const dsC = layBangChieuLoai(id).map(x => `${DU_LIEU_CHIEU[x.id]?.ten || x.id} (C.${x.cap})`).join(", ");
             elChiTietSoQuai.innerHTML =
-              `<div class="ten-vat-pham">${maSo} 🔴 ${q.ten}${ak ? " ✨ Shiny" : ""} • ${h.icon} ${h.ten}</div>` +
+              `<div class="ten-vat-pham">${maSo} 🔴 ${q.ten}${ak ? " ✨ Shiny" : ""} • ${h.icon} ${h.ten} ${taoHtmlBadgeVaiTroV130(id)}</div>` +
+              `<div class="mo-ta-vat-pham" style="color:#bae6fd;">${vtDex.icon} Vai trò ${vtDex.ten}: ${vtDex.moTa}</div>` +
               `<div class="mo-ta-vat-pham">HP ${q.hp} • Công ${q.tanCong} • Thủ ${q.phongThu} • Tốc ${q.tocDo} | ${chuoiEvo}</div>` +
               `<div class="mo-ta-vat-pham">📍 Khu vực: ${timKhuVucXuatHien(id)}</div>` +
               `<div class="mo-ta-vat-pham">⚔️ Chiêu: ${dsC}</div>`;
@@ -22288,7 +22965,7 @@
       TRANG_THAI.soLanThangHlv = 0;
       TRANG_THAI.daGapHuyenThoai = false;
       TRANG_THAI.huyHieuDaNhan = [];
-      TRANG_THAI.manDaTham = ["dong_co"];
+      TRANG_THAI.manDaTham = ["dong_co"]; TRANG_THAI.diemKhamPhaDaMo = [];
       TRANG_THAI.lichSu10Tran = [];
       TRANG_THAI.dieuChinhDong = 0;
       TRANG_THAI.daMoThuThach = false;
@@ -23407,6 +24084,17 @@
       const hDt = DU_LIEU_HE[dt.he] || DU_LIEU_HE.thuong, rDt = DU_LIEU_DO_HIEM[dt.doHiem] || DU_LIEU_DO_HIEM.thuong, ptDt = Math.max(0, (dt.hpHienTai / Math.max(1, dt.hpToiDa || 1)) * 100);
       hienHinhQuaiTran(elAnhDoiThu, elSvgDoiThu, elEmojiDoiThu, dt);
       elHiemDoiThu.textContent = rDt.ten; elHiemDoiThu.className = `nhan-hiem ${dt.doHiem}`; elHiemDoiThu.style.backgroundColor = rDt.mau;
+      const elVtDt = document.getElementById("vai-tro-doi-thu");
+      if (elVtDt) { const vtD = phanLoaiVaiTroQuai(dt); elVtDt.textContent = `${vtD.icon} ${vtD.ten}`; elVtDt.style.borderColor = vtD.mau; elVtDt.style.background = `${vtD.mau}2b`; elVtDt.title = `${vtD.ten}: ${vtD.moTa}`; }
+      const elPhaseDt = document.getElementById("phase-boss-doi-thu");
+      if (elPhaseDt) {
+        const pBoss = TRANG_THAI.laTranThuLinh ? (TRANG_THAI.bossPhaseV130 || 1) : 0;
+        elPhaseDt.classList.toggle("an", pBoss < 2);
+        if (pBoss >= 2) elPhaseDt.textContent = pBoss >= 3 ? "💀 GĐ 3/3 CUỒNG NỘ" : "🔥 GĐ 2/3 CHIẾN THUẬT";
+      }
+      const elStageDt = document.getElementById("stage-buff-doi-thu");
+      if (elStageDt) elStageDt.innerHTML = taoHtmlBuffStageV130(dt);
+      if (elBocDoiThu) elBocDoiThu.classList.toggle("dang-phong-thu-v130", Boolean(dt.dangPhongThuV130 || (dt.giapBossV130 || 0) > 0));
       hienNhanTrangThai(elTrangThaiDoiThu, dt.trangThai, elHieuUngTtDoiThu);
       elHeDoiThu.innerHTML = taoSvgIconHe(dt.he); elHeDoiThu.style.backgroundColor = hDt.mau;
       const daBatWild = !TRANG_THAI.laTranThuLinh && !TRANG_THAI.laTranHlv && TRANG_THAI.soSuuTap && Array.isArray(TRANG_THAI.soSuuTap.daBat) && TRANG_THAI.soSuuTap.daBat.includes(dt.id);
@@ -23426,6 +24114,11 @@
       const hNc = DU_LIEU_HE[nc.he] || DU_LIEU_HE.thuong, rNc = DU_LIEU_DO_HIEM[nc.doHiem] || DU_LIEU_DO_HIEM.thuong, ptNc = Math.max(0, (nc.hpHienTai / Math.max(1, nc.hpToiDa || 1)) * 100);
       hienHinhQuaiTran(elAnhNguoiChoi, elSvgNguoiChoi, elEmojiNguoiChoi, nc);
       elHiemNguoiChoi.textContent = rNc.ten; elHiemNguoiChoi.className = `nhan-hiem ${nc.doHiem}`; elHiemNguoiChoi.style.backgroundColor = rNc.mau;
+      const elVtNc = document.getElementById("vai-tro-nguoi-choi");
+      if (elVtNc) { const vtN = phanLoaiVaiTroQuai(nc); elVtNc.textContent = `${vtN.icon} ${vtN.ten}`; elVtNc.style.borderColor = vtN.mau; elVtNc.style.background = `${vtN.mau}2b`; elVtNc.title = `${vtN.ten}: ${vtN.moTa}`; }
+      const elStageNc = document.getElementById("stage-buff-nguoi-choi");
+      if (elStageNc) elStageNc.innerHTML = taoHtmlBuffStageV130(nc);
+      if (elBocNguoiChoi) elBocNguoiChoi.classList.toggle("dang-phong-thu-v130", Boolean(nc.dangPhongThuV130));
       hienNhanTrangThai(elTrangThaiNguoiChoi, nc.trangThai, elHieuUngTtNguoiChoi);
       elHeNguoiChoi.innerHTML = taoSvgIconHe(nc.he); elHeNguoiChoi.style.backgroundColor = hNc.mau;
       const hiIconNc = nc.heldItem && DU_LIEU_VAT_PHAM[nc.heldItem] ? ` <span title="${DU_LIEU_VAT_PHAM[nc.heldItem].ten}">${DU_LIEU_VAT_PHAM[nc.heldItem].emoji}</span>` : ""; elTenNguoiChoi.innerHTML = (nc.laAnhKim ? "✨ " : "") + nc.ten + (nc.isAwakened ? ` Thức Tỉnh<span class="nhan-awakened">★[AWAKENED]</span>` : "") + (nc.laMega ? `<span class="nhan-mega">[MEGA]</span>` : "") + chuoiSaoQuai(nc.saoThucTinh || 0) + hiIconNc; if (elBocNguoiChoi) elBocNguoiChoi.classList.toggle("trang-thai-awakened", Boolean(nc.isAwakened));
@@ -23561,9 +24254,9 @@
           const goiYKhac = khac === 0
             ? `<span class="nhan-khac-he-goc" style="background:#dc2626;color:#fff;">Vô hiệu</span>`
             : khac > 1
-            ? `<span class="nhan-khac-he-goc" style="background:#16a34a;color:#fef08a;">Khắc hệ x2</span>`
+            ? `<span class="nhan-khac-he-goc" style="background:#16a34a;color:#fef08a;">Khắc hệ x${khac}</span>`
             : khac < 1
-            ? `<span class="nhan-khac-he-goc" style="background:rgba(15,23,42,0.85);color:#fdba74;border:1px solid #fb923c;">Ít hiệu quả x0.5</span>`
+            ? `<span class="nhan-khac-he-goc" style="background:rgba(15,23,42,0.85);color:#fdba74;border:1px solid #fb923c;">Ít hiệu quả x${khac}</span>`
             : "";
           nut.style.background = `linear-gradient(145deg, ${h.mau}55, rgba(15,23,42,0.92))`;
           nut.style.borderColor = h.mau;
@@ -23586,8 +24279,10 @@
           }
         }
       }
+      const elNutThu = document.getElementById("nut-phong-thu");
+      if (elNutThu) elNutThu.disabled = khoa;
       elNutTuiDo.disabled = khoa; elNutDoiQuai.disabled = khoa;
-      if (TRANG_THAI.laTranThuLinh || TRANG_THAI.laTranHlv) { elNutChay.textContent = "Không thể"; elNutChay.disabled = true; }
+      if (TRANG_THAI.laTranThuLinh || TRANG_THAI.laTranHlv) { elNutChay.textContent = "Khóa"; elNutChay.disabled = true; }
       else { elNutChay.textContent = "🏃 Chạy"; elNutChay.disabled = khoa; }
     }
 
@@ -24242,11 +24937,11 @@
     }
     function veChiTietQuaiTrongDoiHinh(vt) {
       const q = TRANG_THAI.doiHinh[vt]; if (!q) return;
-      const h = DU_LIEU_HE[q.he], dd = vt === 0, nt = DU_LIEU_QUAI[q.id].noiTai;
+      const h = DU_LIEU_HE[q.he], dd = vt === 0, nt = DU_LIEU_QUAI[q.id].noiTai, vaiTroDoi = phanLoaiVaiTroQuai(q);
       const soConSong = TRANG_THAI.doiHinh.filter(x => !x.isEgg && x.hpHienTai > 0).length;
       const khongTheCatHoacBan = TRANG_THAI.doiHinh.length <= 1 || (!q.isEgg && q.hpHienTai > 0 && soConSong <= 1);
       const giaBan = tinhGiaBanPokemon(q);
-      elChiTietQuaiDoiHinh.innerHTML = `<div class="dau-chi-tiet"><div class="boc-chan-dung-ngoc"><div class="khung-emoji lon" style="border-color:${h.mau};"></div>${(q.kyNangThucTinh || []).map((k, ki) => { const d = DU_LIEU_KY_NANG_THUC_TINH[k]; const ang = (ki / Math.max(1, q.kyNangThucTinh.length)) * Math.PI * 2 - Math.PI / 2; const lx = Math.round(50 + Math.cos(ang) * 52), ly = Math.round(50 + Math.sin(ang) * 52); return d ? `<span class="ngoc-kn-quanh" style="left:${lx}%;top:${ly}%;margin:-7px 0 0 -7px;background:${d.mau};color:${d.mau};" title="${d.ten}"></span>` : ""; }).join("")}</div><div class="thong-tin-co-ban"><h2>${q.laAnhKim ? "✨ " : ""}${q.ten}${chuoiSaoQuai(q.saoThucTinh || 0)}</h2><div class="hang-nhan">${dd ? '<span class="nhan-dan-dau">Dẫn đầu</span>' : ""}${taoHtmlNhanDoHiem(q.doHiem)}<span class="nhan-he" style="background:${h.mau};">${h.icon} ${h.ten}</span><span class="nhan-cap">Cấp ${q.cap}</span></div></div></div><div class="o-noi-tai"><strong>✨ Nội tại — ${nt.ten}:</strong> ${nt.moTa}</div>${(q.kyNangThucTinh && q.kyNangThucTinh.length > 0) ? `<div style="display:flex;flex-direction:column;gap:5px;"><div class="tieu-de-muc">Kỹ năng Thức Tỉnh (★${q.saoThucTinh || 0})</div>${q.kyNangThucTinh.map(k => { const d = DU_LIEU_KY_NANG_THUC_TINH[k]; return d ? `<div class="the-kn-chi-tiet" style="border-left-color:${d.mau};"><span class="icon-kn-vua" style="background:${d.mau};">${d.svg}</span><div><strong>${d.ten}</strong><div style="font-size:11px;color:#cbd5e1;">${d.moTa}</div></div></div>` : ""; }).join("")}</div>` : ""}${taoHtmlHopThanMat(q)}<div><div class="tieu-de-muc">Chỉ số</div><div class="luoi-chi-so"><div class="o-chi-so"><span>HP</span><strong>${q.hpHienTai}/${q.hpToiDa}</strong></div><div class="o-chi-so"><span>Tấn công</span><strong>${q.tanCong}</strong></div><div class="o-chi-so"><span>Phòng thủ</span><strong>${q.phongThu}</strong></div><div class="o-chi-so"><span>Tốc độ</span><strong>${q.tocDo}</strong></div></div></div><div><div class="tieu-de-muc">Chiêu thức & PP</div><div class="danh-sach-chieu">${taoHtmlDanhSachChieu(q)}</div></div><div class="hang-hai-nut" style="margin-top:6px;"><button type="button" id="nut-dat-dan-dau" class="nut-chinh" ${dd ? "disabled" : ""}>${dd ? "Đang dẫn đầu" : "Đặt dẫn đầu"}</button><button type="button" id="nut-mo-relearner" class="nut-phu-lon">📚 Đổi chiêu</button></div><div class="hang-hai-nut" style="margin-top:6px;"><button type="button" id="nut-cat-kho-man-doi" class="nut-phu-lon nut-cat-kho" ${khongTheCatHoacBan ? "disabled" : ""}>⬇️ Cất vào Kho</button>${!q.isEgg ? `<button type="button" id="nut-ban-quai-man-doi" class="nut-phu-lon nut-ban-vang" ${khongTheCatHoacBan ? "disabled" : ""}>💰 Bán (+${giaBan.toLocaleString("vi-VN")} Vàng)</button>` : ""}</div>${(!q.isEgg && !q.isAwakened && !DU_LIEU_TIEN_HOA[q.id] && q.cap >= 50) ? `<button type="button" id="nut-mo-thuc-tinh-v83" class="nut-vang" style="margin-top:6px;width:100%;">🌟 Thức Tỉnh Sức Mạnh (+25% Chỉ số &amp; Chiêu Tối Thượng)</button>` : (q.isAwakened ? `<div style="margin-top:6px;text-align:center;font-size:12px;font-weight:900;color:#fde047;">🌟 ĐÃ THỨC TỈNH TỐI THƯỢNG <span class="nhan-awakened">★[AWAKENED]</span></div>` : "")}`;
+      elChiTietQuaiDoiHinh.innerHTML = `<div class="dau-chi-tiet"><div class="boc-chan-dung-ngoc"><div class="khung-emoji lon" style="border-color:${h.mau};"></div>${(q.kyNangThucTinh || []).map((k, ki) => { const d = DU_LIEU_KY_NANG_THUC_TINH[k]; const ang = (ki / Math.max(1, q.kyNangThucTinh.length)) * Math.PI * 2 - Math.PI / 2; const lx = Math.round(50 + Math.cos(ang) * 52), ly = Math.round(50 + Math.sin(ang) * 52); return d ? `<span class="ngoc-kn-quanh" style="left:${lx}%;top:${ly}%;margin:-7px 0 0 -7px;background:${d.mau};color:${d.mau};" title="${d.ten}"></span>` : ""; }).join("")}</div><div class="thong-tin-co-ban"><h2>${q.laAnhKim ? "✨ " : ""}${q.ten}${chuoiSaoQuai(q.saoThucTinh || 0)}</h2><div class="hang-nhan">${dd ? '<span class="nhan-dan-dau">Dẫn đầu</span>' : ""}${taoHtmlNhanDoHiem(q.doHiem)}${taoHtmlBadgeVaiTroV130(q)}<span class="nhan-he" style="background:${h.mau};">${h.icon} ${h.ten}</span><span class="nhan-cap">Cấp ${q.cap}</span></div></div></div><div class="o-noi-tai"><strong>${vaiTroDoi.icon} Vai trò — ${vaiTroDoi.ten}:</strong> ${vaiTroDoi.moTa}<br/><strong>✨ Nội tại — ${nt.ten}:</strong> ${nt.moTa}</div>${(q.kyNangThucTinh && q.kyNangThucTinh.length > 0) ? `<div style="display:flex;flex-direction:column;gap:5px;"><div class="tieu-de-muc">Kỹ năng Thức Tỉnh (★${q.saoThucTinh || 0})</div>${q.kyNangThucTinh.map(k => { const d = DU_LIEU_KY_NANG_THUC_TINH[k]; return d ? `<div class="the-kn-chi-tiet" style="border-left-color:${d.mau};"><span class="icon-kn-vua" style="background:${d.mau};">${d.svg}</span><div><strong>${d.ten}</strong><div style="font-size:11px;color:#cbd5e1;">${d.moTa}</div></div></div>` : ""; }).join("")}</div>` : ""}${taoHtmlHopThanMat(q)}<div><div class="tieu-de-muc">Chỉ số</div><div class="luoi-chi-so"><div class="o-chi-so"><span>HP</span><strong>${q.hpHienTai}/${q.hpToiDa}</strong></div><div class="o-chi-so"><span>Tấn công</span><strong>${q.tanCong}</strong></div><div class="o-chi-so"><span>Phòng thủ</span><strong>${q.phongThu}</strong></div><div class="o-chi-so"><span>Tốc độ</span><strong>${q.tocDo}</strong></div></div></div><div><div class="tieu-de-muc">Chiêu thức & PP</div><div class="danh-sach-chieu">${taoHtmlDanhSachChieu(q)}</div></div><div class="hang-hai-nut" style="margin-top:6px;"><button type="button" id="nut-dat-dan-dau" class="nut-chinh" ${dd ? "disabled" : ""}>${dd ? "Đang dẫn đầu" : "Đặt dẫn đầu"}</button><button type="button" id="nut-mo-relearner" class="nut-phu-lon">📚 Đổi chiêu</button></div><div class="hang-hai-nut" style="margin-top:6px;"><button type="button" id="nut-cat-kho-man-doi" class="nut-phu-lon nut-cat-kho" ${khongTheCatHoacBan ? "disabled" : ""}>⬇️ Cất vào Kho</button>${!q.isEgg ? `<button type="button" id="nut-ban-quai-man-doi" class="nut-phu-lon nut-ban-vang" ${khongTheCatHoacBan ? "disabled" : ""}>💰 Bán (+${giaBan.toLocaleString("vi-VN")} Vàng)</button>` : ""}</div>${(!q.isEgg && !q.isAwakened && !DU_LIEU_TIEN_HOA[q.id] && q.cap >= 50) ? `<button type="button" id="nut-mo-thuc-tinh-v83" class="nut-vang" style="margin-top:6px;width:100%;">🌟 Thức Tỉnh Sức Mạnh (+25% Chỉ số &amp; Chiêu Tối Thượng)</button>` : (q.isAwakened ? `<div style="margin-top:6px;text-align:center;font-size:12px;font-weight:900;color:#fde047;">🌟 ĐÃ THỨC TỈNH TỐI THƯỢNG <span class="nhan-awakened">★[AWAKENED]</span></div>` : "")}`;
       ganBieuTuongQuaiVaoKhung(elChiTietQuaiDoiHinh.querySelector(".khung-emoji"), q);
       if (!dd) document.getElementById("nut-dat-dan-dau").onclick = () => datLamQuaiDanDau(vt);
       const bRel = document.getElementById("nut-mo-relearner"); if (bRel) bRel.onclick = () => { phatAmThanh("bam_nut"); moModalMoveRelearner(vt); };
@@ -25757,8 +26452,13 @@
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         TG3D.phimBam[e.code] = true;
 
-        // Phím tắt Chiến đấu (Battle) trên PC: bấm [1], [2], [3], [4] để chọn chiêu cực nhanh
+        // Phím tắt Chiến đấu (Battle) trên PC: bấm [1]-[4] chọn chiêu, [G] Phòng thủ
         if (TRANG_THAI.manHienTai === "chien_dau" && !dangMoBatKyModal()) {
+          if (e.code === "KeyG" && !e.repeat) {
+            const btnThu = document.getElementById("nut-phong-thu");
+            if (btnThu && !btnThu.disabled) { e.preventDefault(); btnThu.click(); }
+            return;
+          }
           const digitMatch = /^(?:Digit|Numpad)([1-4])$/.exec(e.code || "") || (/^[1-4]$/.test(e.key || "") ? [e.key, e.key] : null);
           if (digitMatch) {
             const idx = Number(digitMatch[1]) - 1;
@@ -25952,6 +26652,8 @@
       // Sự kiện Cài đặt (lưu localStorage ngay, áp dụng không cần tải lại)
       document.getElementById("cd-nhac").oninput = e => { CAI_DAT.amLuongNhac = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-sfx").oninput = e => { CAI_DAT.amLuongSfx = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
+      const elSliderMt = document.getElementById("cd-moi-truong");
+      if (elSliderMt) elSliderMt.oninput = e => { CAI_DAT.amLuongMoiTruong = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-tat-het-am").onclick = () => { CAI_DAT.tatHetAm = !CAI_DAT.tatHetAm; try { localStorage.setItem(KHOA_LUU_AM_THANH, CAI_DAT.tatHetAm ? "0" : "1"); } catch (_) {} luuCaiDat(); apDungCaiDatNgay(false); if (!CAI_DAT.tatHetAm) phatAmThanh("bam_nut"); };
       // V119: Chuyển nhanh Chế độ Giao diện (Tự động PC/Mobile | Bắt buộc PC | Bắt buộc Mobile) & Thanh phím tắt PC
       document.querySelectorAll("[data-seg-platform]").forEach(btn => {
@@ -26302,6 +27004,8 @@
           if (TRANG_THAI.autoBattle) tatAutoBattle("🖐️ Đã tắt Auto — Chuyển sang điều khiển thủ công!");
         }, { capture: true });
       }
+      const elNutPhongThu = document.getElementById("nut-phong-thu");
+      if (elNutPhongThu) elNutPhongThu.onclick = xuLyPhongThuNguoiChoi;
       elNutTuiDo.onclick = () => { if (!TRANG_THAI.dangXuLyLuot && !TRANG_THAI.tranDaKetThuc) { phatAmThanh("bam_nut"); moTuiTrongTran(); } };
       document.getElementById("nut-quay-lai-tui-tran").onclick = () => { phatAmThanh("bam_nut"); dongTuiTrongTran(); veTatCaNutChienDau(); };
       elNutDoiQuai.onclick = () => { if (!TRANG_THAI.dangXuLyLuot && !TRANG_THAI.tranDaKetThuc) { phatAmThanh("bam_nut"); moBangDoiQuai(false); } };
@@ -28292,8 +28996,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.2.0"></script>
-  <script src="./cloud-sync.js?v=1.2.0"></script>
-  <script src="./lan-multiplayer.js?v=1.2.0"></script>
+  <script src="./supabase-config.js?v=1.3.0"></script>
+  <script src="./cloud-sync.js?v=1.3.0"></script>
+  <script src="./lan-multiplayer.js?v=1.3.0"></script>
 </body>
 </html>
