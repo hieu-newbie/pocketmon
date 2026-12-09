@@ -208,8 +208,12 @@
       tienHoaDb: b.DU_LIEU_TIEN_HOA || (typeof DU_LIEU_TIEN_HOA !== "undefined" ? DU_LIEU_TIEN_HOA : {}),
       vatPhamDb: b.DU_LIEU_VAT_PHAM || (typeof DU_LIEU_VAT_PHAM !== "undefined" ? DU_LIEU_VAT_PHAM : {}),
       banDoDb: b.DU_LIEU_BAN_DO || (typeof DU_LIEU_BAN_DO !== "undefined" ? DU_LIEU_BAN_DO : {}),
+      thuTuBanDo: b.THU_TU_BAN_DO || (typeof THU_TU_BAN_DO !== "undefined" ? THU_TU_BAN_DO : []),
       xeDb: b.DU_LIEU_XE_HOI || (typeof DU_LIEU_XE_HOI !== "undefined" ? DU_LIEU_XE_HOI : {}),
       nhaDb: b.DU_LIEU_NHA_CUA_TOI || (typeof DU_LIEU_NHA_CUA_TOI !== "undefined" ? DU_LIEU_NHA_CUA_TOI : {}),
+      capMaxCoBan: b.CAP_TOI_DA_CO_BAN || 100,
+      capMaxDotPha: b.CAP_TOI_DA_DOT_PHA || 120,
+      layTranCap: b.layTranCapQuaiV160 || (() => 100),
       getActiveMon: b.getActiveMon || (() => (state && Array.isArray(state.doiHinh) ? state.doiHinh.find(q => q && !q.isEgg && q.hpHienTai > 0) || state.doiHinh[0] : null)),
       getNearBridge: b.getNearBridge || (() => (typeof window.BRIDGE_RACE_V140 !== "undefined" ? window.BRIDGE_RACE_V140.nearCau : null)),
       addQuizGold: b.addQuizGold || null,
@@ -882,6 +886,76 @@
     };
   }
 
+  // 3I. V160: Tư vấn Endgame Màn 7–10, Qua Map Mới & Trần Cấp Độ Lv.100 / Lv.120
+  function buildEndgameMapAnswer(qExp, ctx) {
+    conversationState.lastTopic = "endgame";
+    const { banDoDb, thuTuBanDo, state, heDb, khacChe, capMaxCoBan, capMaxDotPha } = ctx;
+    const party = (state && Array.isArray(state.doiHinh)) ? state.doiHinh.filter(q => q && !q.isEgg) : [];
+    const avgLv = party.length ? Math.round(party.reduce((s, q) => s + (q.cap || 1), 0) / party.length) : 1;
+    const maxLv = party.length ? Math.max(...party.map(q => q.cap || 1)) : 1;
+    const noItemCnt = party.filter(q => !q.heldItem).length;
+
+    // Kiểm tra câu hỏi về Trần cấp độ tối đa
+    if (/\b(cap toi da|max level|tran cap|cap 100|cap 120|lv 100|lv 120|dot pha cap)\b/.test(qExp) && !/\b(man 7|man 8|man 9|man 10|map 7|map 8|map 9|map 10|map moi)\b/.test(qExp)) {
+      return {
+        html: [
+          `⭐ <strong>Trần Cấp Độ Tối Đa: Lv.${capMaxCoBan} (Cơ bản) &amp; Lv.${capMaxDotPha} (Đột Phá)!</strong>`,
+          `• 🧬 Pokémon đã <b>Tiến Hóa</b>, <b>Thức Tỉnh (★1+)</b> hoặc <b>Huyền Thoại</b> tự mở trần <b>Lv.${capMaxDotPha}</b>.`,
+          `• 🔔 <b>Chuông Chia EXP (Exp. Share)</b> chia 50% EXP cho đồng đội dự bị mượt tới tận Lv.${capMaxDotPha}.`,
+          `• 📊 Cấp cao nhất đội bạn hiện tại: <b>Lv.${maxLv}</b> — cày <b>Màn 7–10</b> nhận EXP gấp <b>2×–3.2×</b>!`
+        ].join("<br>"),
+        chips: [{ label: "🔥 Màn 7 đánh sao?", query: "Màn 7 đánh sao?" }, { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" }]
+      };
+    }
+
+    // Xác định số màn người chơi hỏi (Màn 7 / 8 / 9 / 10 hoặc màn hiện tại/tiếp theo)
+    const numMatch = /\b(?:man|map|khu)\s*(10|[1-9])\b/.exec(qExp);
+    let targetStt = numMatch ? Number(numMatch[1]) : null;
+    if (!targetStt) {
+      const curBd = state && state.banDoHienTai ? banDoDb[state.banDoHienTai] : null;
+      const curStt = (curBd && curBd.soThuTu) || 1;
+      targetStt = curStt >= 7 ? curStt : 7;
+    }
+    const targetId = (thuTuBanDo && thuTuBanDo[targetStt - 1]) || Object.keys(banDoDb).find(k => banDoDb[k] && banDoDb[k].soThuTu === targetStt);
+    const bd = targetId ? banDoDb[targetId] : null;
+
+    if (!bd) {
+      return {
+        html: `🗺️ Hiện có <b>10 Vùng Đất</b> (Màn 1–6 cơ bản &amp; <b>Màn 7–10 Endgame Cực Khó</b>). Hạ Boss từng màn và lái xe qua Cầu Vượt Biển để mở màn tiếp theo!`,
+        chips: [{ label: "🔥 Màn 7 đánh sao?", query: "Màn 7 đánh sao?" }]
+      };
+    }
+
+    const recLv = bd.capKhuyenNghi || 65;
+    const isReady = avgLv >= recLv - 5;
+    const boss = bd.thuLinh || {};
+    const bossWeak = boss.heChinh ? getWeaknessesOf(boss.heChinh, khacChe) : [];
+    const teamHasCounter = party.some(q => bossWeak.includes(q.he));
+
+    const lines = [
+      `${bd.soThuTu >= 7 ? "🔥" : "🗺️"} <strong>Màn ${bd.soThuTu}: ${escHtml(bd.ten)}</strong> (Quái Lv.${bd.khoangCap[0]}–${bd.khoangCap[1]} • Khuyến nghị <b>Lv.${recLv}+</b>).`,
+      isReady
+        ? `• ✅ <b>Đội bạn (TB Lv.${avgLv}):</b> Đủ cấp khiêu chiến!`
+        : `• ⚠️ <b>Cảnh báo cấp độ:</b> Đội bạn TB <b>Lv.${avgLv}</b> (thiếu <b>${recLv - avgLv} cấp</b> so với Màn ${bd.soThuTu}) — nên luyện thêm trước khi gặp Boss!`,
+      `• 👹 <b>Boss ${escHtml(boss.ten || "Khu vực")}:</b> Ưu tiên khắc hệ <b>${escHtml(boss.heKhacGoiY || bossWeak.map(t => fmtHe(t, heDb)).join(", "))}</b>${teamHasCounter ? " (✅ Đội bạn ĐÃ có hệ khắc!)" : " (⚠️ Đội bạn CHƯA có hệ khắc!)"}.`
+    ];
+    if (bd.soThuTu >= 7) {
+      lines.push(`• 🧠 <b>Cơ chế Endgame Cực Khó:</b> Quái chỉ số Tinh Anh, AI ưu tiên chiêu khắc hệ <b>×2.0 ST</b>, tự hồi máu &amp; chí mạng cao → ${noItemCnt > 0 ? `<b>${noItemCnt} con chưa đeo đồ</b>, hãy gắn ngay <b>Dây Đai Sinh Tồn / Trái Thừa / Ngọc Hệ</b>!` : "tận dụng tốt Held Items & nút Phòng thủ [G]!"}`);
+      lines.push(`• 🎁 <b>Thưởng khủng:</b> Vàng &amp; EXP gấp <b>2×–3.5×</b> + tỷ lệ rơi <b>Tinh Thạch Thức Tỉnh &amp; Đá Tiến Hóa</b> cực cao!`);
+    } else {
+      lines.push(`• 🚗 <b>Qua map mới:</b> Hạ Boss Màn ${bd.soThuTu} và lái xe 4 chỗ chạy qua Cầu Vượt Biển 3D phía Bắc!`);
+    }
+
+    return {
+      html: lines.join("<br>"),
+      chips: [
+        { label: "🎒 Soi túi đồ tối ưu", query: "Soi túi đồ tối ưu trang bị" },
+        { label: "⭐ Trần cấp Lv.120", query: "Cấp tối đa bao nhiêu?" },
+        { label: `🔥 Màn ${Math.min(10, Math.max(7, bd.soThuTu + 1))} đánh sao?`, query: `Màn ${Math.min(10, Math.max(7, bd.soThuTu + 1))} đánh sao?` }
+      ]
+    };
+  }
+
   // ---------- 4. MINI-GAME ĐỐ VUI POKÉMON KIẾM +50 VÀNG ----------
   function pickRandom(arr) {
     return arr[Math.floor(Math.random() * arr.length)];
@@ -1028,8 +1102,8 @@
       return startQuiz(ctx);
     }
 
-    // 2. Tư vấn kèo đấu trực tiếp trong trận (In-Battle Advisor)
-    if (/\b(danh con nay|dung chieu gi|chieu nao manh|keo dau|trong tran|danh sao|doi thu nay)\b/.test(qExp)) {
+    // 2. Tư vấn kèo đấu trực tiếp trong trận (In-Battle Advisor — không bắt nhầm câu hỏi "Màn 7 đánh sao?")
+    if (/\b(danh con nay|dung chieu gi|chieu nao manh|keo dau|trong tran|danh sao|doi thu nay)\b/.test(qExp) && !/\b(man|map|khu)\s*(10|[1-9])\b/.test(qExp)) {
       return buildInBattleAdvisorAnswer(ctx);
     }
 
@@ -1098,6 +1172,11 @@
       return buildSaveAnswer();
     }
 
+    // 10B. V160: Endgame Màn 7–10, Qua Map Mới & Trần Cấp Lv.100/120
+    if (/\b(endgame|man 7|man 8|man 9|man 10|map 7|map 8|map 9|map 10|khu 7|khu 8|khu 9|khu 10|map moi|qua map|mo map|cap toi da|max level|tran cap|cap 100|cap 120|lv 100|lv 120|vuc tham|thanh dia|dinh bang)\b/.test(qExp)) {
+      return buildEndgameMapAnswer(qExp, ctx);
+    }
+
     // 11. Chủ đề game cụ thể (tách bạch để trả lời thẳng trọng tâm)
     if (/\b(pvp|trao doi|trade|p2p|lan|choi chung|thach dau|ban be)\b/.test(qExp)) {
       return buildP2PAnswer();
@@ -1151,6 +1230,11 @@
     const isShinyWind = Boolean(st.suKienNgauNhien && st.suKienNgauNhien.id === "gio_anh_kim" && Date.now() < (st.suKienNgauNhien.hetHan || 0));
     if (isShinyWind) {
       chips.push({ label: "✨ Cách săn Shiny nhanh nhất?", query: "Cách săn Shiny nhanh nhất?" });
+    }
+    // Đang ở vùng Endgame Màn 7–10 -> hiện chip hướng dẫn sống sót Endgame!
+    const curMapObj = (st.banDoHienTai && c.banDoDb && c.banDoDb[st.banDoHienTai]) ? c.banDoDb[st.banDoHienTai] : null;
+    if (curMapObj && (curMapObj.soThuTu || 1) >= 7) {
+      chips.push({ label: `🔥 Mẹo Màn ${curMapObj.soThuTu} (Endgame)`, query: `Màn ${curMapObj.soThuTu} đánh sao?` });
     }
     // Đang ở gần Cầu Vượt Biển hoặc đang lái xe -> hiện chip Mẹo Đua Xe!
     const driving = Boolean(st.xeHoi && st.xeHoi.dangLaiXe && st.xeHoi.activeCarId);

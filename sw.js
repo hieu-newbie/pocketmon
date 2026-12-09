@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokemon-3d-v1.5.1';
+const CACHE_NAME = 'pokemon-3d-v1.6.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const STATIC_ASSETS = [
   './cloud-sync.js?v=1.2.5',
   './online-ecosystem.css?v=1.4.0',
   './online-ecosystem.js?v=1.4.0',
-  './ai-guide.js?v=1.5.1',
+  './ai-guide.js?v=1.6.0',
   './lan-multiplayer.css',
   './lan-multiplayer.js',
   './cloud-sync.js',
