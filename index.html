@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.6" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.6" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.7" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.7" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -8133,6 +8133,7 @@
 
     const TRANG_THAI = {
       oLuuHienTai: 1,
+      saveVersion: 0,
       manHienTai: "menu_chinh",
       manTruocKhiMoDoiHinh: "ban_do",
       idQuaiDangXem: null,
@@ -17046,7 +17047,7 @@
       const savedPos = (coopSnap && coopSnap.pos) ? coopSnap.pos : TRANG_THAI.viTri3D;
       const nowSave = Date.now();
       return {
-        version: PHIEN_BAN_LUU, accountId: AccountManager.getAccountId(), thoiDiemLuu: nowSave, updatedAt: nowSave, nhanVat: chuanHoaNhanVat(TRANG_THAI.nhanVat), tuDo: chuanHoaTuDo(TRANG_THAI.tuDo),
+        version: PHIEN_BAN_LUU, saveVersion: Math.max(0, Math.floor(Number(TRANG_THAI.saveVersion) || 0)), accountId: AccountManager.getAccountId(), thoiDiemLuu: nowSave, updatedAt: nowSave, nhanVat: chuanHoaNhanVat(TRANG_THAI.nhanVat), tuDo: chuanHoaTuDo(TRANG_THAI.tuDo),
         doiHinh: TRANG_THAI.doiHinh.slice(0, MAX_PARTY_SIZE).map(q => ({ id: q.id, cap: q.cap, kinhNghiem: q.kinhNghiem, hpHienTai: q.hpHienTai, soLanTienHoa: q.soLanTienHoa || 0, chieu: [...q.chieu], pp: { ...q.pp }, laAnhKim: Boolean(q.isShiny || q.laAnhKim), isShiny: Boolean(q.isShiny || q.laAnhKim), trangThai: q.trangThai || null, khongHoiTienHoa: Boolean(q.khongHoiTienHoa), heldItem: (q.heldItem && DU_LIEU_VAT_PHAM[q.heldItem]) ? q.heldItem : null, isEgg: Boolean(q.isEgg), eggSpeciesId: q.eggSpeciesId || null, eggSteps: Math.floor(q.eggSteps || 0), eggMaxSteps: Math.floor(q.eggMaxSteps || 300), eggInheritedMove: q.eggInheritedMove || null, nature: q.nature || "can_bang", ivs: q.ivs ? { ...q.ivs } : { ...IV_MAC_DINH_HANG_B }, friendship: chuanHoaFriendship(q.friendship, 20), isAwakened: Boolean(q.isAwakened), saoThucTinh: q.saoThucTinh || 0, kyNangThucTinh: [...(q.kyNangThucTinh || [])], bacGacha: q.bacGacha || null })),
         battlePoints: Math.max(0, Math.floor(TRANG_THAI.battlePoints || 0)),
         daycareSteps: Math.max(0, Math.floor(TRANG_THAI.daycareSteps || 0)),
@@ -17073,7 +17074,436 @@
       };
     }
 
+    // ===== V117: COMPACT SERIALIZATION (SLIM SAVE PAYLOAD — GIẢM ~70% DUNG LƯỢNG, TƯƠNG THÍCH NGƯỢC 100%) =====
+    function nenQuaiGonV117(q) {
+      if (!q || typeof q !== "object" || !q.id) return null;
+      const chieu = Array.isArray(q.chieu) ? q.chieu.slice(0, 4) : [];
+      const out = {
+        i: q.id,
+        l: Math.max(1, Math.min(CAP_TOI_DA, Math.floor(Number(q.cap) || 1))),
+        h: Math.max(0, Math.floor(Number(q.hpHienTai) || 0))
+      };
+      if (q.kinhNghiem > 0) out.x = Math.floor(q.kinhNghiem);
+      if (chieu.length > 0) {
+        out.m = chieu;
+        if (q.pp && typeof q.pp === "object") {
+          let coKhacMax = false;
+          const ppArr = chieu.map(cid => {
+            const maxPp = (DU_LIEU_CHIEU[cid] && DU_LIEU_CHIEU[cid].ppToiDa) || 20;
+            const curPp = typeof q.pp[cid] === "number" ? Math.max(0, Math.min(maxPp, Math.floor(q.pp[cid]))) : maxPp;
+            if (curPp !== maxPp) coKhacMax = true;
+            return curPp;
+          });
+          if (coKhacMax) out.p = ppArr;
+        }
+      }
+      if (q.isShiny || q.laAnhKim) out.s = 1;
+      if (q.isAwakened) out.a = 1;
+      if (q.saoThucTinh > 0) out.st = Math.floor(q.saoThucTinh);
+      if (Array.isArray(q.kyNangThucTinh) && q.kyNangThucTinh.length > 0) out.kn = [...q.kyNangThucTinh];
+      const defaultEvo = (DU_LIEU_QUAI[q.id] && DU_LIEU_QUAI[q.id].laTienHoa) ? 1 : 0;
+      const evoVal = Math.max(0, Math.floor(q.soLanTienHoa || 0));
+      if (evoVal !== defaultEvo) out.e = evoVal;
+      if (q.trangThai && DU_LIEU_TRANG_THAI[q.trangThai]) out.tt = q.trangThai;
+      if (q.khongHoiTienHoa) out.nh = 1;
+      if (q.heldItem && DU_LIEU_VAT_PHAM[q.heldItem]) out.hi = q.heldItem;
+      if (q.nature && q.nature !== "can_bang" && DU_LIEU_TINH_CACH[q.nature]) out.nt = q.nature;
+      if (q.ivs && typeof q.ivs === "object") {
+        const iv = [
+          Math.max(0, Math.min(31, Math.floor(q.ivs.hp ?? 15))),
+          Math.max(0, Math.min(31, Math.floor(q.ivs.tc ?? 15))),
+          Math.max(0, Math.min(31, Math.floor(q.ivs.pt ?? 15))),
+          Math.max(0, Math.min(31, Math.floor(q.ivs.td ?? 15)))
+        ];
+        if (iv[0] !== 15 || iv[1] !== 15 || iv[2] !== 15 || iv[3] !== 15) out.iv = iv;
+      }
+      const fr = chuanHoaFriendship(q.friendship, 20);
+      if (fr !== 20) out.fr = fr;
+      if (typeof q.bacGacha === "string" && q.bacGacha) out.bg = q.bacGacha;
+      if (q.isEgg) out.eg = [q.eggSpeciesId || q.id, Math.floor(q.eggSteps || 0), Math.floor(q.eggMaxSteps || 300), q.eggInheritedMove || null];
+      return out;
+    }
+
+    function giaiNenQuaiGonV117(c) {
+      if (!c || typeof c !== "object") return null;
+      if (typeof c.id === "string" && c.i === undefined) return c; // Đã ở định dạng đầy đủ cũ
+      const chieu = Array.isArray(c.m) ? c.m : [];
+      const pp = {};
+      if (Array.isArray(c.p)) {
+        chieu.forEach((cid, idx) => { if (typeof c.p[idx] === "number") pp[cid] = c.p[idx]; });
+      }
+      const ivArr = Array.isArray(c.iv) && c.iv.length === 4 ? c.iv : null;
+      const isEgg = Array.isArray(c.eg);
+      return {
+        id: c.i,
+        cap: c.l,
+        kinhNghiem: c.x || 0,
+        hpHienTai: c.h,
+        soLanTienHoa: c.e !== undefined ? c.e : ((DU_LIEU_QUAI[c.i] && DU_LIEU_QUAI[c.i].laTienHoa) ? 1 : 0),
+        chieu: chieu,
+        pp: pp,
+        laAnhKim: Boolean(c.s),
+        isShiny: Boolean(c.s),
+        trangThai: c.tt || null,
+        khongHoiTienHoa: Boolean(c.nh),
+        heldItem: c.hi || null,
+        isEgg: isEgg,
+        eggSpeciesId: isEgg ? c.eg[0] : null,
+        eggSteps: isEgg ? (c.eg[1] || 0) : 0,
+        eggMaxSteps: isEgg ? (c.eg[2] || 300) : 300,
+        eggInheritedMove: isEgg ? (c.eg[3] || null) : null,
+        nature: c.nt || "can_bang",
+        ivs: ivArr ? { hp: ivArr[0], tc: ivArr[1], pt: ivArr[2], td: ivArr[3] } : { ...IV_MAC_DINH_HANG_B },
+        friendship: c.fr !== undefined ? c.fr : 20,
+        isAwakened: Boolean(c.a),
+        saoThucTinh: c.st || 0,
+        kyNangThucTinh: Array.isArray(c.kn) ? c.kn : [],
+        bacGacha: c.bg || null
+      };
+    }
+
+    function locMapDuongV117(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      const out = {};
+      let has = false;
+      Object.keys(obj).forEach(k => {
+        const v = Number(obj[k]);
+        if (Number.isFinite(v) && v > 0) { out[k] = Math.floor(v); has = true; }
+      });
+      return has ? out : null;
+    }
+
+    function locMapMangKhongRongV117(obj) {
+      if (!obj || typeof obj !== "object") return null;
+      const out = {};
+      let has = false;
+      Object.keys(obj).forEach(k => {
+        if (Array.isArray(obj[k]) && obj[k].length > 0) { out[k] = [...obj[k]]; has = true; }
+      });
+      return has ? out : null;
+    }
+
+    function locMapCooldownConHanV117(obj, now) {
+      if (!obj || typeof obj !== "object") return null;
+      const out = {};
+      let has = false;
+      Object.keys(obj).forEach(k => {
+        const ts = Number(obj[k]) || 0;
+        if (ts > now) { out[k] = ts; has = true; }
+      });
+      return has ? out : null;
+    }
+
+    function taoBanSaveGonV117(rawObj) {
+      if (!rawObj || typeof rawObj !== "object") return rawObj;
+      if (rawObj.s === 1 && Array.isArray(rawObj.dh)) return rawObj; // Đã ở định dạng tinh gọn V117
+      const now = Date.now();
+      const ts = Math.max(0, Number(rawObj.updatedAt || rawObj.thoiDiemLuu) || now);
+      const out = {
+        s: 1,
+        v: Number(rawObj.version) || PHIEN_BAN_LUU,
+        sv: Math.max(0, Math.floor(Number(rawObj.saveVersion) || 0)),
+        u: ts,
+        dh: (Array.isArray(rawObj.doiHinh) ? rawObj.doiHinh.slice(0, MAX_PARTY_SIZE) : []).map(nenQuaiGonV117).filter(Boolean),
+        g: Math.max(0, Math.floor(Number(rawObj.vang) || 0))
+      };
+      if (rawObj.accountId) out.ac = String(rawObj.accountId);
+      if ([2, 3].includes(Number(rawObj.oLuuHienTai))) out.sl = Number(rawObj.oLuuHienTai);
+
+      // Nhân vật: chỉ lưu tên và các thuộc tính khác mặc định
+      const nv = chuanHoaNhanVat(rawObj.nhanVat);
+      const nvDef = chuanHoaNhanVat({ gioiTinh: nv.gioiTinh });
+      const nvC = { t: nv.ten };
+      if (nv.gioiTinh === "nu") nvC.gt = "nu";
+      if (nv.kieuToc !== nvDef.kieuToc) nvC.kt = nv.kieuToc;
+      if (nv.mauToc !== nvDef.mauToc) nvC.mt = nv.mauToc;
+      if (nv.mauAo !== nvDef.mauAo) nvC.ma = nv.mauAo;
+      if (nv.mauMu !== nvDef.mauMu) nvC.mm = nv.mauMu;
+      if (nv.mauBalo !== nvDef.mauBalo) nvC.mb = nv.mauBalo;
+      if (nv.kieuTrangPhuc !== nvDef.kieuTrangPhuc) nvC.tp = nv.kieuTrangPhuc;
+      if (nv.trangPhucDaMo.length > 1 || nv.trangPhucDaMo[0] !== "co_dien") nvC.tpm = nv.trangPhucDaMo;
+      if (nv.mauTheHoSo !== nvDef.mauTheHoSo) nvC.th = nv.mauTheHoSo;
+      if (nv.mauDa !== nvDef.mauDa) nvC.md = nv.mauDa;
+      out.nv = nvC;
+
+      // Tủ đồ thời trang: bỏ qua hoàn toàn nếu chưa sở hữu/quay gì
+      const td = chuanHoaTuDo(rawObj.tuDo);
+      const tdC = {};
+      if (td.daSoHuu.length > 0) tdC.sh = td.daSoHuu;
+      if (Object.keys(td.dangMac).length > 0) tdC.dm = td.dangMac;
+      if (td.boNhanh.some(Boolean)) tdC.bn = td.boNhanh;
+      if (td.demPityHiem > 0) tdC.ph = td.demPityHiem;
+      if (td.demPitySuThi > 0) tdC.ps = td.demPitySuThi;
+      if (td.soLanQuay > 0) tdC.sq = td.soLanQuay;
+      if (td.chuaXem.length > 0) tdC.cx = td.chuaXem;
+      if (Object.keys(tdC).length > 0) out.td = tdC;
+
+      // Kho PC & Daycare
+      if (Array.isArray(rawObj.pcStorage) && rawObj.pcStorage.length > 0) {
+        out.pc = rawObj.pcStorage.map(nenQuaiGonV117).filter(Boolean);
+      }
+      if (Array.isArray(rawObj.daycareSlots) && rawObj.daycareSlots.length > 0) {
+        out.dc = rawObj.daycareSlots.slice(0, 2).map(nenQuaiGonV117).filter(Boolean);
+      }
+      if (rawObj.battlePoints > 0) out.bp = Math.floor(rawObj.battlePoints);
+      if (rawObj.daycareSteps > 0) out.dcs = Math.floor(rawObj.daycareSteps);
+      if (rawObj.pendingEgg && typeof rawObj.pendingEgg === "object") out.pe = rawObj.pendingEgg;
+      if (rawObj.bestTowerFloor > 0) out.bt = Math.floor(rawObj.bestTowerFloor);
+      if (rawObj.towerResumeFloor > 1) out.tr = Math.floor(rawObj.towerResumeFloor);
+      if (Array.isArray(rawObj.capturedLegendaries) && rawObj.capturedLegendaries.length > 0) out.cl = [...rawObj.capturedLegendaries];
+      const lc = locMapCooldownConHanV117(rawObj.legendaryCooldowns, now); if (lc) out.lc = lc;
+      const bc = locMapCooldownConHanV117(rawObj.berryTreeCooldowns, now); if (bc) out.bc = bc;
+
+      // Túi đồ & Nguyên liệu (chỉ lưu mục có số lượng > 0)
+      const bag = locMapDuongV117(rawObj.tuiDo); if (bag) out.bag = bag;
+      if (rawObj.nguyenLieu && typeof rawObj.nguyenLieu === "object") {
+        const nlC = {};
+        const mlh = locMapDuongV117(rawObj.nguyenLieu.manhLinhHon); if (mlh) nlC.mlh = mlh;
+        if (rawObj.nguyenLieu.tinhThachThucTinh > 0) nlC.ttt = Math.floor(rawObj.nguyenLieu.tinhThachThucTinh);
+        const tth = locMapDuongV117(rawObj.nguyenLieu.tinhThachHe); if (tth) nlC.tth = tth;
+        const ct = locMapDuongV117(rawObj.nguyenLieu.cheTao); if (ct) nlC.ct = ct;
+        if (Object.keys(nlC).length > 0) out.nl = nlC;
+      }
+
+      // Bản đồ, vị trí 3D, Boss & tiến độ mở khóa
+      const mp = rawObj.banDoHienTai || rawObj.currentZone || "dong_co";
+      if (mp !== "dong_co") out.mp = mp;
+      if (rawObj.viTri3D && typeof rawObj.viTri3D.x === "number" && typeof rawObj.viTri3D.z === "number") {
+        out.pos = [Number(rawObj.viTri3D.x.toFixed(2)), Number(rawObj.viTri3D.z.toFixed(2)), Number((rawObj.viTri3D.goc || 0).toFixed(2))];
+      }
+      if (Array.isArray(rawObj.banDoDaMo) && (rawObj.banDoDaMo.length > 1 || rawObj.banDoDaMo[0] !== "dong_co")) out.bm = [...rawObj.banDoDaMo];
+      const um = Math.max(1, Math.min(6, Math.floor(Number(rawObj.unlockedMapCount) || 1)));
+      if (um > 1) out.um = um;
+      if (Array.isArray(rawObj.thuLinhDaHa) && rawObj.thuLinhDaHa.length > 0) out.bs = [...rawObj.thuLinhDaHa];
+      const hlv = locMapMangKhongRongV117(rawObj.hlvDaThangTheoMap); if (hlv) out.hlv = hlv;
+      if (Array.isArray(rawObj.hlvDaNhanQua) && rawObj.hlvDaNhanQua.length > 0) out.hlvq = [...rawObj.hlvDaNhanQua];
+      if (rawObj.soLanThangHlv > 0) out.shlv = Math.floor(rawObj.soLanThangHlv);
+      const rg = locMapMangKhongRongV117(rawObj.ruongDaMoTheoMap); if (rg) out.rg = rg;
+      const vp = locMapMangKhongRongV117(rawObj.vatPhamDaNhatTheoMap); if (vp) out.vp = vp;
+
+      // Xe hơi, Nhà của tôi & Bảo hiểm Gacha
+      if (rawObj.xeHoi && typeof rawObj.xeHoi === "object") {
+        const shXe = (rawObj.xeHoi.soHuu && typeof rawObj.xeHoi.soHuu === "object") ? rawObj.xeHoi.soHuu : {};
+        if (Object.keys(shXe).length > 0 || rawObj.xeHoi.activeCarId || rawObj.xeHoi.dangLaiXe || rawObj.xeHoi.ngayKiemTraXeCuoi > 0) {
+          const xhC = {};
+          if (Object.keys(shXe).length > 0) xhC.sh = shXe;
+          if (rawObj.xeHoi.activeCarId) xhC.ac = rawObj.xeHoi.activeCarId;
+          if (rawObj.xeHoi.dangLaiXe) xhC.dl = 1;
+          if (rawObj.xeHoi.ngayKiemTraXeCuoi > 0) xhC.nk = Math.floor(rawObj.xeHoi.ngayKiemTraXeCuoi);
+          out.xh = xhC;
+        }
+      }
+      const nhCap = Math.max(1, Math.min(5, Math.floor(Number((rawObj.nhaCuaToi && rawObj.nhaCuaToi.cap) || rawObj.homeLevel) || 1)));
+      const nhDt = Math.max(0, Math.floor(Number(rawObj.nhaCuaToi && rawObj.nhaCuaToi.tongDauTu) || 0));
+      const nhNd = Math.max(0, Math.floor(Number(rawObj.nhaCuaToi && rawObj.nhaCuaToi.soLanNghiDem) || 0));
+      if (nhCap > 1 || nhDt > 0 || nhNd > 0) out.nh = [nhCap, nhDt, nhNd];
+      const gp = locMapDuongV117(rawObj.gachaPityByMap); if (gp) out.gp = gp;
+      if (Array.isArray(rawObj.gachaHistory) && rawObj.gachaHistory.length > 0) out.gh = rawObj.gachaHistory.slice(0, 30);
+
+      // Sổ sưu tập, Thống kê, Nhiệm vụ & Thành tựu
+      if (rawObj.soSuuTap && typeof rawObj.soSuuTap === "object") {
+        const ssC = {};
+        if (Array.isArray(rawObj.soSuuTap.daGap) && rawObj.soSuuTap.daGap.length > 0) ssC.g = [...rawObj.soSuuTap.daGap];
+        if (Array.isArray(rawObj.soSuuTap.daBat) && rawObj.soSuuTap.daBat.length > 0) ssC.b = [...rawObj.soSuuTap.daBat];
+        if (Array.isArray(rawObj.soSuuTap.anhKim) && rawObj.soSuuTap.anhKim.length > 0) ssC.a = [...rawObj.soSuuTap.anhKim];
+        const sao = locMapDuongV117(rawObj.soSuuTap.saoCaoNhat); if (sao) ssC.s = sao;
+        if (Object.keys(ssC).length > 0) out.ss = ssC;
+      }
+      if (Array.isArray(rawObj.thanhTuuDaMo) && rawObj.thanhTuuDaMo.length > 0) out.tt = [...rawObj.thanhTuuDaMo];
+      const tk = locMapDuongV117(rawObj.thongKe); if (tk) out.tk = tk;
+      if (rawObj.nhiemVu && typeof rawObj.nhiemVu === "object") {
+        const nvqC = {};
+        if (rawObj.nhiemVu.buocChinh > 0) nvqC.b = Math.floor(rawObj.nhiemVu.buocChinh);
+        if (Array.isArray(rawObj.nhiemVu.phuDaNhan) && rawObj.nhiemVu.phuDaNhan.length > 0) nvqC.p = [...rawObj.nhiemVu.phuDaNhan];
+        if (rawObj.nhiemVu.hangNgay && rawObj.nhiemVu.hangNgay.ngay && Array.isArray(rawObj.nhiemVu.hangNgay.ds)) {
+          nvqC.h = [
+            rawObj.nhiemVu.hangNgay.ngay,
+            rawObj.nhiemVu.hangNgay.ds.map(it => it.daNhan ? [it.id, Math.floor(it.tienDo || 0), 1] : (it.tienDo > 0 ? [it.id, Math.floor(it.tienDo)] : it.id))
+          ];
+        }
+        if (Object.keys(nvqC).length > 0) out.nvq = nvqC;
+      }
+
+      // Các cờ, chế độ & cài đặt khác
+      if (rawObj.thoiGianChoiGiay > 0) out.tm = Math.floor(rawObj.thoiGianChoiGiay);
+      if (rawObj.huongDanDuConLai > 0) out.hd = Math.floor(rawObj.huongDanDuConLai);
+      if (rawObj.equippedBallType && rawObj.equippedBallType !== "bong_thuong") out.eqb = rawObj.equippedBallType;
+      if (rawObj.isNuzlocke) out.nuz = 1;
+      if (rawObj.nuzlockeUsedZones && typeof rawObj.nuzlockeUsedZones === "object" && Object.keys(rawObj.nuzlockeUsedZones).length > 0) out.nuzm = { ...rawObj.nuzlockeUsedZones };
+      if (rawObj.daNhanQuaNpc) out.npc = 1;
+      if (rawObj.daGapHuyenThoai) out.ht = 1;
+      if (Array.isArray(rawObj.huyHieuDaNhan) && rawObj.huyHieuDaNhan.length > 0) out.hh = [...rawObj.huyHieuDaNhan];
+      if (Array.isArray(rawObj.manDaTham) && (rawObj.manDaTham.length > 1 || rawObj.manDaTham[0] !== "dong_co")) out.mt = [...rawObj.manDaTham];
+      if (rawObj.doKho && rawObj.doKho !== "thuong") out.dk = rawObj.doKho;
+      if (Array.isArray(rawObj.lichSu10Tran) && rawObj.lichSu10Tran.length > 0) {
+        out.ls = rawObj.lichSu10Tran.slice(-10).map(x => [x && x.thang ? 1 : 0, Number((x && x.matMauPt) || 0)]);
+      }
+      if (rawObj.dieuChinhDong) out.dd = Number(Number(rawObj.dieuChinhDong).toFixed(2));
+      if (rawObj.daMoThuThach) out.mtt = 1;
+      if (rawObj.cheDoThuThach) out.ctt = 1;
+      if (rawObj.soLanThangThuThach > 0) out.stt = Math.floor(rawObj.soLanThangThuThach);
+      const gio = typeof rawObj.gioTrongNgay === "number" ? Number(rawObj.gioTrongNgay.toFixed(2)) : 10;
+      if (gio !== 10) out.gio = gio;
+      if (rawObj.batNgayDem === false) out.bnd = 0;
+      if (rawObj.cameraMode === "top_down") out.cam = "td";
+      if (rawObj.screenOrientation === "portrait") out.ori = "p";
+      else if (rawObj.screenOrientation === "landscape") out.ori = "l";
+      if (rawObj.caiDat && typeof rawObj.caiDat === "object") {
+        const cdC = {};
+        if (rawObj.caiDat.batAmThanh === false) cdC.a = 0;
+        if (rawObj.caiDat.chatLuongDoHoa && rawObj.caiDat.chatLuongDoHoa !== "trung_binh") cdC.g = rawObj.caiDat.chatLuongDoHoa;
+        if (rawObj.caiDat.tangToc2x) cdC.t = 1;
+        if (Object.keys(cdC).length > 0) out.cd = cdC;
+      }
+      return out;
+    }
+
+    function giaiNenBanSaveGonV117(raw) {
+      if (!raw || typeof raw !== "object") return raw;
+      if (raw.s !== 1 || !Array.isArray(raw.dh)) return raw; // Tương thích ngược 100% với bản Save đầy đủ cũ!
+      const ts = Math.max(0, Number(raw.u) || Date.now());
+      const mp = (typeof raw.mp === "string" && raw.mp) ? raw.mp : "dong_co";
+      const nvC = (raw.nv && typeof raw.nv === "object") ? raw.nv : {};
+      const nhanVat = chuanHoaNhanVat({
+        gioiTinh: nvC.gt === "nu" ? "nu" : "nam",
+        kieuToc: nvC.kt,
+        mauToc: nvC.mt,
+        mauAo: nvC.ma,
+        mauMu: nvC.mm,
+        mauBalo: nvC.mb,
+        kieuTrangPhuc: nvC.tp,
+        trangPhucDaMo: nvC.tpm,
+        mauTheHoSo: nvC.th,
+        mauDa: nvC.md,
+        ten: nvC.t
+      });
+      const tdC = (raw.td && typeof raw.td === "object") ? raw.td : null;
+      const tuDo = tdC ? chuanHoaTuDo({
+        daSoHuu: tdC.sh || [],
+        dangMac: tdC.dm || {},
+        boNhanh: tdC.bn || [null, null, null],
+        demPityHiem: tdC.ph || 0,
+        demPitySuThi: tdC.ps || 0,
+        soLanQuay: tdC.sq || 0,
+        chuaXem: tdC.cx || []
+      }) : taoTuDoMacDinh();
+      const nhArr = Array.isArray(raw.nh) ? raw.nh : null;
+      const nhObj = nhArr ? { cap: nhArr[0] || 1, tongDauTu: nhArr[1] || 0, soLanNghiDem: nhArr[2] || 0 } : { cap: 1, tongDauTu: 0, soLanNghiDem: 0 };
+      const xhC = (raw.xh && typeof raw.xh === "object") ? raw.xh : null;
+      const xeHoi = xhC ? {
+        soHuu: (xhC.sh && typeof xhC.sh === "object") ? xhC.sh : {},
+        activeCarId: xhC.ac || null,
+        dangLaiXe: Boolean(xhC.dl),
+        ngayKiemTraXeCuoi: Math.floor(Number(xhC.nk) || 0)
+      } : { soHuu: {}, activeCarId: null, dangLaiXe: false, ngayKiemTraXeCuoi: 0 };
+      const nlC = (raw.nl && typeof raw.nl === "object") ? raw.nl : null;
+      const nguyenLieu = nlC ? {
+        manhLinhHon: nlC.mlh || {},
+        tinhThachThucTinh: nlC.ttt || 0,
+        tinhThachHe: Object.assign({ lua: 0, nuoc: 0, co: 0, dien: 0, dat: 0, thuong: 0 }, nlC.tth || {}),
+        cheTao: Object.assign(taoKhoCheTaoMacDinh(), nlC.ct || {})
+      } : taoNguyenLieuKhoiDau();
+      const ssC = (raw.ss && typeof raw.ss === "object") ? raw.ss : {};
+      const nvqC = (raw.nvq && typeof raw.nvq === "object") ? raw.nvq : null;
+      let nhiemVu = { buocChinh: 0, phuDaNhan: [], hangNgay: taoNhiemVuHangNgayMoi() };
+      if (nvqC) {
+        let hangNgay = taoNhiemVuHangNgayMoi();
+        if (Array.isArray(nvqC.h) && nvqC.h.length === 2 && typeof nvqC.h[0] === "string" && Array.isArray(nvqC.h[1])) {
+          hangNgay = {
+            ngay: nvqC.h[0],
+            ds: nvqC.h[1].map(it => typeof it === "string"
+              ? { id: it, tienDo: 0, daNhan: false }
+              : { id: it[0], tienDo: Math.floor(Number(it[1]) || 0), daNhan: Boolean(it[2]) }
+            ).filter(it => Boolean(it.id))
+          };
+        }
+        nhiemVu = {
+          buocChinh: Math.max(0, Math.floor(Number(nvqC.b) || 0)),
+          phuDaNhan: Array.isArray(nvqC.p) ? nvqC.p : [],
+          hangNgay: hangNgay
+        };
+      }
+      const posArr = Array.isArray(raw.pos) && raw.pos.length >= 2 ? raw.pos : null;
+      const cdC = (raw.cd && typeof raw.cd === "object") ? raw.cd : null;
+      const bsArr = Array.isArray(raw.bs) ? raw.bs : [];
+      return {
+        version: Number(raw.v) || PHIEN_BAN_LUU,
+        saveVersion: Math.max(0, Math.floor(Number(raw.sv) || 0)),
+        oLuuHienTai: [1, 2, 3].includes(Number(raw.sl)) ? Number(raw.sl) : 1,
+        accountId: raw.ac || undefined,
+        thoiDiemLuu: ts,
+        updatedAt: ts,
+        nhanVat: nhanVat,
+        tuDo: tuDo,
+        doiHinh: raw.dh.map(giaiNenQuaiGonV117).filter(Boolean),
+        pcStorage: Array.isArray(raw.pc) ? raw.pc.map(giaiNenQuaiGonV117).filter(Boolean) : [],
+        daycareSlots: Array.isArray(raw.dc) ? raw.dc.map(giaiNenQuaiGonV117).filter(Boolean) : [],
+        battlePoints: raw.bp || 0,
+        daycareSteps: raw.dcs || 0,
+        pendingEgg: raw.pe || null,
+        bestTowerFloor: raw.bt || 0,
+        towerResumeFloor: raw.tr || 1,
+        capturedLegendaries: Array.isArray(raw.cl) ? raw.cl : [],
+        legendaryCooldowns: (raw.lc && typeof raw.lc === "object") ? raw.lc : {},
+        berryTreeCooldowns: (raw.bc && typeof raw.bc === "object") ? raw.bc : {},
+        vang: Math.max(0, Math.floor(Number(raw.g) || 0)),
+        tuiDo: (raw.bag && typeof raw.bag === "object") ? raw.bag : {},
+        nguyenLieu: nguyenLieu,
+        huongDanDuConLai: raw.hd || 0,
+        cameraMode: raw.cam === "td" ? "top_down" : "third_person",
+        screenOrientation: raw.ori === "p" ? "portrait" : (raw.ori === "l" ? "landscape" : "auto"),
+        unlockedMapCount: raw.um || 1,
+        equippedBallType: raw.eqb || "bong_thuong",
+        xeHoi: xeHoi,
+        nhaCuaToi: nhObj,
+        homeLevel: nhObj.cap,
+        gachaPityByMap: (raw.gp && typeof raw.gp === "object") ? raw.gp : {},
+        gachaHistory: Array.isArray(raw.gh) ? raw.gh : [],
+        isNuzlocke: Boolean(raw.nuz),
+        nuzlockeUsedZones: (raw.nuzm && typeof raw.nuzm === "object") ? raw.nuzm : {},
+        banDoHienTai: mp,
+        currentZone: mp,
+        viTri3D: posArr ? { x: Number(posArr[0]) || 0, z: Number(posArr[1]) || 0, goc: Number(posArr[2]) || 0 } : null,
+        banDoDaMo: Array.isArray(raw.bm) ? raw.bm : ["dong_co"],
+        thuLinhDaHa: bsArr,
+        defeatedBosses: bsArr.reduce((acc, id) => { acc[id] = true; return acc; }, {}),
+        hlvDaThangTheoMap: (raw.hlv && typeof raw.hlv === "object") ? raw.hlv : {},
+        hlvDaNhanQua: Array.isArray(raw.hlvq) ? raw.hlvq : [],
+        soLanThangHlv: raw.shlv || 0,
+        ruongDaMoTheoMap: (raw.rg && typeof raw.rg === "object") ? raw.rg : {},
+        vatPhamDaNhatTheoMap: (raw.vp && typeof raw.vp === "object") ? raw.vp : {},
+        soSuuTap: {
+          daGap: Array.isArray(ssC.g) ? ssC.g : [],
+          daBat: Array.isArray(ssC.b) ? ssC.b : [],
+          anhKim: Array.isArray(ssC.a) ? ssC.a : [],
+          saoCaoNhat: (ssC.s && typeof ssC.s === "object") ? ssC.s : {}
+        },
+        thanhTuuDaMo: Array.isArray(raw.tt) ? raw.tt : [],
+        thongKe: (raw.tk && typeof raw.tk === "object") ? raw.tk : {},
+        nhiemVu: nhiemVu,
+        thoiGianChoiGiay: raw.tm || 0,
+        daNhanQuaNpc: Boolean(raw.npc),
+        daGapHuyenThoai: Boolean(raw.ht),
+        huyHieuDaNhan: Array.isArray(raw.hh) ? raw.hh : [],
+        manDaTham: Array.isArray(raw.mt) ? raw.mt : ["dong_co"],
+        doKho: raw.dk || "thuong",
+        lichSu10Tran: Array.isArray(raw.ls) ? raw.ls.map(x => Array.isArray(x) ? { thang: Boolean(x[0]), matMauPt: Number(x[1]) || 0 } : x) : [],
+        dieuChinhDong: Number(raw.dd) || 0,
+        daMoThuThach: Boolean(raw.mtt),
+        cheDoThuThach: Boolean(raw.ctt),
+        soLanThangThuThach: raw.stt || 0,
+        gioTrongNgay: raw.gio !== undefined ? Number(raw.gio) : 10,
+        batNgayDem: raw.bnd !== 0,
+        caiDat: cdC ? {
+          batAmThanh: cdC.a !== 0,
+          chatLuongDoHoa: cdC.g || "trung_binh",
+          tangToc2x: Boolean(cdC.t)
+        } : null
+      };
+    }
+
     function xacThucVaChuanHoaDuLieuLuu(d) {
+      d = giaiNenBanSaveGonV117(d);
       if (!d || typeof d !== "object" || !(Number(d.version) >= 1 && Number(d.version) <= PHIEN_BAN_LUU)) return null;
       // Hỗ trợ ngược các bản Save cũ có tối đa 6 Pokémon trong đội hình (tự động chuyển dư sang Kho PC, không mất quái)
       if (!Array.isArray(d.doiHinh) || d.doiHinh.length < 1 || d.doiHinh.length > 12) return null;
@@ -17136,7 +17566,7 @@
       const ss = d.soSuuTap || {};
       const tsLuu = Math.max(0, Number(d.updatedAt || d.thoiDiemLuu) || 0) || Date.now();
       return {
-        version: PHIEN_BAN_LUU, thoiDiemLuu: tsLuu, updatedAt: tsLuu, nhanVat: chuanHoaNhanVat(d.nhanVat), tuDo: chuanHoaTuDo(d.tuDo), doiHinh: doiHinh,
+        version: PHIEN_BAN_LUU, saveVersion: Math.max(0, Math.floor(Number(d.saveVersion) || 0)), thoiDiemLuu: tsLuu, updatedAt: tsLuu, nhanVat: chuanHoaNhanVat(d.nhanVat), tuDo: chuanHoaTuDo(d.tuDo), doiHinh: doiHinh,
         battlePoints: Math.max(0, Math.floor(d.battlePoints || 0)),
         daycareSteps: Math.max(0, Math.floor(d.daycareSteps || 0)),
         pendingEgg: (d.pendingEgg && typeof d.pendingEgg === "object" && DU_LIEU_QUAI[d.pendingEgg.eggSpeciesId]) ? { ...d.pendingEgg } : null,
@@ -17495,12 +17925,14 @@
       function parseSafe(raw) {
         if (!raw || typeof raw !== "string") return null;
         const jsonStr = raw.startsWith("PKZ1:") ? decompressString(raw) : raw;
-        return JSON.parse(jsonStr);
+        const parsed = JSON.parse(jsonStr);
+        return (typeof giaiNenBanSaveGonV117 === "function") ? giaiNenBanSaveGonV117(parsed) : parsed;
       }
 
       function packSave(obj) {
         const clean = sanitizeSave(obj);
-        return compressString(JSON.stringify(clean));
+        const slim = (typeof taoBanSaveGonV117 === "function") ? taoBanSaveGonV117(clean) : clean;
+        return compressString(JSON.stringify(slim));
       }
 
       // Metadata nhẹ cho 3 ô Save (~300 byte/slot) để màn Start hiển thị tức thì không cần parse dữ liệu lớn
@@ -17599,17 +18031,24 @@
         } catch (_) {}
       }
 
-      // So sánh 2 chuỗi save thô (IndexedDB vs localStorage) dựa trên updatedAt & tiến độ thực tế để KHÔNG BAO GIỜ ghi đè ngược bản mới/tiến độ cao bằng bản cũ/Lv.1
+      // So sánh 2 chuỗi save thô (IndexedDB vs localStorage) dựa trên saveVersion, updatedAt & tiến độ thực tế để KHÔNG BAO GIỜ ghi đè ngược bản mới/tiến độ cao bằng bản cũ/Lv.1
       function inspectRawSave(raw) {
         if (!raw || typeof raw !== "string") return null;
         try {
           const parsed = parseSafe(raw);
           const hl = (typeof xacThucVaChuanHoaDuLieuLuu === "function") ? xacThucVaChuanHoaDuLieuLuu(parsed) : parsed;
           if (!hl) return null;
-          const updatedAt = Math.max(0, Number(parsed.updatedAt || parsed.thoiDiemLuu || hl.updatedAt || hl.thoiDiemLuu) || 0);
+          const updatedAt = Math.max(0, Number((parsed && (parsed.updatedAt || parsed.thoiDiemLuu)) || hl.updatedAt || hl.thoiDiemLuu) || 0);
+          const saveVersion = Math.max(0, Math.floor(Number((parsed && parsed.saveVersion) || hl.saveVersion) || 0));
+          const maxLevel = Array.isArray(hl.doiHinh) && hl.doiHinh.length > 0
+            ? Math.max(...hl.doiHinh.map(q => Math.max(1, Number(q && q.cap) || 1)))
+            : 1;
+          const totalPlayTime = Math.max(0, Math.floor(Number(hl.thoiGianChoiGiay) || 0));
+          const gold = Math.max(0, Math.floor(Number(hl.vang) || 0));
+          const trainerName = (hl.nhanVat && hl.nhanVat.ten) || "Huấn luyện viên";
           const score = tinhDiemTienDoSave(hl);
           const isBlank = laBanSaveKhoiTaoTrong(hl);
-          return { raw, parsed, hl, updatedAt, score, isBlank };
+          return { raw, parsed, hl, updatedAt, saveVersion, level: maxLevel, totalPlayTime, gold, trainerName, score, isBlank };
         } catch (_) {
           return null;
         }
@@ -17624,8 +18063,14 @@
         // Bảo vệ tuyệt đối: không bao giờ để bản trống Lv.1 đè lên bản đã có tiến độ thực tế
         if (!a.isBlank && b.isBlank && a.score >= b.score + 40) return { winner: a, source: "A" };
         if (!b.isBlank && a.isBlank && b.score >= a.score + 40) return { winner: b, source: "B" };
-        // Ưu tiên mốc thời gian updatedAt mới nhất; nếu bằng nhau hoặc sát nhau (< 1.5s) ưu tiên tiến độ cao hơn
+        // Ưu tiên saveVersion cao hơn nếu không cũ hơn quá 5 giây (đảm bảo đồng bộ đúng trình tự phiên bản tăng dần)
+        if (a.saveVersion > 0 && b.saveVersion > 0 && a.saveVersion !== b.saveVersion) {
+          if (a.saveVersion > b.saveVersion && a.updatedAt >= b.updatedAt - 5000) return { winner: a, source: "A" };
+          if (b.saveVersion > a.saveVersion && b.updatedAt >= a.updatedAt - 5000) return { winner: b, source: "B" };
+        }
+        // Ưu tiên mốc thời gian updatedAt mới nhất; nếu bằng nhau hoặc sát nhau (< 1.5s) ưu tiên saveVersion / tiến độ cao hơn
         if (Math.abs(a.updatedAt - b.updatedAt) <= 1500) {
+          if (a.saveVersion !== b.saveVersion) return a.saveVersion > b.saveVersion ? { winner: a, source: "A" } : { winner: b, source: "B" };
           return a.score >= b.score ? { winner: a, source: "A" } : { winner: b, source: "B" };
         }
         return a.updatedAt >= b.updatedAt ? { winner: a, source: "A" } : { winner: b, source: "B" };
@@ -17810,19 +18255,32 @@
         return ok;
       }
 
-      // Lưu khẩn cấp ĐỒNG BỘ ngay lập tức (dùng cho visibilitychange / pagehide / beforeunload / lưu thủ công)
-      function flushEmergency(lyDo = "thoat_trang", opts = {}) {
+      // Lưu khẩn cấp ĐỒNG BỘ ngay lập tức (dùng cho visibilitychange / pagehide / beforeunload / cột mốc quan trọng / lưu thủ công)
+      function flushImmediate(lyDo = "flush_immediate", opts = {}) {
         if (typeof _henGioDebounceSave !== "undefined" && _henGioDebounceSave) {
           clearTimeout(_henGioDebounceSave);
           _henGioDebounceSave = null;
         }
-        const ok = (typeof thucThiGhiSaveNgay === "function") ? thucThiGhiSaveNgay(lyDo, { emergency: true, silentUi: Boolean(opts.silentUi), skipCloud: Boolean(opts.skipCloud) }) : false;
+        const ok = (typeof thucThiGhiSaveNgay === "function")
+          ? thucThiGhiSaveNgay(lyDo, {
+              emergency: opts.emergency !== undefined ? Boolean(opts.emergency) : (lyDo === "an_tab" || lyDo === "thoat_trang"),
+              silentUi: Boolean(opts.silentUi),
+              skipCloud: Boolean(opts.skipCloud)
+            })
+          : false;
         return ok;
+      }
+
+      function flushEmergency(lyDo = "thoat_trang", opts = {}) {
+        return flushImmediate(lyDo, { ...opts, emergency: true });
       }
 
       return {
         init, ready, isBootReady, waitForQueue, requestPersistentStorage,
-        save, flushEmergency, sanitizeSave, compressString, decompressString, parseSafe, packSave,
+        save, flushImmediate, flushEmergency, sanitizeSave,
+        compressSavePayload: (obj) => (typeof taoBanSaveGonV117 === "function" ? taoBanSaveGonV117(sanitizeSave(obj)) : sanitizeSave(obj)),
+        expandSavePayload: (obj) => (typeof giaiNenBanSaveGonV117 === "function" ? giaiNenBanSaveGonV117(obj) : obj),
+        compressString, decompressString, parseSafe, packSave,
         inspectRawSave, pickNewerBetterRaw,
         writeDual, readKeySync, deleteKeyDual, idbGet, idbPut, idbPutBatch, idbDelete,
         readMetaIndex, updateSlotMeta, removeSlotMeta, getStorageStats,
@@ -17860,17 +18318,23 @@
     }
 
     let _henGioDebounceSave = null;
-    const SAVE_DEBOUNCE_MS = 300;
-    const MOC_LUU_KHAN_CAP = new Set(["an_tab", "thoat_trang", "thu_cong", "nhap_ma_save", "tao_game_moi"]);
+    const SAVE_DEBOUNCE_MS = 400;
+    const MOC_LUU_KHAN_CAP = new Set([
+      "an_tab", "thoat_trang", "thu_cong", "nhap_ma_save", "tao_game_moi",
+      "bat_quai", "ban_pokemon", "ban_nhanh_common", "gacha", "quay_gacha",
+      "thang_tran", "thua_tran", "ve_tram_hoi_suc", "thang_2v2", "thap_thang",
+      "mua_xe", "nang_cap_xe", "sua_xe", "nang_cap_nha", "chuyen_map",
+      "mua_pokemon", "tien_hoa", "thuc_tinh_toi_thuong", "no_trung"
+    ]);
 
     function autoSaveGame(lyDo) {
       if (!StorageManager.isBootReady() && lyDo !== "dong_bo_slot") return false;
-      // Thoát app / ẩn tab / lưu thủ công / nhập mã -> lưu ĐỒNG BỘ KHẨN CẤP ngay lập tức (0ms)
+      // Cột mốc quan trọng / thoát app / ẩn tab / lưu thủ công / nhập mã -> flushImmediate (0ms) ngay lập tức!
       if (lyDo && MOC_LUU_KHAN_CAP.has(lyDo)) {
         if (_henGioDebounceSave) { clearTimeout(_henGioDebounceSave); _henGioDebounceSave = null; }
         return thucThiGhiSaveNgay(lyDo, { emergency: lyDo === "an_tab" || lyDo === "thoat_trang" });
       }
-      // Lưu theo sự kiện (Event-Driven Auto-Save) với debounce 300ms chống ghi trùng lặp
+      // Hàng đợi gom thay đổi thông minh (Smart Debounced Write Queue 400ms chống ghi trùng lặp)
       if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0 && !(TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc)) {
         hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
       }
@@ -17891,6 +18355,7 @@
 
         if (!opts.silentUi && !opts.emergency) hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
         mocAutoSaveGanNhat = Date.now();
+        TRANG_THAI.saveVersion = Math.max(0, Math.floor(Number(TRANG_THAI.saveVersion) || 0)) + 1;
         const slot = TRANG_THAI.oLuuHienTai || 1;
         const payload = { ...taoDuLieuLuuHienTai(), oLuuHienTai: slot };
         const chuoiNen = StorageManager.packSave(payload);
@@ -17936,6 +18401,7 @@
       if (TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc) return false;
       if (!StorageManager.isBootReady()) return false;
       if (_henGioDebounceSave) { clearTimeout(_henGioDebounceSave); _henGioDebounceSave = null; }
+      TRANG_THAI.saveVersion = Math.max(0, Math.floor(Number(TRANG_THAI.saveVersion) || 0)) + 1;
       const slot = TRANG_THAI.oLuuHienTai || 1, kc = khoaSlot(slot), kb = kc + "_bak";
       const payload = { ...taoDuLieuLuuHienTai(), oLuuHienTai: slot };
       try {
@@ -17961,7 +18427,7 @@
     function apDungDuLieuLuuVaoGame(dl, slot) {
       try {
         if (!dl || typeof dl !== 'object') return false;
-      TRANG_THAI.oLuuHienTai = slot; TRANG_THAI.nhanVat = chuanHoaNhanVat(dl.nhanVat); TRANG_THAI.tuDo = chuanHoaTuDo(dl.tuDo);
+      TRANG_THAI.oLuuHienTai = slot; TRANG_THAI.saveVersion = Math.max(0, Math.floor(Number(dl.saveVersion) || 0)); TRANG_THAI.nhanVat = chuanHoaNhanVat(dl.nhanVat); TRANG_THAI.tuDo = chuanHoaTuDo(dl.tuDo);
       const doiNap = Array.isArray(dl.doiHinh) ? [...dl.doiHinh] : [];
       const pcNap = Array.isArray(dl.pcStorage) ? [...dl.pcStorage] : [];
       let soDuChuyenPc = Number(dl._soQuaiChuyenPcCu || 0);
@@ -18066,41 +18532,52 @@
       return slug || "huan-luyen-vien";
     }
 
-    // V115: Mã hóa toàn bộ dữ liệu Save sang chuỗi Base64 an toàn tiếng Việt (tạo chuỗi dạng eyJ...)
+    // V115 + V117: Mã hóa gói Save tinh gọn (Slim Save Payload) sang chuỗi Base64 an toàn tiếng Việt (eyJ..., rút gọn >65% độ dài)
     function xuatMaSaveBackup(overridePayload = null) {
       const payload = overridePayload || layPayloadSaveDeXuatV114();
       if (!payload) throw new Error("Chưa có dữ liệu tiến trình để sao lưu!");
       const cleanData = StorageManager.sanitizeSave(payload);
-      const jsonStr = JSON.stringify(cleanData);
+      const slimData = taoBanSaveGonV117(cleanData);
+      const jsonStr = JSON.stringify(slimData);
       return btoa(unescape(encodeURIComponent(jsonStr)));
     }
 
-    // V114 + V115: Đóng gói file .json hoàn chỉnh kèm chữ ký kiểm tra toàn vẹn (checksum) và mã dự phòng Base64
+    // V114 + V117: Đóng gói file .json tinh gọn kèm chữ ký kiểm tra toàn vẹn (checksum) và mã dự phòng Base64
     function taoGoiFileSaveJsonV114(overridePayload = null) {
       const rawPayload = overridePayload || layPayloadSaveDeXuatV114();
       if (!rawPayload) throw new Error("Chưa có dữ liệu tiến trình để tải file!");
       const cleanData = StorageManager.sanitizeSave(rawPayload);
-      const dataStr = JSON.stringify(cleanData);
+      const slimData = taoBanSaveGonV117(cleanData);
+      const dataStr = JSON.stringify(slimData);
       const checksum = tinhChecksumSave(dataStr);
-      const backupCode = xuatMaSaveBackup(cleanData);
+      const backupCode = btoa(unescape(encodeURIComponent(dataStr)));
       const tenHlv = (cleanData.nhanVat && cleanData.nhanVat.ten) || (AccountManager.getActiveAccount && AccountManager.getActiveAccount().trainerName) || "huan-luyen-vien";
       const fileName = `pokemon-3d-save-${chuanHoaTenFileHlvV114(tenHlv)}.json`;
       const wrapper = {
         format: "POKEMON_3D_SAVE_JSON_V1",
-        appVersion: "1.1.6",
+        appVersion: "1.1.7",
+        slimFormat: 1,
         exportedAt: Date.now(),
         trainerName: tenHlv,
         checksum: checksum,
         backupCode: backupCode,
-        saveData: cleanData
+        saveData: slimData
       };
       return { fileName, jsonText: JSON.stringify(wrapper, null, 2), wrapper };
     }
 
     function giaiMaSaveBackup(rawCode) {
-      const trimmed = String(rawCode || "").trim();
+      // V117: Tự động cắt khoảng trắng, dấu xuống dòng & ký tự ẩn (BOM / zero-width từ Zalo/Messenger) ở hai đầu
+      const trimmed = String(rawCode || "").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
       if (!trimmed) throw new Error("Mã Save đang trống!");
-      const compact = trimmed.replace(/\s+/g, "");
+      const compact = trimmed.replace(/[\s\u00A0]+/g, "");
+      const chuanHoaKetQua = (obj) => {
+        const expanded = giaiNenBanSaveGonV117(obj);
+        if (!expanded || typeof expanded !== "object") {
+          throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+        }
+        return expanded;
+      };
       // 1) Hỗ trợ tương thích ngược định dạng nén có checksum PKM2 / PKM1
       if (compact.startsWith("PKM2:")) {
         const parts = compact.split(":");
@@ -18108,8 +18585,7 @@
         const [, chk, b64] = parts;
         if (tinhChecksumSave(b64) !== chk) throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
         const parsed = StorageManager.parseSafe("PKZ1:" + b64);
-        if (!parsed || typeof parsed !== "object") throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
-        return parsed;
+        return chuanHoaKetQua(parsed);
       }
       if (compact.startsWith("PKM1:")) {
         const parts = compact.split(":");
@@ -18119,9 +18595,9 @@
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return chuanHoaKetQua(JSON.parse(new TextDecoder().decode(bytes)));
       }
-      // 2) Hỗ trợ file .json (gói chuẩn POKEMON_3D_SAVE_JSON_V1 có checksum hoặc JSON gốc)
+      // 2) Hỗ trợ file .json (gói chuẩn POKEMON_3D_SAVE_JSON_V1 cũ & mới có checksum, hoặc JSON gốc)
       if (trimmed.startsWith("{")) {
         let obj;
         try { obj = JSON.parse(trimmed); } catch (_) {
@@ -18135,24 +18611,24 @@
                 throw new Error("File Save (.json) đã bị chỉnh sửa hoặc hỏng dữ liệu (lỗi checksum), vui lòng kiểm tra lại!");
               }
             }
-            return obj.saveData;
+            return chuanHoaKetQua(obj.saveData);
           }
           if (typeof obj.backupCode === "string" && obj.backupCode.trim()) {
             return giaiMaSaveBackup(obj.backupCode);
           }
           throw new Error("File Save (.json) thiếu trường dữ liệu bắt buộc!");
         }
-        return obj;
+        return chuanHoaKetQua(obj);
       }
       // 3) Hỗ trợ định dạng cũ PKZ1: / QV\d+:
-      if (compact.startsWith("PKZ1:")) return StorageManager.parseSafe(compact);
+      if (compact.startsWith("PKZ1:")) return chuanHoaKetQua(StorageManager.parseSafe(compact));
       if (/^QV\d+:/.test(compact)) {
         const payload = compact.slice(compact.indexOf(":") + 1);
         const bin = atob(payload), bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return JSON.parse(new TextDecoder().decode(bytes));
+        return chuanHoaKetQua(JSON.parse(new TextDecoder().decode(bytes)));
       }
-      // 4) V115: Chuẩn Base64 tiếng Việt (eyJ... tạo từ btoa(unescape(encodeURIComponent(JSON.stringify(...)))))
+      // 4) V115 + V117: Chuẩn Base64 tiếng Việt gọn nhẹ (eyJ... tạo từ Slim Save Payload hoặc Legacy Save Payload)
       if (!/^[A-Za-z0-9+/=_-]+$/.test(compact)) {
         throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
       }
@@ -18168,10 +18644,7 @@
         decodedJsonStr = new TextDecoder().decode(bytes);
       }
       const parsedObj = JSON.parse(decodedJsonStr);
-      if (!parsedObj || typeof parsedObj !== "object") {
-        throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
-      }
-      return parsedObj;
+      return chuanHoaKetQua(parsedObj);
     }
 
     function maHoaChuoiLuu(obj) {
@@ -21165,6 +21638,7 @@
         hienThongBaoNoi("⏳ Đang kiểm tra dữ liệu lưu cũ, vui lòng đợi trong giây lát...");
         return false;
       }
+      TRANG_THAI.saveVersion = 0;
       TRANG_THAI.tuDo = taoTuDoMacDinh();
       TRANG_THAI.doiHinh = [taoQuai(idQuaiKhoiDau, CAN_BANG_GAME.CAP_KHOI_DAU)];
       TRANG_THAI.pcStorage = [];
@@ -26896,7 +27370,7 @@
           const barCtx = _activeSaveBarForFileV115 || { inputEl: null, statusEl: null };
           const reader = new FileReader();
           reader.onload = async () => {
-            const txt = String(reader.result || "");
+            const txt = String(reader.result || "").replace(/^\uFEFF/, "").trim();
             await window.khoiPhucTuDuLieuSaveV114(txt, "file", {
               inputEl: barCtx.inputEl,
               statusEl: barCtx.statusEl,
@@ -27048,8 +27522,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.1.6"></script>
-  <script src="./cloud-sync.js?v=1.1.6"></script>
-  <script src="./lan-multiplayer.js?v=1.1.6"></script>
+  <script src="./supabase-config.js?v=1.1.7"></script>
+  <script src="./cloud-sync.js?v=1.1.7"></script>
+  <script src="./lan-multiplayer.js?v=1.1.7"></script>
 </body>
 </html>

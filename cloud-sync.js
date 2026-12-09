@@ -32,7 +32,10 @@
     _inFlightSignInUid: null,
     authMessage: { text: "", tone: "" },
     pendingGuestLinkSnapshot: null, // Snapshot dữ liệu Guest cục bộ khi người chơi bấm Liên kết Gmail
-    pendingMergeCloudData: null
+    pendingMergeCloudData: null,
+    pendingConflictLocalBundle: null,
+    pendingConflictCloudBundle: null,
+    pendingConflictMeta: null
   };
 
   // ==================== TIỆN ÍCH AN TOÀN ====================
@@ -177,8 +180,31 @@
     return false;
   }
 
+  function formatPlayTimeShort(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    if (s < 60) return `${s} giây`;
+    const m = Math.floor(s / 60);
+    if (m < 60) return `${m} phút`;
+    const h = Math.floor(m / 60);
+    const remM = m % 60;
+    return remM > 0 ? `${h}g ${remM}p` : `${h} giờ`;
+  }
+
   function inspectBundleMetrics(bundle, fallbackUpdatedAtIso) {
-    const out = { hasSave: false, updatedAt: 0, score: 0, isBlank: true };
+    const out = {
+      hasSave: false,
+      updatedAt: 0,
+      saveVersion: 0,
+      level: 1,
+      totalPlayTime: 0,
+      gold: 0,
+      partyCount: 0,
+      pcCount: 0,
+      mapsUnlocked: 1,
+      trainerName: "Huấn luyện viên",
+      score: 0,
+      isBlank: true
+    };
     if (!bundle || typeof bundle !== "object") return out;
     const candidates = [];
     if (typeof bundle.autosave === "string" && bundle.autosave.length > 10) candidates.push(bundle.autosave);
@@ -187,21 +213,60 @@
         if (typeof bundle.slots[k] === "string" && bundle.slots[k].length > 10) candidates.push(bundle.slots[k]);
       });
     }
+    let bestInfo = null;
     for (let i = 0; i < candidates.length; i++) {
       const info = (typeof StorageManager !== "undefined" && typeof StorageManager.inspectRawSave === "function")
         ? StorageManager.inspectRawSave(candidates[i])
         : null;
       if (info) {
         out.hasSave = true;
-        if (info.updatedAt > out.updatedAt) out.updatedAt = info.updatedAt;
-        if (info.score > out.score) out.score = info.score;
         if (!info.isBlank) out.isBlank = false;
+        if (
+          !bestInfo ||
+          (!info.isBlank && bestInfo.isBlank) ||
+          (info.isBlank === bestInfo.isBlank && (
+            info.saveVersion > bestInfo.saveVersion ||
+            (info.saveVersion === bestInfo.saveVersion && info.updatedAt > bestInfo.updatedAt) ||
+            (info.saveVersion === bestInfo.saveVersion && info.updatedAt === bestInfo.updatedAt && info.score > bestInfo.score)
+          ))
+        ) {
+          bestInfo = info;
+        }
+      }
+    }
+    if (bestInfo) {
+      out.updatedAt = bestInfo.updatedAt || 0;
+      out.saveVersion = bestInfo.saveVersion || 0;
+      out.level = bestInfo.level || 1;
+      out.totalPlayTime = bestInfo.totalPlayTime || 0;
+      out.gold = bestInfo.gold || 0;
+      out.trainerName = bestInfo.trainerName || "Huấn luyện viên";
+      out.score = bestInfo.score || 0;
+      if (bestInfo.hl) {
+        out.partyCount = Array.isArray(bestInfo.hl.doiHinh) ? bestInfo.hl.doiHinh.length : 0;
+        out.pcCount = Array.isArray(bestInfo.hl.pcStorage) ? bestInfo.hl.pcStorage.length : 0;
+        out.mapsUnlocked = Math.max(1, Number(bestInfo.hl.unlockedMapCount) || (Array.isArray(bestInfo.hl.banDoDaMo) ? bestInfo.hl.banDoDaMo.length : 1));
       }
     }
     const expTs = Number(bundle.exportedAt) || 0;
     const isoTs = fallbackUpdatedAtIso ? (new Date(fallbackUpdatedAtIso).getTime() || 0) : 0;
     if (!out.updatedAt) out.updatedAt = Math.max(expTs, isoTs);
     return out;
+  }
+
+  // V117: Kiểm tra 2 bản lưu Đám mây và Trên Máy có thực sự khác biệt tiến độ/phiên bản không (tránh ghi đè âm thầm)
+  function hasSaveConflict(localM, cloudM) {
+    if (!localM || !cloudM) return false;
+    if (!localM.hasSave || !cloudM.hasSave) return false;
+    if (localM.isBlank || cloudM.isBlank) return false;
+    const sameCore =
+      localM.saveVersion === cloudM.saveVersion &&
+      localM.level === cloudM.level &&
+      localM.gold === cloudM.gold &&
+      localM.score === cloudM.score &&
+      Math.abs(localM.totalPlayTime - cloudM.totalPlayTime) < 15 &&
+      Math.abs(localM.updatedAt - cloudM.updatedAt) <= 5000;
+    return !sameCore;
   }
 
   function applyBundleToActiveNamespace(bundle) {
@@ -401,19 +466,19 @@
         return;
       }
 
-      // Trường hợp 2: Tài khoản Gmail ĐÃ TỪNG CHƠI trước đó -> so sánh updatedAt & tiến độ cục bộ vs Cloud!
+      // Trường hợp 2: Tài khoản Gmail ĐÃ TỪNG CHƠI trước đó -> so sánh saveVersion, level, totalPlayTime & updatedAt cục bộ vs Cloud!
       const localAfterHydrate = captureCurrentAccountBundle();
       const localM = inspectBundleMetrics(localAfterHydrate, null);
       const cloudM = inspectBundleMetrics(cloudData, data && data.updated_at);
 
       if (cloudHasSave) {
-        // Khi tự khôi phục phiên (reload), nếu bản cục bộ MỚI HƠN hoặc TIẾN ĐỘ CAO HƠN (vd: chơi offline/thoát gấp trước khi cloud kịp đẩy) -> giữ bản cục bộ & đẩy ngược lên Cloud!
-        const localIsStrictlyBetter = !opts.fromLogin && localM.hasSave && (
-          (!localM.isBlank && cloudM.isBlank && localM.score >= cloudM.score + 40) ||
-          (localM.updatedAt > cloudM.updatedAt + 1500 && !(localM.isBlank && !cloudM.isBlank)) ||
-          (Math.abs(localM.updatedAt - cloudM.updatedAt) <= 1500 && localM.score > cloudM.score + 20)
-        );
-        if (localIsStrictlyBetter) {
+        // V117: Bảo vệ chống ghi đè tiến độ cao bằng tiến độ thấp — nếu cả Đám mây và Máy đều có tiến độ thật và khác nhau, hiện hộp thoại để người chơi tự chọn!
+        if (hasSaveConflict(localM, cloudM)) {
+          openCloudConflictModal(user.email, localM, cloudM, localAfterHydrate, cloudData);
+          return;
+        }
+        // Không bao giờ để bản Đám mây trống Lv.1 đè lên bản cục bộ đã có tiến độ thực tế
+        if (localM.hasSave && !localM.isBlank && cloudM.isBlank) {
           await pushToCloudNow(localAfterHydrate);
           renderAllCloudUi();
           return;
@@ -706,20 +771,119 @@
     const modal = document.getElementById("modal-cloud-merge");
     const desc = document.getElementById("cloud-merge-desc");
     const btnCloud = document.getElementById("btn-cloud-merge-use-cloud");
+    const btnPush = document.getElementById("btn-cloud-merge-push");
     if (!modal || !desc) return;
 
-    if (cloudHasSave) {
+    const localM = inspectBundleMetrics(state.pendingGuestLinkSnapshot, null);
+    const cloudM = cloudHasSave ? inspectBundleMetrics(state.pendingMergeCloudData, null) : null;
+
+    if (cloudHasSave && cloudM) {
       desc.innerHTML =
         `Tài khoản <strong>${escHtml(email)}</strong> đã có sẵn dữ liệu trên Đám mây, đồng thời máy này cũng có dữ liệu <strong>Chơi Khách</strong>.<br><br>` +
-        `Bạn muốn <strong>gộp (ghi đè) dữ liệu Khách trên máy lên Gmail</strong> hay <strong>tải lại bản lưu Đám mây cũ của Gmail</strong>?`;
-      if (btnCloud) btnCloud.textContent = "📥 Khôi phục dữ liệu cũ của Gmail";
+        `• <strong>☁️ Đám mây:</strong> ${escHtml(cloudM.trainerName)} — <strong>Lv.${cloudM.level}</strong> • 🪙 ${cloudM.gold} • ⏱️ ${formatPlayTimeShort(cloudM.totalPlayTime)} • v${cloudM.saveVersion}<br>` +
+        `• <strong>📱 Trên máy:</strong> ${escHtml(localM.trainerName)} — <strong>Lv.${localM.level}</strong> • 🪙 ${localM.gold} • ⏱️ ${formatPlayTimeShort(localM.totalPlayTime)} • v${localM.saveVersion}<br><br>` +
+        `Vui lòng chọn bản lưu bạn muốn giữ lại:`;
+      if (btnPush) btnPush.textContent = `📱 Bản lưu Trên Máy (Lv.${localM.level}) → Gộp lên Gmail`;
+      if (btnCloud) btnCloud.textContent = `☁️ Bản lưu Đám mây (Lv.${cloudM.level})`;
     } else {
       desc.innerHTML =
-        `Máy này đang có tiến trình <strong>Chơi Khách cục bộ</strong>.<br><br>` +
+        `Máy này đang có tiến trình <strong>Chơi Khách cục bộ</strong> (${escHtml(localM.trainerName)} — <strong>Lv.${localM.level}</strong>, 🪙 ${localM.gold}).<br><br>` +
         `Bạn có muốn <strong>gộp toàn bộ dữ liệu cục bộ</strong> (3 ô Save, Pokémon, xe hơi, nhà riêng, vàng) lên tài khoản <strong>${escHtml(email)}</strong> ngay bây giờ không?`;
+      if (btnPush) btnPush.textContent = `📱 Gộp Bản lưu Trên Máy (Lv.${localM.level}) lên Gmail`;
       if (btnCloud) btnCloud.textContent = "✨ Không gộp (Bắt đầu mới trên Gmail)";
     }
     modal.classList.remove("an");
+  }
+
+  // ==================== V117: HỘP THOẠI GIẢI QUYẾT XUNG ĐỘT CLOUD VS MÁY (KHÔNG GHI ĐÈ ÂM THẦM) ====================
+  function openCloudConflictModal(email, localM, cloudM, localBundle, cloudBundle) {
+    ensureCloudModals();
+    const modal = document.getElementById("modal-cloud-conflict");
+    const desc = document.getElementById("cloud-conflict-desc");
+    const btnCloud = document.getElementById("btn-cloud-conflict-use-cloud");
+    const btnLocal = document.getElementById("btn-cloud-conflict-use-local");
+    if (!modal || !desc || !btnCloud || !btnLocal) return;
+
+    const lM = localM || inspectBundleMetrics(localBundle, null);
+    const cM = cloudM || inspectBundleMetrics(cloudBundle, null);
+    state.pendingConflictLocalBundle = localBundle || null;
+    state.pendingConflictCloudBundle = cloudBundle || null;
+    state.pendingConflictMeta = { email: email || (state.user && state.user.email) || "", localM: lM, cloudM: cM };
+
+    const cloudRank = cM.level * 100000 + cM.saveVersion * 1000 + cM.totalPlayTime + cM.score;
+    const localRank = lM.level * 100000 + lM.saveVersion * 1000 + lM.totalPlayTime + lM.score;
+    const cloudRec = cloudRank >= localRank;
+
+    desc.innerHTML =
+      `Phát hiện <strong>Bản lưu Đám mây</strong>${email ? ` (${escHtml(email)})` : ""} và <strong>Bản lưu Trên Máy</strong> có tiến độ hoặc phiên bản khác nhau.<br>` +
+      `Để tránh ghi đè mất tiến độ, hãy chọn bản lưu bạn muốn tiếp tục chơi:`;
+
+    btnCloud.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">
+        <strong style="font-size:13.5px;">☁️ Bản lưu Đám mây (Lv.${cM.level})</strong>
+        ${cloudRec ? '<span style="font-size:10px;font-weight:900;background:#059669;color:#fff;padding:2px 6px;border-radius:999px;">⭐ Tiến độ cao hơn</span>' : ""}
+      </div>
+      <div style="font-size:11px;opacity:0.92;margin-top:3px;text-align:left;line-height:1.35;">
+        👤 ${escHtml(cM.trainerName)} • 🪙 ${cM.gold} • ⏱️ ${formatPlayTimeShort(cM.totalPlayTime)} • v${cM.saveVersion} • ${formatSyncTime(cM.updatedAt)}
+      </div>
+    `;
+
+    btnLocal.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;">
+        <strong style="font-size:13.5px;">📱 Bản lưu Trên Máy (Lv.${lM.level})</strong>
+        ${!cloudRec ? '<span style="font-size:10px;font-weight:900;background:#059669;color:#fff;padding:2px 6px;border-radius:999px;">⭐ Tiến độ cao hơn</span>' : ""}
+      </div>
+      <div style="font-size:11px;opacity:0.92;margin-top:3px;text-align:left;line-height:1.35;">
+        👤 ${escHtml(lM.trainerName)} • 🪙 ${lM.gold} • ⏱️ ${formatPlayTimeShort(lM.totalPlayTime)} • v${lM.saveVersion} • ${formatSyncTime(lM.updatedAt)}
+      </div>
+    `;
+
+    if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
+    modal.classList.remove("an");
+  }
+
+  async function resolveCloudConflict(choice) {
+    const modal = document.getElementById("modal-cloud-conflict");
+    if (modal) modal.classList.add("an");
+
+    const localBundle = state.pendingConflictLocalBundle;
+    const cloudBundle = state.pendingConflictCloudBundle;
+    const meta = state.pendingConflictMeta || {};
+    state.pendingConflictLocalBundle = null;
+    state.pendingConflictCloudBundle = null;
+    state.pendingConflictMeta = null;
+
+    if (choice === "cloud" && cloudBundle) {
+      applyBundleToActiveNamespace(cloudBundle);
+      state.syncStatus = "synced";
+      state.lastSyncedAt = Date.now();
+      renderAllCloudUi();
+      safeSfx("len_cap");
+      const lv = (meta.cloudM && meta.cloudM.level) || 1;
+      safeToast(`☁️ Đã nạp Bản lưu Đám mây (Lv.${lv}) thành công!`);
+      if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.doiHinh.length > 0 && typeof chuyenMan === "function") {
+        if (TRANG_THAI.manHienTai !== "ban_do") chuyenMan("ban_do");
+        else if (typeof batVongLap3D === "function") batVongLap3D();
+      }
+      return "cloud";
+    }
+
+    if (localBundle) {
+      applyBundleToActiveNamespace(localBundle);
+      if (state.client && state.user) {
+        await pushToCloudNow(localBundle);
+      }
+      renderAllCloudUi();
+      safeSfx("len_cap");
+      const lv = (meta.localM && meta.localM.level) || 1;
+      safeToast(`📱 Đã giữ Bản lưu Trên Máy (Lv.${lv}) & đồng bộ an toàn!`);
+      if (typeof TRANG_THAI !== "undefined" && TRANG_THAI.doiHinh.length > 0 && typeof chuyenMan === "function") {
+        if (TRANG_THAI.manHienTai !== "ban_do") chuyenMan("ban_do");
+        else if (typeof batVongLap3D === "function") batVongLap3D();
+      }
+      return "local";
+    }
+    return null;
   }
 
   async function resolveGuestMerge(mergeLocalToGmail) {
@@ -1105,11 +1269,26 @@
             </div>
           </div>
         </div>
+        <div id="modal-cloud-conflict" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Chọn bản lưu Đám mây hay Trên Máy">
+          <div class="hop-modal">
+            <div class="thanh-keo-modal"></div>
+            <h2 style="color:#fde047;margin-bottom:8px;font-size:17px;">⚖️ Chọn Bản Lưu Muốn Giữ Lại</h2>
+            <div id="cloud-conflict-desc" style="font-size:12.5px;color:#e2e8f0;line-height:1.5;margin-bottom:12px;"></div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <button type="button" id="btn-cloud-conflict-use-cloud" class="cloud-btn primary" style="display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;text-align:left;"></button>
+              <button type="button" id="btn-cloud-conflict-use-local" class="cloud-btn success" style="display:flex;flex-direction:column;align-items:flex-start;padding:10px 12px;text-align:left;"></button>
+            </div>
+          </div>
+        </div>
       `);
       const bPush = document.getElementById("btn-cloud-merge-push");
       const bCloud = document.getElementById("btn-cloud-merge-use-cloud");
+      const bConfCloud = document.getElementById("btn-cloud-conflict-use-cloud");
+      const bConfLocal = document.getElementById("btn-cloud-conflict-use-local");
       if (bPush) bPush.onclick = () => { safeSfx("bam_nut"); resolveGuestMerge(true); };
       if (bCloud) bCloud.onclick = () => { safeSfx("bam_nut"); resolveGuestMerge(false); };
+      if (bConfCloud) bConfCloud.onclick = () => { safeSfx("bam_nut"); resolveCloudConflict("cloud"); };
+      if (bConfLocal) bConfLocal.onclick = () => { safeSfx("bam_nut"); resolveCloudConflict("local"); };
     }
   }
 
@@ -1262,7 +1441,11 @@
     closeAuthModal: closeCloudAuthModal,
     renderAll: renderAllCloudUi,
     captureCurrentAccountBundle,
-    applyBundleToActiveNamespace
+    applyBundleToActiveNamespace,
+    inspectBundleMetrics,
+    hasSaveConflict,
+    openConflictModal: openCloudConflictModal,
+    resolveConflict: resolveCloudConflict
   };
 
   if (document.readyState === "loading") {
