@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pokemon-3d-v1.2.7';
+const CACHE_NAME = 'pokemon-3d-v1.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',

@@ -5014,6 +5014,53 @@
     .cloud-status-pill {
       display: none !important;
     }
+    /* === V130: GLASSMORPHISM HUD HIỆN ĐẠI + HIT-FLASH TRẮNG & RUNG CAMERA CHIẾN ĐẤU 150MS === */
+    .ten-ban-do-hud,
+    .thanh-trang-thai-3d,
+    .the-theo-doi-nv,
+    .badge-do-ben-xe,
+    .hud-tien-do-cau-bien-v111,
+    .thanh-phim-tat-pc-v119 {
+      background: rgba(15, 23, 42, 0.56) !important;
+      backdrop-filter: blur(10px) saturate(135%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(135%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.20) !important;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    }
+    .khung-minimap {
+      background: rgba(15, 23, 42, 0.52) !important;
+      backdrop-filter: blur(10px) saturate(130%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.24) !important;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    }
+    .nut-nho-3d,
+    .nut-tuong-tac,
+    .nut-hanh-dong-phai {
+      backdrop-filter: blur(10px) !important;
+      -webkit-backdrop-filter: blur(10px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+    }
+    @keyframes nhayTrangTrungDonV130 {
+      0% { filter: brightness(1) contrast(1); }
+      28% { filter: brightness(4.2) contrast(1.15) drop-shadow(0 0 18px rgba(255, 255, 255, 0.95)); transform: scale(1.06); }
+      62% { filter: brightness(2.6) contrast(1.1) drop-shadow(0 0 10px rgba(255, 255, 255, 0.7)); }
+      100% { filter: brightness(1) contrast(1); transform: scale(1); }
+    }
+    .nhay-trang-trung-don-v130 {
+      animation: nhayTrangTrungDonV130 160ms ease-out !important;
+    }
+    @keyframes rungCamV130 {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-7px, 4px, 0); }
+      45% { transform: translate3d(7px, -5px, 0); }
+      70% { transform: translate3d(-5px, -3px, 0); }
+      88% { transform: translate3d(4px, 3px, 0); }
+    }
+    .rung-cam-v130 {
+      animation: rungCamV130 150ms cubic-bezier(0.36, 0.07, 0.19, 0.97) !important;
+    }
     body.che-do-pc .hop-modal::-webkit-scrollbar,
     body.che-do-pc .ds-kho-pc-cuon::-webkit-scrollbar,
     body.che-do-pc .gacha-grid-v92::-webkit-scrollbar {
@@ -10882,34 +10929,41 @@
       }
 
       elBocDanh.classList.add(nguoiChoiLaBenDanh ? "tung-tam-xa-len" : "tung-tam-xa-xuong");
+      // V130: Chiêu tầm xa / nguyên tố đảm bảo 100% hệ Lửa / Nước / Cỏ / Điện / Thường đều có hiệu ứng đặc trưng sống động!
       if (idChieu === "tia_lua" || idChieu === "nem_da") {
+        if (idChieu === "tia_lua") batAnhSangCanh("anh-cam", 320);
         const dan = document.createElement("div");
         dan.className = "dan-chieu " + (nguoiChoiLaBenDanh ? "bay-len-phai" : "bay-xuong-trai");
         dan.innerHTML = taoSvgDanChieu(idChieu);
         sanKhau.appendChild(dan);
-        if (idChieu === "tia_lua") banHatCanvas("lua", tx, ty, 22, { swirl: 0.12 });
-        await choNhanh(340); dan.remove(); return;
+        if (idChieu === "tia_lua") {
+          banHatCanvas("lua", tx, ty, 26, { swirl: 0.16, vyBias: -1.4 });
+          banHatCanvas("song_xung_kich", tx, ty, 1, { mau: "#fb923c" });
+        }
+        await choNhanh(320); dan.remove(); return;
       }
       if (idChieu === "ban_nuoc") {
         const tia = document.createElement("div");
         tia.className = "tia-nuoc-thang " + (nguoiChoiLaBenDanh ? "bay-len-phai" : "bay-xuong-trai");
         tia.innerHTML = `<svg viewBox="0 0 160 50"><path d="M6 25 Q60 6 146 25 Q60 44 6 25 Z" fill="#38bdf8"/><path d="M18 25 Q68 15 138 25 Q68 35 18 25 Z" fill="#e0f2fe"/></svg>`;
         sanKhau.appendChild(tia);
-        banHatCanvas("bot_nuoc", tx, ty, 20);
+        banHatCanvas("nuoc", tx, ty, 22);
+        banHatCanvas("bot_nuoc", tx, ty, 24);
+        banHatCanvas("song_xung_kich", tx, ty, 1, { mau: "#38bdf8" });
         await choNhanh(320); tia.remove(); return;
       }
-      if (idChieu === "song_than" || idChieu === "dai_hong_thuy_than_thanh" || idChieu === "song_than_thuy_vuong" || idChieu === "cuong_phong_hoang_kim") {
+      if (idChieu === "song_than" || idChieu === "dai_hong_thuy_than_thanh" || idChieu === "song_than_thuy_vuong" || idChieu === "cuong_phong_hoang_kim" || (he === "nuoc" && !CHIEU_CAN_CHIEN.includes(idChieu))) {
         const song = document.createElement("div");
         song.className = "song-than-cuon " + (nguoiChoiLaBenDanh ? "cuon-len" : "cuon-xuong");
         song.innerHTML = `<svg viewBox="0 0 220 140"><path d="M10 130 Q30 30 115 24 Q170 20 185 52 Q152 46 138 72 Q178 72 210 130 Z" fill="#0284c7" stroke="#0369a1" stroke-width="5"/><path d="M88 30 Q145 20 176 46 Q142 36 122 54 Q108 38 88 30 Z" fill="#e0f2fe"/></svg>`;
         sanKhau.appendChild(song);
-        banHatCanvas("nuoc", tx, ty, 22);
-        banHatCanvas("bot_nuoc", tx, ty, 20);
+        banHatCanvas("nuoc", tx, ty, 24);
+        banHatCanvas("bot_nuoc", tx, ty, 22);
         banHatCanvas("song_xung_kich", tx, ty, 2, { mau: "#38bdf8" });
-        await choNhanh(360); setTimeout(function () { song.remove(); }, thoiGianTheoTocDo(240)); return;
+        await choNhanh(340); setTimeout(function () { song.remove(); }, thoiGianTheoTocDo(240)); return;
       }
-      if (idChieu === "bao_lua" || idChieu === "hoa_nguc_boc_phat" || idChieu === "vu_canh_lua" || idChieu === "nhat_quang_ho") {
-        batAnhSangCanh("anh-cam", 520);
+      if (idChieu === "bao_lua" || idChieu === "hoa_nguc_boc_phat" || idChieu === "vu_canh_lua" || idChieu === "nhat_quang_ho" || (he === "lua" && !CHIEU_CAN_CHIEN.includes(idChieu))) {
+        batAnhSangCanh("anh-cam", 480);
         const cot = document.createElement("div");
         cot.className = "cot-lua-xoay";
         cot.innerHTML = `<svg viewBox="0 0 150 190"><path d="M75 8 C118 42 138 92 122 146 C108 182 42 182 28 146 C12 92 32 42 75 8 Z" fill="#ea580c" opacity="0.92"/><path d="M75 34 C104 66 116 106 104 146 C94 172 56 172 46 146 C34 106 46 66 75 34 Z" fill="#f97316"/><path d="M75 68 C94 94 98 124 88 150 C80 166 70 166 62 150 C52 124 56 94 75 68 Z" fill="#fde047"/></svg>`;
@@ -11007,6 +11061,23 @@
     function chayHieuUngTrungDon(idChieu, he, sanMucTieu, heSoKhacHe, laChiMang) {
       dichParallaxNenKhiDanh(sanMucTieu === elSanDoiThu ? -1 : 1);
       if (dangGiamChuyenDong()) return;
+      // V130: Nháy trắng mô hình mục tiêu (160ms) + Rung camera chiến đấu (150ms) khi đòn SM cao / Siêu hiệu quả / Chí mạng
+      const bocMucTieuV130 = sanMucTieu && sanMucTieu.querySelector(".khung-emoji, .boc-hinh-quai, svg");
+      if (bocMucTieuV130) {
+        bocMucTieuV130.classList.remove("nhay-trang-trung-don-v130");
+        void bocMucTieuV130.offsetWidth;
+        bocMucTieuV130.classList.add("nhay-trang-trung-don-v130");
+        setTimeout(() => bocMucTieuV130.classList.remove("nhay-trang-trung-don-v130"), 175);
+      }
+      const chieuV130 = DU_LIEU_CHIEU[idChieu] || { sucManh: 40 };
+      const rungManhV130 = (chieuV130.sucManh || 0) >= 65 || heSoKhacHe >= 1.5 || laChiMang;
+      const sanCamV130 = _elSanKhauCamV99() || elCanhChienDau;
+      if (rungManhV130 && sanCamV130 && (typeof CAI_DAT === "undefined" || !CAI_DAT.tatRungManHinh)) {
+        sanCamV130.classList.remove("rung-cam-v130");
+        void sanCamV130.offsetWidth;
+        sanCamV130.classList.add("rung-cam-v130");
+        setTimeout(() => sanCamV130.classList.remove("rung-cam-v130"), 165);
+      }
       if (idChieu === "can") {
         const ham = document.createElement("div");
         ham.className = "ham-rang-can";
@@ -12652,12 +12723,17 @@
       return Math.max(0, hVal * phang + vienCao);
     }
 
-    // ===== V13: TOON 3 BẬC, VIỀN ĐEN VỎ NGƯỢC, TEXTURE MẶT CANVAS, SHADER BẦU TRỜI & NƯỚC =====
+    // ===== V13 + V130: CEL-SHADING 4 BẬC MƯỢT ANIME, VIỀN ĐEN VỎ NGƯỢC, SHADER BẦU TRỜI & NƯỚC =====
     let TOON_GRADIENT_TEX = null;
     function layToonGradientMap() {
       if (TOON_GRADIENT_TEX || typeof THREE === "undefined") return TOON_GRADIENT_TEX;
-      const data = new Uint8Array([78, 78, 78, 255, 162, 162, 162, 255, 236, 236, 236, 255]);
-      const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
+      const data = new Uint8Array([
+        92, 92, 92, 255,
+        148, 148, 148, 255,
+        206, 206, 206, 255,
+        250, 250, 250, 255
+      ]);
+      const tex = new THREE.DataTexture(data, 4, 1, THREE.RGBAFormat);
       tex.minFilter = THREE.NearestFilter; tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
       TOON_GRADIENT_TEX = tex; return tex;
     }
@@ -13296,6 +13372,22 @@
         vongShiny.rotation.x = -Math.PI / 2; vongShiny.position.y = 0.06;
         nhom.add(vongShiny);
       }
+      // V130: Vòng hào quang nguyên tố tinh tế quanh Pokémon đồng hành (Lửa/Nước/Cỏ/Điện/Đất/Thường)
+      const heDongHanhV130 = (dl && dl.he) || "thuong";
+      const mauAuraHeV130 = heDongHanhV130 === "lua" ? 0xfb923c
+        : heDongHanhV130 === "nuoc" ? 0x38bdf8
+        : heDongHanhV130 === "co" ? 0x4ade80
+        : heDongHanhV130 === "dien" ? 0xfde047
+        : heDongHanhV130 === "dat" ? 0xd97706
+        : 0xe2e8f0;
+      const vongNguyenToV130 = new THREE.Mesh(
+        new THREE.RingGeometry(0.46 * ty, 0.62 * ty, 22),
+        new THREE.MeshBasicMaterial({ color: mauAuraHeV130, side: THREE.DoubleSide, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      vongNguyenToV130.rotation.x = -Math.PI / 2;
+      vongNguyenToV130.position.y = 0.05;
+      nhom.add(vongNguyenToV130);
+      nhom.userData = { he: heDongHanhV130, mauAura: mauAuraHeV130, vongAura: vongNguyenToV130 };
       TG3D.duoiQuaiDiTheo = duoiG; TG3D.canhQuaiTrai = laCoCanh ? canhT : null; TG3D.canhQuaiPhai = laCoCanh ? canhP : null;
       return nhom;
     }
@@ -14008,7 +14100,7 @@
         renderer.shadowMap.enabled = batBong;
         renderer.shadowMap.autoUpdate = false;
         if (batBong) {
-          renderer.shadowMap.type = laUltra ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           renderer.shadowMap.needsUpdate = true;
         }
         // V120: Bảo vệ ổn định WebGL — tự tạm dừng khi GPU ngắt ngữ cảnh và tự khôi phục cảnh 3D mượt mà!
@@ -14025,23 +14117,29 @@
         }, false);
         elKhung3D.innerHTML = ""; elKhung3D.appendChild(renderer.domElement);
 
-        // Ánh sáng tối ưu theo 4 mức đồ họa (Low / Medium / High / Ultra) + AmbientLight chống tối đen mặt khuất núi xa
-        const anhSangMoiTruong = new THREE.AmbientLight(0xdbeafe, 0.48);
-        const anhSangTroi = new THREE.HemisphereLight(0x93c5fd, 0x7c8a6b, laUltra ? 0.92 : 0.85);
-        const anhSangMatTroi = new THREE.DirectionalLight(0xffe4b5, laUltra ? 1.42 : 1.35); anhSangMatTroi.position.set(26, 14.5, 18);
+        // V130: Hệ thống 3 lớp ánh sáng ấm áp có chiều sâu (Hemisphere #fff7ed/#4d7c0f + Directional PCFSoftShadowMap + Rim Light + Đèn lồng đêm)
+        const anhSangMoiTruong = new THREE.AmbientLight(0xdbeafe, 0.42);
+        const anhSangTroi = new THREE.HemisphereLight(0xfff7ed, 0x4d7c0f, laUltra ? 1.0 : 0.92);
+        const anhSangMatTroi = new THREE.DirectionalLight(0xffe4b5, laUltra ? 1.44 : 1.36); anhSangMatTroi.position.set(26, 16.5, 18);
         let anhSangVien = null;
         if (laCaoTroLen) {
-          anhSangVien = new THREE.DirectionalLight(0x7dd3fc, laUltra ? 0.36 : 0.28);
+          anhSangVien = new THREE.DirectionalLight(0x7dd3fc, laUltra ? 0.38 : 0.30);
           anhSangVien.position.set(-18, 14, -18);
           scene.add(anhSangVien);
         }
+        // 1 PointLight vàng ấm tái sử dụng (chỉ bật chiều tối/đêm ở khu đèn đường, 0 draw calls!)
+        const denDemPointLight = new THREE.PointLight(0xffb74d, 0, 26, 1.4);
+        denDemPointLight.position.set(0, 4.5, 16);
+        scene.add(denDemPointLight);
+        TG3D.denDemPointLight = denDemPointLight;
         TG3D.anhSangVien = anhSangVien;
         TG3D.anhSangMoiTruong = anhSangMoiTruong;
         if (batBong) {
           const shadowRes = laUltra ? 1024 : 512;
           anhSangMatTroi.castShadow = true;
           anhSangMatTroi.shadow.mapSize.set(shadowRes, shadowRes);
-          anhSangMatTroi.shadow.bias = laUltra ? -0.0005 : -0.0008;
+          anhSangMatTroi.shadow.bias = -0.0005;
+          anhSangMatTroi.shadow.normalBias = 0.02;
           anhSangMatTroi.shadow.camera.near = 2; anhSangMatTroi.shadow.camera.far = laUltra ? 95 : 75;
           const b = laUltra ? 36 : 26; anhSangMatTroi.shadow.camera.left = -b; anhSangMatTroi.shadow.camera.right = b; anhSangMatTroi.shadow.camera.top = b; anhSangMatTroi.shadow.camera.bottom = -b;
         }
@@ -15990,18 +16088,19 @@
         hienThongBaoNoi("🧭 Đã đưa nhân vật về điểm xuất hiện an toàn trước PokéCenter!");
       }
       TG3D.viTriQuaiDiTheo = { x: TRANG_THAI.viTri3D.x, z: TRANG_THAI.viTri3D.z + 2.0 };
-      // Hiệu ứng thời tiết 3D theo từng màn (V100: giữ tổng hạt Mobile <= 150, PC <= 300)
-      if (bd.thoiTiet && bd.thoiTiet !== "nang" && q !== "thap" && !dangGiamChuyenDong() && (typeof CAI_DAT === "undefined" || CAI_DAT.hieuUngHat)) {
-        const slHat = q === "cao" ? (laThietBiDiDong() ? 90 : 160) : (laThietBiDiDong() ? 60 : 100), posArr = new Float32Array(slHat * 3);
+      // V130: Lớp hạt thời tiết động toàn bản đồ (Mưa rơi xiên + gợn nước / Lá bay ngày nắng / Đom đóm ban đêm / Sương mờ) — 1 Points duy nhất!
+      if (q !== "thap" && !dangGiamChuyenDong() && (typeof CAI_DAT === "undefined" || CAI_DAT.hieuUngHat)) {
+        const slHat = q === "cao" || q === "sieu_cao" ? (laThietBiDiDong() ? 90 : 160) : (laThietBiDiDong() ? 56 : 96), posArr = new Float32Array(slHat * 3);
         for (let i = 0; i < slHat; i++) {
           posArr[i * 3] = (Math.random() - 0.5) * 56;
-          posArr[i * 3 + 1] = Math.random() * 18 + 1;
+          posArr[i * 3 + 1] = Math.random() * 18 + 0.6;
           posArr[i * 3 + 2] = (Math.random() - 0.5) * 62;
         }
         const geoW = new THREE.BufferGeometry(); geoW.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
-        const mauW = bd.thoiTiet === "mua" ? 0x7dd3fc : bd.thoiTiet === "tuyet" ? 0xffffff : bd.thoiTiet === "bao_cat" ? 0xfde047 : bd.thoiTiet === "dung_nham" ? 0xf97316 : 0xfef08a;
-        const pts = new THREE.Points(geoW, new THREE.PointsMaterial({ color: mauW, size: bd.thoiTiet === "mua" ? 0.24 : 0.36, transparent: true, opacity: 0.78 }));
-        pts.userData = { loai: bd.thoiTiet };
+        const loaiInit = (bd.thoiTiet && bd.thoiTiet !== "nang") ? bd.thoiTiet : "nang_gat";
+        const mauW = loaiInit === "mua" ? 0x93c5fd : loaiInit === "tuyet" ? 0xffffff : loaiInit === "bao_cat" ? 0xfde047 : loaiInit === "dung_nham" ? 0xf97316 : 0xfef08a;
+        const pts = new THREE.Points(geoW, new THREE.PointsMaterial({ color: mauW, size: loaiInit === "mua" ? 0.26 : 0.34, transparent: true, opacity: 0.80, depthWrite: false }));
+        pts.userData = { loai: loaiInit, mapWeather: bd.thoiTiet || "nang", lastMode: "" };
         nhom.add(pts); TG3D.hatThoiTiet = pts;
       }
       // V116: Gom toàn bộ mesh tĩnh đặc trong bản đồ vào 1 Draw Call duy nhất (-600+ Draw Calls!)
@@ -16083,10 +16182,29 @@
         doDem = Math.max(0, (t - 0.35) / 0.65); cMT = 1.1 - t * 0.76; cT = 0.55 - t * 0.27;
       }
       if (uSky) { uSky.uTop.value.copy(T.outT); uSky.uMid.value.copy(T.outM); uSky.uBot.value.copy(T.outB); }
-      // Đồng bộ tuyệt đối màu sương mù & nền trời (scene.background) với chân trời để núi xa mờ dần tự nhiên, không bao giờ đen kịt
+      // V130: Sương mù chiều sâu FogExp2 theo tông màu đặc trưng từng Map (xanh ngọc Đồng Cỏ / cam ấm Núi Lửa / xanh sâu Bờ Biển) đồng bộ scene.background!
+      const fogToneMapV130 = bd.id === "dong_co" ? 0xc7f0e8
+        : bd.id === "nui_lua_ruc" ? 0xfdba74
+        : bd.id === "rung_suong" ? 0xb7eed9
+        : bd.id === "bo_ho" ? 0xbae6fd
+        : bd.id === "dinh_tuyet" ? 0xdbeafe
+        : bd.id === "sa_mac_lua" ? 0xfde68a
+        : bd.id === "dinh_may" ? 0xe9d5ff
+        : null;
+      if (fogToneMapV130 && doDem < 0.5) {
+        T.color.setHex(fogToneMapV130);
+        T.outB.lerp(T.color, (1 - doDem * 2) * 0.38);
+        if (uSky) uSky.uBot.value.copy(T.outB);
+      }
       TG3D.suongMu.color.copy(T.outB);
       if (TG3D.scene && TG3D.scene.background && TG3D.scene.background.copy) {
         TG3D.scene.background.copy(T.outB);
+      }
+      if (TG3D.denDemPointLight) {
+        TG3D.denDemPointLight.intensity = doDem > 0.15 ? (doDem * 1.85) : 0;
+        if (TRANG_THAI.viTri3D) {
+          TG3D.denDemPointLight.position.set(TRANG_THAI.viTri3D.x * 0.35, 4.8, Math.max(-18, Math.min(26, TRANG_THAI.viTri3D.z)));
+        }
       }
       const laManSuong = bd.thoiTiet === "suong_mu";
       if (TG3D.suongMu.density !== undefined) {
@@ -16968,6 +17086,34 @@
         TG3D.nhomQuaiDiTheo.position.set(TG3D.viTriQuaiDiTheo.x, yQ + buMatDat + Math.abs(Math.sin(TG3D.thoiGianChay * (dangDi ? 9.5 : 4))) * (dangDi ? 0.34 : 0.12), TG3D.viTriQuaiDiTheo.z);
         TG3D.nhomQuaiDiTheo.rotation.y = Math.atan2(pxF - TG3D.viTriQuaiDiTheo.x, pzF - TG3D.viTriQuaiDiTheo.z);
         if (TG3D.duoiQuaiDiTheo) TG3D.duoiQuaiDiTheo.rotation.y = Math.sin(TG3D.thoiGianChay * 10) * 0.45;
+        // V130: Hạt nguyên tố nhẹ quanh Pokémon đồng hành (Lửa/Nước/Cỏ/Điện — dùng chung Zero-GC Particle Pool!)
+        const udPetV130 = TG3D.nhomQuaiDiTheo.userData;
+        if (udPetV130 && udPetV130.vongAura) {
+          udPetV130.vongAura.rotation.z += dt * 1.4;
+          udPetV130.vongAura.material.opacity = 0.28 + Math.sin(TG3D.thoiGianChay * 3.6) * 0.14;
+        }
+        TG3D._demHatPetV130 = (TG3D._demHatPetV130 || 0) + dt;
+        if (udPetV130 && TG3D._demHatPetV130 >= 0.28 && TRANG_THAI.chatLuongDoHoa !== "thap" && typeof banHatXe3DV99 === "function") {
+          TG3D._demHatPetV130 = 0;
+          const hePet = udPetV130.he || "thuong";
+          const angP = Math.random() * Math.PI * 2;
+          const radP = 0.35 + Math.random() * 0.45;
+          banHatXe3DV99(
+            TG3D.viTriQuaiDiTheo.x + Math.cos(angP) * radP,
+            yQ + 0.45 + Math.random() * 0.55,
+            TG3D.viTriQuaiDiTheo.z + Math.sin(angP) * radP,
+            {
+              color: udPetV130.mauAura || 0xe2e8f0,
+              vx: Math.cos(angP) * (hePet === "dien" ? 1.4 : 0.35),
+              vy: hePet === "lua" ? 1.35 : (hePet === "co" ? 0.55 : 0.85),
+              vz: Math.sin(angP) * (hePet === "dien" ? 1.4 : 0.35),
+              scale0: 0.42,
+              scale1: hePet === "nuoc" ? 0.92 : 0.16,
+              life: hePet === "dien" ? 0.32 : 0.62,
+              gravity: hePet === "co" ? 0.4 : 0
+            }
+          );
+        }
         if (TG3D.canhQuaiTrai && TG3D.canhQuaiPhai) { const dap = Math.sin(TG3D.thoiGianChay * 14) * 0.55; TG3D.canhQuaiTrai.rotation.z = dap; TG3D.canhQuaiPhai.rotation.z = -dap; }
       }
 
@@ -17326,12 +17472,57 @@
         const tK = (TG3D.thoiGianChay * 0.7 + k.userData.pha) % 2.4; k.position.y = k.userData.yGoc + tK * 1.1; k.material.opacity = Math.max(0, 0.55 * (1 - tK / 2.4));
       }
       if (TG3D.hatThoiTiet && (typeof CAI_DAT === "undefined" || CAI_DAT.hieuUngHat)) {
-        const loai = TG3D.hatThoiTiet.userData.loai, pa = TG3D.hatThoiTiet.geometry.attributes.position.array;
+        const udW = TG3D.hatThoiTiet.userData || {};
+        const ttDongId = (typeof layThoiTietHienTai === "function" && layThoiTietHienTai().id) || "nang_gat";
+        const gioW = TRANG_THAI.batNgayDem ? (TRANG_THAI.gioTrongNgay || 12) : 12;
+        const laDemW = gioW >= 18.5 || gioW < 5.5;
+        const loai = (udW.mapWeather && udW.mapWeather !== "nang")
+          ? udW.mapWeather
+          : (ttDongId === "mua_rao" ? "mua" : (ttDongId === "suong_mu" ? "suong" : (laDemW ? "dom_dom" : "la_nang")));
+        if (udW.lastMode !== loai && TG3D.hatThoiTiet.material) {
+          udW.lastMode = loai;
+          const mW = TG3D.hatThoiTiet.material;
+          if (loai === "mua") { mW.color.setHex(0x93c5fd); mW.size = 0.25; mW.opacity = 0.85; }
+          else if (loai === "tuyet") { mW.color.setHex(0xffffff); mW.size = 0.34; mW.opacity = 0.86; }
+          else if (loai === "bao_cat") { mW.color.setHex(0xfde047); mW.size = 0.32; mW.opacity = 0.74; }
+          else if (loai === "dung_nham") { mW.color.setHex(0xf97316); mW.size = 0.34; mW.opacity = 0.86; }
+          else if (loai === "dom_dom") { mW.color.setHex(0xfef08a); mW.size = 0.44; mW.opacity = 0.92; }
+          else if (loai === "suong") { mW.color.setHex(0xe2e8f0); mW.size = 0.42; mW.opacity = 0.48; }
+          else { mW.color.setHex(0xf9a8d4); mW.size = 0.30; mW.opacity = 0.78; }
+        }
+        const pa = TG3D.hatThoiTiet.geometry.attributes.position.array;
+        let soGonMuaFrame = 0;
         for (let i = 0; i < pa.length; i += 3) {
-          if (loai === "mua") { pa[i + 1] -= dt * 16; if (pa[i + 1] < 0.2) pa[i + 1] = 18; }
-          else if (loai === "tuyet") { pa[i + 1] -= dt * 2.8; pa[i] += Math.sin(TG3D.thoiGianChay + i) * dt; if (pa[i + 1] < 0.2) pa[i + 1] = 18; }
-          else if (loai === "bao_cat") { pa[i] += dt * 11; if (pa[i] > 28) pa[i] = -28; }
-          else { pa[i + 1] += dt * 1.8; if (pa[i + 1] > 18) pa[i + 1] = 0.5; }
+          if (loai === "mua") {
+            // Mưa rơi xiên gió + sinh vòng gợn nước khi hạt mưa chạm đất gần người chơi!
+            pa[i] -= dt * 3.8;
+            pa[i + 1] -= dt * 17.5;
+            if (pa[i] < pxCull - 28) pa[i] = pxCull + 28;
+            if (pa[i + 1] < 0.22) {
+              if (soGonMuaFrame < 2 && typeof banGonSongXe3DV99 === "function" && Math.abs(pa[i] - pxCull) < 16 && Math.abs(pa[i + 2] - pzCull) < 16 && Math.random() < 0.14) {
+                soGonMuaFrame++;
+                banGonSongXe3DV99(pa[i], layDoCaoDiaHinh(pa[i], pa[i + 2]), pa[i + 2]);
+              }
+              pa[i] = pxCull + (Math.random() - 0.5) * 44;
+              pa[i + 1] = 14 + Math.random() * 6;
+              pa[i + 2] = pzCull + (Math.random() - 0.5) * 44;
+            }
+          } else if (loai === "tuyet") {
+            pa[i + 1] -= dt * 2.8; pa[i] += Math.sin(TG3D.thoiGianChay + i) * dt; if (pa[i + 1] < 0.2) pa[i + 1] = 18;
+          } else if (loai === "bao_cat") {
+            pa[i] += dt * 11; if (pa[i] > 28) pa[i] = -28;
+          } else if (loai === "dom_dom") {
+            pa[i] += Math.sin(TG3D.thoiGianChay * 1.3 + i) * dt * 0.7;
+            pa[i + 1] = 1.2 + Math.abs(Math.sin(TG3D.thoiGianChay * 0.9 + i * 0.5)) * 4.2;
+            pa[i + 2] += Math.cos(TG3D.thoiGianChay * 1.1 + i) * dt * 0.7;
+          } else if (loai === "la_nang" || loai === "suong") {
+            pa[i] += dt * (loai === "suong" ? 0.55 : 1.15);
+            pa[i + 1] -= dt * (loai === "suong" ? 0.12 : 0.48);
+            if (pa[i] > pxCull + 28) pa[i] = pxCull - 28;
+            if (pa[i + 1] < 0.35) { pa[i + 1] = 8.5 + Math.random() * 4; pa[i + 2] = pzCull + (Math.random() - 0.5) * 48; }
+          } else {
+            pa[i + 1] += dt * 1.8; if (pa[i + 1] > 18) pa[i + 1] = 0.5;
+          }
         }
         TG3D.hatThoiTiet.geometry.attributes.position.needsUpdate = true;
       }
@@ -17674,7 +17865,8 @@
             c._culledV100 = false;
             let rx = qCo === "thap" ? 0 : Math.sin(t + c.pha) * 0.18;
             let rz = qCo === "thap" ? 0 : Math.cos(t * 0.9 + c.pha) * 0.14;
-            if (d2 < 4.4) { const luc = (1 - d2 / 4.4) * 0.72; rx += dz * luc; rz -= dx * luc; }
+            const banKinhReCoV130 = (TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe) ? 10.5 : 4.4;
+            if (d2 < banKinhReCoV130) { const luc = (1 - d2 / banKinhReCoV130) * 0.78; rx += dz * luc; rz -= dx * luc; }
             dummy.position.set(c.x, c.y + 0.78 * cao, c.z); dummy.rotation.set(rx, c.pha, rz); dummy.scale.set(1, cao, 1); dummy.updateMatrix();
             TG3D.coCaoInstanced.setMatrixAt(i, dummy.matrix);
             coThayDoi = true;
@@ -25549,16 +25741,16 @@
       const halfWCar = carW * 0.5;
       const halfLCar = carL * 0.5;
 
-      // Vật liệu màu trơn sắc nét (MeshLambertMaterial, flatShading: false — chống sọc Z-fighting & tiết kiệm GPU)
-      const matBody = taoVatLieuLP(cauHinhXe.bodyColor, { flatShading: false });
-      const matTrim = taoVatLieuLP(cauHinhXe.trimColor, { flatShading: false });
-      const matFloor = taoVatLieuLP(cauHinhXe.floorColor, { flatShading: false });
-      const matSeat = taoVatLieuLP(cauHinhXe.seatColor, { flatShading: false });
-      const matSeatTrim = taoVatLieuLP(cauHinhXe.seatTrim, { flatShading: false });
-      const matDash = taoVatLieuLP(0x1e293b, { flatShading: false });
-      const matBanh = taoVatLieuLP(0x111827, { flatShading: false });
-      const matMam = taoVatLieuLP(cauHinhXe.rimColor, { flatShading: false });
-      const matNan = taoVatLieuLP(0xf8fafc, { flatShading: false });
+      // V130: Vật liệu Cel-Shading 4 bậc Anime nổi khối + viền sáng nhẹ cho thân xe 4 chỗ (chống phẳng & tiết kiệm GPU)
+      const matBody = taoVatLieuToon(cauHinhXe.bodyColor, { emissive: cauHinhXe.bodyColor, emissiveIntensity: 0.06 });
+      const matTrim = taoVatLieuToon(cauHinhXe.trimColor);
+      const matFloor = taoVatLieuToon(cauHinhXe.floorColor);
+      const matSeat = taoVatLieuToon(cauHinhXe.seatColor);
+      const matSeatTrim = taoVatLieuToon(cauHinhXe.seatTrim);
+      const matDash = taoVatLieuToon(0x1e293b);
+      const matBanh = taoVatLieuToon(0x111827);
+      const matMam = taoVatLieuToon(cauHinhXe.rimColor);
+      const matNan = taoVatLieuToon(0xf8fafc);
       const matKinh = new THREE.MeshLambertMaterial({
         color: 0xbae6fd,
         transparent: true,
@@ -25572,6 +25764,7 @@
       const wheelRx = halfWCar + 0.04;
       const wheelRz = halfLCar - 0.88;
       const wheelRearOffsets = [[-wheelRx, -wheelRz], [wheelRx, -wheelRz]];
+      const wheelAllOffsets = [[-wheelRx, wheelRz], [wheelRx, wheelRz], [-wheelRx, -wheelRz], [wheelRx, -wheelRz]];
 
       function them4Banh(rx, rz, rL, rR) {
         const dsBanh = [
@@ -25865,6 +26058,7 @@
         denHauMats: denHauMats,
         denHauGlows: denHauGlows,
         wheelRearOffsets: wheelRearOffsets,
+        wheelAllOffsets: wheelAllOffsets,
         exhaustOffsets: exhaustOffsets,
         hoodPos: hoodPos
       };
@@ -26104,8 +26298,8 @@
       p.boDemHat += dt;
       if (info.dangDi && vl.tocDoTruoc > 2.2 && p.boDemHat >= tanSuat) {
         p.boDemHat = 0;
-        // Bụi đất / Bọt sóng nước từ hai bánh sau
-        const wr = ud.wheelRearOffsets || [];
+        // V130: Bụi đất / Bọt sóng nước từ cả 4 bánh khi Tăng tốc (Shift) hoặc qua Cầu Vượt Biển, và 2 bánh sau khi chạy thường
+        const wr = (dangBoost || laMatNuoc) && ud.wheelAllOffsets ? ud.wheelAllOffsets : (ud.wheelRearOffsets || []);
         for (let wi = 0; wi < wr.length; wi++) {
           const wx = wr[wi][0], wz = wr[wi][1];
           const wPos = localToWorld(wx, 0.18, wz);
