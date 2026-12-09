@@ -14033,8 +14033,8 @@
         mergedGeo.computeBoundingSphere();
 
         const mergedMat = isBasic
-          ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
-          : new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+          ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide })
+          : new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide });
         const mergedMesh = new THREE.Mesh(mergedGeo, mergedMat);
         mergedMesh.receiveShadow = !isBasic;
         mergedMesh.castShadow = !isBasic && (TRANG_THAI.chatLuongDoHoa === "cao" || TRANG_THAI.chatLuongDoHoa === "sieu_cao");
@@ -14428,9 +14428,14 @@
           [-44, 32, 6.2], [48, 40, 7.5], [-54, 70, 8.2],
           [50, 78, 6.8], [-38, 102, 7.0], [42, 106, 7.8]
         ];
-        const instDaoCat = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.0, 1.45, 1.4, 8), taoVatLieuLP(0xfde68a), toaDoDaoBien.length);
-        const instDaoCo = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.0, 0), taoVatLieuLP(0x16a34a), toaDoDaoBien.length);
-        const instDaoDa = new THREE.InstancedMesh(new THREE.ConeGeometry(1.0, 2.3, 6), taoVatLieuLP(0x475569), toaDoDaoBien.length);
+        const geoDaoCat = new THREE.CylinderGeometry(1.0, 1.45, 1.4, 8); geoDaoCat.computeVertexNormals();
+        const geoDaoCo = new THREE.DodecahedronGeometry(1.0, 0); geoDaoCo.computeVertexNormals();
+        const geoDaoDa = taoGeoNuiTuNhienV120(6, 0x4a6b48, 0x6e7781, 0xe2e8f0);
+        const matDaoDa = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, flatShading: false, emissive: 0x4a6b48, emissiveIntensity: 0.14 });
+        const instDaoCat = new THREE.InstancedMesh(geoDaoCat, taoVatLieuLP(0xfde68a, { side: THREE.DoubleSide, flatShading: false }), toaDoDaoBien.length);
+        const instDaoCo = new THREE.InstancedMesh(geoDaoCo, taoVatLieuLP(0x22c55e, { side: THREE.DoubleSide, flatShading: false }), toaDoDaoBien.length);
+        const instDaoDa = new THREE.InstancedMesh(geoDaoDa, matDaoDa, toaDoDaoBien.length);
+        instDaoCat.frustumCulled = false; instDaoCo.frustumCulled = false; instDaoDa.frustumCulled = false;
         toaDoDaoBien.forEach(function (d, idx) {
           dCau.position.set(d[0], -1.85, chieuRa * d[1]);
           dCau.rotation.set(0, idx * 0.9, 0);
@@ -14442,7 +14447,7 @@
           dCau.updateMatrix();
           instDaoCo.setMatrixAt(idx, dCau.matrix);
           dCau.position.set(d[0] + (idx % 2 === 0 ? 4.2 : -4.2), -0.65, chieuRa * (d[1] + 5));
-          dCau.scale.set(d[2] * 0.48, d[2] * 0.78, d[2] * 0.44);
+          dCau.scale.set(d[2] * 0.48, d[2] * 1.8, d[2] * 0.44);
           dCau.updateMatrix();
           instDaoDa.setMatrixAt(idx, dCau.matrix);
         });
