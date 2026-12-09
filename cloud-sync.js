@@ -20,12 +20,16 @@
     user: null,          // { id, email }
     mode: "guest",       // "guest" | "authenticated"
     authTab: "gmail",    // "gmail" | "guest" (cho card màn Start)
+    authMethod: "password", // "password" | "otp"
+    passwordMode: "signin", // "signin" | "signup"
     step: "email",       // "email" | "otp"
     pendingEmail: "",
     resendRemaining: 0,
     resendTimer: null,
     syncStatus: "idle",  // "idle" | "syncing" | "synced" | "offline" | "error"
+    lastSyncError: "",
     lastSyncedAt: 0,
+    saveVersion: 1,
     saveDebounceTimer: null,
     isApplyingCloud: false,
     isBusy: false,
@@ -388,7 +392,7 @@
     renderAllCloudUi();
     try {
       const nowIso = new Date().toISOString();
-      const { error } = await state.client
+      const { data: upData, error } = await state.client
         .from(CLOUD_TABLE)
         .upsert(
           {
@@ -398,17 +402,198 @@
             updated_at: nowIso
           },
           { onConflict: "user_id" }
-        );
+        )
+        .select("save_version, updated_at")
+        .maybeSingle();
       if (error) throw error;
       state.syncStatus = "synced";
+      state.lastSyncError = "";
       state.lastSyncedAt = Date.now();
+      if (upData && upData.save_version) state.saveVersion = Number(upData.save_version) || state.saveVersion;
       renderAllCloudUi();
+      if (window.OnlineEcosystem && typeof window.OnlineEcosystem.onCloudSynced === "function") {
+        window.OnlineEcosystem.onCloudSynced(state.user, payload);
+      }
       return true;
     } catch (e) {
       console.warn("[CloudSync] Lỗi đồng bộ lên Supabase (giữ nguyên bản lưu cục bộ):", e);
       state.syncStatus = (typeof navigator !== "undefined" && !navigator.onLine) ? "offline" : "error";
+      state.lastSyncError = (e && e.message) ? String(e.message) : "Không thể kết nối máy chủ Cloud";
       renderAllCloudUi();
+      if (state.syncStatus === "error") {
+        safeToast("⚠️ Đồng bộ Đám mây tạm thời thất bại (tiến trình vẫn an toàn trên máy). Bạn có thể thử lại trong Hồ sơ Online.");
+      }
       return false;
+    }
+  }
+
+  async function pullFromCloudNow() {
+    if (!state.client || !state.user) return false;
+    try {
+      const { data, error } = await state.client
+        .from(CLOUD_TABLE)
+        .select("save_data, save_version, updated_at")
+        .eq("user_id", state.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (data && data.save_data && bundleHasProgress(data.save_data)) {
+        applyBundleToActiveNamespace(data.save_data);
+        state.saveVersion = Number(data.save_version) || state.saveVersion;
+        state.lastSyncedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
+        state.syncStatus = "synced";
+        state.lastSyncError = "";
+        renderAllCloudUi();
+        return true;
+      }
+      return false;
+    } catch (e) {
+      console.warn("[CloudSync] Lỗi tải lại bản lưu Cloud:", e);
+      return false;
+    }
+  }
+
+  async function createCloudBackup(reason = "manual") {
+    if (!state.client || !state.user) return { ok: false, error: "Chưa đăng nhập tài khoản." };
+    await pushToCloudNow();
+    try {
+      const { data, error } = await state.client.rpc("save_create_backup_snapshot", { p_reason: String(reason || "manual") });
+      if (error) throw error;
+      return { ok: true, id: data };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) ? e.message : "Chưa chạy SQL Phase 3 trên Supabase." };
+    }
+  }
+
+  async function listCloudBackups() {
+    if (!state.client || !state.user) return { ok: false, items: [], error: "Chưa đăng nhập tài khoản." };
+    try {
+      const { data, error } = await state.client
+        .from("player_save_backups")
+        .select("id, save_version, reason, created_at")
+        .eq("user_id", state.user.id)
+        .order("created_at", { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return { ok: true, items: data || [] };
+    } catch (e) {
+      return { ok: false, items: [], error: (e && e.message) ? e.message : "Bảng backup chưa sẵn sàng." };
+    }
+  }
+
+  async function restoreCloudBackup(backupId) {
+    if (!state.client || !state.user || !backupId) return { ok: false, error: "Thiếu thông tin bản sao lưu." };
+    try {
+      const { data, error } = await state.client
+        .from("player_save_backups")
+        .select("id, save_version, save_data")
+        .eq("id", backupId)
+        .eq("user_id", state.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data || !data.save_data) return { ok: false, error: "Không tìm thấy bản sao lưu này." };
+      applyBundleToActiveNamespace(data.save_data);
+      await pushToCloudNow(data.save_data);
+      return { ok: true, version: data.save_version };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) ? e.message : "Không thể khôi phục bản sao lưu." };
+    }
+  }
+
+  // ==================== ĐĂNG KÝ / ĐĂNG NHẬP EMAIL + MẬT KHẨU (SUPABASE AUTH) ====================
+  async function signUpWithPassword(rawEmail, rawPassword, rawDisplayName) {
+    if (state.isBusy) return;
+    const { email, ok } = validateEmail(rawEmail);
+    const pwd = String(rawPassword || "");
+    const displayName = String(rawDisplayName || "").trim().slice(0, 24);
+    if (!ok) {
+      setAuthMessage("❌ Vui lòng nhập địa chỉ Email hợp lệ.", "error");
+      safeSfx("bat_that_bai"); return;
+    }
+    if (pwd.length < 6) {
+      setAuthMessage("❌ Mật khẩu phải có ít nhất 6 ký tự (được mã hóa bảo mật trên máy chủ Supabase).", "error");
+      safeSfx("bat_that_bai"); return;
+    }
+    const client = initSupabaseClient();
+    if (!client) {
+      setAuthMessage("⚠️ Chưa cấu hình Supabase trong supabase-config.js.", "warn");
+      return;
+    }
+    state.isBusy = true;
+    setAuthMessage("🔐 Đang tạo tài khoản an toàn...", "");
+    renderAllCloudUi();
+    try {
+      const guestSnap = hasAnyLocalSaveData() ? captureCurrentAccountBundle() : null;
+      const { data, error } = await client.auth.signUp({
+        email,
+        password: pwd,
+        options: displayName ? { data: { display_name_hint: displayName } } : undefined
+      });
+      if (error) throw error;
+      if (data && data.session && data.user) {
+        state.pendingEmail = email;
+        safeSfx("len_cap");
+        setAuthMessage("✅ Đăng ký & đăng nhập thành công!", "ok");
+        await handleSignedInUser(data.user, {
+          fromLogin: true,
+          allowMergePrompt: Boolean(guestSnap),
+          guestBundleSnapshot: guestSnap
+        });
+      } else {
+        state.pendingEmail = email;
+        safeSfx("ting");
+        setAuthMessage(`📩 Đã tạo tài khoản ${email}! Vui lòng kiểm tra hộp thư xác nhận Email rồi bấm Đăng nhập.`, "ok");
+      }
+    } catch (e) {
+      const m = (e && e.message) ? e.message : "Không thể đăng ký tài khoản.";
+      setAuthMessage("❌ Lỗi đăng ký: " + m, "error");
+      safeSfx("bat_that_bai");
+    } finally {
+      state.isBusy = false;
+      renderAllCloudUi();
+    }
+  }
+
+  async function signInWithPassword(rawEmail, rawPassword) {
+    if (state.isBusy) return;
+    const { email, ok } = validateEmail(rawEmail);
+    const pwd = String(rawPassword || "");
+    if (!ok) {
+      setAuthMessage("❌ Vui lòng nhập địa chỉ Email hợp lệ.", "error");
+      safeSfx("bat_that_bai"); return;
+    }
+    if (pwd.length < 6) {
+      setAuthMessage("❌ Vui lòng nhập mật khẩu (tối thiểu 6 ký tự).", "error");
+      safeSfx("bat_that_bai"); return;
+    }
+    const client = initSupabaseClient();
+    if (!client) {
+      setAuthMessage("⚠️ Chưa cấu hình Supabase trong supabase-config.js.", "warn");
+      return;
+    }
+    state.isBusy = true;
+    setAuthMessage("🔐 Đang xác thực tài khoản...", "");
+    renderAllCloudUi();
+    try {
+      const guestSnap = hasAnyLocalSaveData() ? captureCurrentAccountBundle() : null;
+      const { data, error } = await client.auth.signInWithPassword({ email, password: pwd });
+      if (error) throw error;
+      if (data && data.user) {
+        state.pendingEmail = email;
+        safeSfx("len_cap");
+        setAuthMessage("✅ Đăng nhập thành công!", "ok");
+        await handleSignedInUser(data.user, {
+          fromLogin: true,
+          allowMergePrompt: Boolean(guestSnap),
+          guestBundleSnapshot: guestSnap
+        });
+      }
+    } catch (e) {
+      const m = (e && e.message) ? e.message : "Sai email hoặc mật khẩu.";
+      setAuthMessage("❌ Đăng nhập thất bại: " + m, "error");
+      safeSfx("bat_that_bai");
+    } finally {
+      state.isBusy = false;
+      renderAllCloudUi();
     }
   }
 
@@ -444,6 +629,9 @@
 
     renderAllCloudUi();
     closeCloudAuthModal();
+    if (window.OnlineEcosystem && typeof window.OnlineEcosystem.onAuthChanged === "function") {
+      try { window.OnlineEcosystem.onAuthChanged(state.user); } catch (_) {}
+    }
 
     try {
       const { data, error } = await state.client
@@ -757,6 +945,9 @@
       if (typeof chuyenMan === "function") chuyenMan("menu_chinh");
       if (typeof capNhatMenuChinh === "function") capNhatMenuChinh();
       if (typeof capNhatKhuTaiKhoanCaiDat === "function") capNhatKhuTaiKhoanCaiDat();
+      if (window.OnlineEcosystem && typeof window.OnlineEcosystem.onAuthChanged === "function") {
+        try { window.OnlineEcosystem.onAuthChanged(null); } catch (_) {}
+      }
       safeSfx("bam_nut");
       safeToast("🚪 Đã đăng xuất Gmail & dọn sạch phiên trên máy này!");
     } finally {
@@ -929,9 +1120,37 @@
     const msgObj = state.authMessage || { text: "", tone: "" };
     const msgCls = msgObj.text ? `cloud-msg ${msgObj.tone}` : "cloud-msg an";
     const msgHtml = `<div class="${msgCls}" data-cloud-msg="${scopeId}">${escHtml(msgObj.text)}</div>`;
+    const methodTabs = `
+      <div style="display:flex;gap:5px;margin-bottom:7px;">
+        <button type="button" class="cloud-btn compact ${state.authMethod === "password" ? "primary" : ""}" data-cloud-method="password" style="flex:1;font-size:11px;">🔐 Mật khẩu</button>
+        <button type="button" class="cloud-btn compact ${state.authMethod === "otp" ? "primary" : ""}" data-cloud-method="otp" style="flex:1;font-size:11px;">📩 Mã OTP Gmail</button>
+      </div>
+    `;
+    if (state.authMethod === "password") {
+      const isSignUp = state.passwordMode === "signup";
+      return `
+        <div class="cloud-form-box">
+          ${methodTabs}
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${isSignUp ? `<input type="text" maxlength="24" class="cloud-input" data-cloud-name-input="${scopeId}" placeholder="Tên hiển thị HLV (vd: AshVN)" aria-label="Tên hiển thị HLV" />` : ""}
+            <input type="email" inputmode="email" autocomplete="email" class="cloud-input"
+              data-cloud-email-input="${scopeId}" value="${escHtml(state.pendingEmail)}"
+              placeholder="Email tài khoản (vd: hlv@gmail.com)" aria-label="Email tài khoản" />
+            <input type="password" autocomplete="${isSignUp ? "new-password" : "current-password"}" minlength="6" class="cloud-input"
+              data-cloud-pwd-input="${scopeId}" placeholder="Mật khẩu (tối thiểu 6 ký tự)" aria-label="Mật khẩu" />
+            <div class="cloud-signed-actions">
+              <button type="button" class="cloud-btn ${isSignUp ? "success" : "primary"}" data-cloud-pwd-submit="${scopeId}" ${state.isBusy ? "disabled" : ""}>${isSignUp ? "✨ Tạo tài khoản" : "🔓 Đăng nhập"}</button>
+              <button type="button" class="cloud-btn" data-cloud-toggle-pwd-mode="${scopeId}" ${state.isBusy ? "disabled" : ""}>${isSignUp ? "Đã có TK? Đăng nhập" : "Chưa có TK? Đăng ký"}</button>
+            </div>
+          </div>
+          ${msgHtml}
+        </div>
+      `;
+    }
     if (state.step === "otp") {
       return `
         <div class="cloud-form-box">
+          ${methodTabs}
           <div class="cloud-otp-meta">
             <span>📩 Mã 6 số gửi tới <strong>${escHtml(state.pendingEmail)}</strong></span>
             <button type="button" class="cloud-link-btn" data-cloud-change-email="${scopeId}">✏️ Đổi Gmail</button>
@@ -948,6 +1167,7 @@
     }
     return `
       <div class="cloud-form-box">
+        ${methodTabs}
         <div class="cloud-input-row">
           <input type="email" inputmode="email" autocomplete="email" class="cloud-input"
             data-cloud-email-input="${scopeId}" value="${escHtml(state.pendingEmail)}"
@@ -998,6 +1218,42 @@
         renderStartCard();
         safeToast("👤 Đang dùng chế độ Chơi Khách (lưu cục bộ trên máy). Bạn có thể liên kết Gmail bất cứ lúc nào!");
       };
+    }
+
+    rootEl.querySelectorAll("[data-cloud-method]").forEach(btn => {
+      btn.onclick = () => {
+        safeSfx("bam_nut");
+        state.authMethod = btn.dataset.cloudMethod === "otp" ? "otp" : "password";
+        state.authMessage = { text: "", tone: "" };
+        renderAllCloudUi();
+      };
+    });
+
+    const btnTogglePwdMode = rootEl.querySelector("[data-cloud-toggle-pwd-mode]");
+    if (btnTogglePwdMode) {
+      btnTogglePwdMode.onclick = () => {
+        safeSfx("bam_nut");
+        state.passwordMode = state.passwordMode === "signup" ? "signin" : "signup";
+        state.authMessage = { text: "", tone: "" };
+        renderAllCloudUi();
+      };
+    }
+
+    const btnPwdSubmit = rootEl.querySelector("[data-cloud-pwd-submit]");
+    const inpPwd = rootEl.querySelector("[data-cloud-pwd-input]");
+    const inpName = rootEl.querySelector("[data-cloud-name-input]");
+    const inpEmailAny = rootEl.querySelector("[data-cloud-email-input]");
+    if (btnPwdSubmit && inpPwd && inpEmailAny) {
+      const doPwdAction = () => {
+        safeSfx("bam_nut");
+        if (state.passwordMode === "signup") {
+          signUpWithPassword(inpEmailAny.value, inpPwd.value, inpName ? inpName.value : "");
+        } else {
+          signInWithPassword(inpEmailAny.value, inpPwd.value);
+        }
+      };
+      btnPwdSubmit.onclick = doPwdAction;
+      inpPwd.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); doPwdAction(); } };
     }
 
     const btnSend = rootEl.querySelector("[data-cloud-send]");
@@ -1425,17 +1681,26 @@
     }
   }
 
-  // Expose public API
+    // Expose public API
   window.CloudSync = {
     state,
     CLOUD_TABLE,
     CLOUD_SAVE_DEBOUNCE_MS,
     OTP_RESEND_SECONDS,
     init: initCloudSync,
+    getClient: () => initSupabaseClient(),
+    getUser: () => state.user,
+    isAuthenticated: () => state.mode === "authenticated" && Boolean(state.user),
+    signUpWithPassword,
+    signInWithPassword,
     sendOtp,
     verifyOtp,
     signOut,
     pushToCloudNow,
+    pullFromCloudNow,
+    createCloudBackup,
+    listCloudBackups,
+    restoreCloudBackup,
     scheduleCloudSave,
     openAuthModal: openCloudAuthModal,
     closeAuthModal: closeCloudAuthModal,

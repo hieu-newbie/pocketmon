@@ -12,8 +12,9 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.3.0" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.3.0" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.4.0" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.4.0" />
+  <link rel="stylesheet" href="./online-ecosystem.css?v=1.4.0" />
   <style>
     :root {
       --rpg-bg: #0b1120;
@@ -5192,7 +5193,7 @@
           <span>Giới thiệu</span>
         </button>
       </div>
-      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.3.0 (6 Màn • PC &amp; Mobile) • Bản phi thương mại</div>
+      <div id="nhan-phien-ban-menu" class="phien-ban-menu" style="cursor:pointer;">Phiên bản 1.4.0 (6 Màn • Online &amp; Offline) • Bản phi thương mại</div>
     </section>
 
     <!-- MÀN TẠO / TÙY CHỈNH NHÂN VẬT NAM HOẶC NỮ -->
@@ -5611,6 +5612,13 @@
       <div id="cloud-drawer-bar" class="cloud-drawer-bar"></div>
       <div class="ds-nut-drawer">
         <button type="button" id="nut-dong-menu" class="nut-menu-svg noi-bat"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg><span>Tiếp tục hành trình</span></button>
+
+        <div class="nhom-drawer-v120">
+          <div class="tieu-de-nhom-drawer-v120">🌐 Hệ sinh thái Online</div>
+          <div class="luoi-nut-drawer-v120">
+            <button type="button" id="nut-mo-online-hub-drawer" class="nut-drawer-rpg-v120 accent-sky full-row"><span class="ic-dr">🌐</span><span>Trung Tâm Online (PvP • Trao đổi • BXH • Sự kiện)</span></button>
+          </div>
+        </div>
 
         <div class="nhom-drawer-v120">
           <div class="tieu-de-nhom-drawer-v120">⚔️ Chiến đấu &amp; Khám phá</div>
@@ -6156,7 +6164,7 @@
       <button type="button" class="nut-x-modal" data-dong-modal="modal-gioi-thieu" aria-label="Đóng">✕</button>
       <h2>Giới thiệu</h2>
       <div style="font-size:20px;font-weight:900;color:#fde047;">QUÁI VẬT THẾ GIỚI</div>
-      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 1.3.0 • 6 Màn 3D • 68 Loài Quái • 78 Chiêu Thức</div>
+      <div id="nhan-phien-ban-gt" style="font-size:12px;color:#93c5fd;font-weight:800;cursor:pointer;">Phiên bản 1.4.0 • 6 Màn 3D • 68 Loài Quái • 78 Chiêu Thức</div>
       <p id="mo-ta-gioi-thieu-chinh" style="font-size:13px;color:#e2e8f0;line-height:1.55;">Cảm ơn bạn đã dành thời gian khám phá thế giới quái vật, thu phục đội hình, vượt qua 18 huấn luyện viên &amp; 6 Thủ Lĩnh để chinh phục Đảo Thiên Đường!</p>
       <div style="background:#0f172a;border:1.5px solid #334155;border-radius:12px;padding:10px;font-size:12px;color:#fde68a;font-weight:700;">Lưu ý: Đây là game phi thương mại, nhân vật nguyên bản.</div>
       <button type="button" id="nut-dong-gioi-thieu" class="nut-chinh">Đóng</button>
@@ -8919,7 +8927,7 @@
       const activeTrainers = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && Array.isArray(DU_LIEU_BAN_DO[mid].hlv)) ? DU_LIEU_BAN_DO[mid].hlv.length : 0), 0);
       const activeBosses = activeMaps.reduce((sum, mid) => sum + ((DU_LIEU_BAN_DO[mid] && DU_LIEU_BAN_DO[mid].thuLinh) ? 1 : 0), 0);
       return Object.freeze({
-        appVersion: "1.3.0",
+        appVersion: "1.4.0",
         saveSchemaVersion: PHIEN_BAN_LUU,
         maxPartySize: MAX_PARTY_SIZE,
         speciesCount: Object.keys(DU_LIEU_QUAI).length,
@@ -28996,8 +29004,9 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.3.0"></script>
-  <script src="./cloud-sync.js?v=1.3.0"></script>
-  <script src="./lan-multiplayer.js?v=1.3.0"></script>
+  <script src="./supabase-config.js?v=1.4.0"></script>
+  <script src="./cloud-sync.js?v=1.4.0"></script>
+  <script src="./online-ecosystem.js?v=1.4.0"></script>
+  <script src="./lan-multiplayer.js?v=1.4.0"></script>
 </body>
 </html>
