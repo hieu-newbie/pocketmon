@@ -5651,6 +5651,7 @@
             <button type="button" id="nut-doi-hinh-map" class="nut-nho-3d" data-nhan="Đội hình" title="Đội hình"><svg class="ic-svg-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.2.4 4.5 1.8 4.5 4.5"/></svg>Đội hình</button>
             <button type="button" id="nut-tui-map-chinh" class="nut-nho-3d" data-nhan="Túi đồ" title="Túi đồ"><svg class="ic-svg-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="8" width="16" height="13" rx="3"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><path d="M9 13h6"/></svg>Túi</button>
             <button type="button" id="nut-menu-map" class="nut-nho-3d" data-nhan="Cài đặt" title="Cài đặt" aria-label="Menu"><svg class="ic-svg-inline" style="margin:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+            <button type="button" id="nut-hoi-ai-hud" class="nut-nho-3d nut-vuong-v75 nut-ai-hud-v150" title="Mở Trợ Lý AI Phụ Cục Bộ (Phím H)" aria-label="Hỏi AI"><span class="ic-vuong-v75">🤖</span><span class="nhan-vuong-v75">Hỏi AI</span></button>
             <button type="button" id="nut-am-thanh-hud-3d" class="nut-nho-3d nut-vuong-v75 nut-am-hud-3d" title="Bật/Tắt nhanh Âm thanh & Nhạc nền" aria-label="Bật tắt âm thanh"><span class="ic-vuong-v75" id="ic-am-hud-3d">🔊</span><span class="nhan-vuong-v75" id="nhan-am-hud-3d">Âm</span></button>
             <button type="button" id="nut-doi-che-do-cam" class="nut-nho-3d nut-vuong-v75" title="Chuyển đổi góc nhìn 3D / Trên cao"><span class="ic-vuong-v75">🎥</span><span class="nhan-vuong-v75">3D</span></button>
             <button type="button" id="nut-doi-huong-man-3d" class="nut-nho-3d nut-vuong-v75 huong-man" title="Chuyển hướng màn hình (Dọc / Ngang / Tự động)"><span class="ic-vuong-v75">🔄</span><span class="nhan-vuong-v75">Xoay</span></button>
@@ -14935,7 +14936,9 @@
           '<span class="pc-kb-sep">•</span>' +
           '<span class="pc-kb-item"><kbd>C</kbd> Bấm còi</span>' +
           '<span class="pc-kb-sep">•</span>' +
-          '<span class="pc-kb-item"><kbd>F</kbd> Xuống xe</span>';
+          '<span class="pc-kb-item"><kbd>F</kbd> Xuống xe</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>H</kbd> Hỏi AI</span>';
       } else {
         elBar.innerHTML =
           '<span class="pc-kb-item"><kbd>WASD / Mũi tên</kbd> Di chuyển</span>' +
@@ -14946,7 +14949,9 @@
           '<span class="pc-kb-sep">•</span>' +
           '<span class="pc-kb-item"><kbd>Space / F</kbd> Tương tác</span>' +
           '<span class="pc-kb-sep">•</span>' +
-          '<span class="pc-kb-item"><kbd>M</kbd> Bản đồ</span>';
+          '<span class="pc-kb-item"><kbd>M</kbd> Bản đồ</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>H</kbd> Hỏi AI</span>';
       }
     }
 
@@ -23952,7 +23957,8 @@
       { ten: "14. Chế Độ PC/Mobile & Đồ Họa 4 Mức (Low–Ultra)", nd: "Game tự nhận diện PC (≥1024px + chuột) để ẩn nút cảm ứng ảo, hiện thanh phím tắt (WASD, Shift, Space/F, M, C, Battle 1–4) và bật 60 FPS sắc nét; trên Mobile tự tối ưu pin 45 FPS & cảm ứng. Trong Cài đặt có 4 mức đồ họa: Low, Medium, High và Ultra (bóng mềm PCF 1024px) phù hợp mọi thiết bị!", svg: `<svg viewBox="0 0 180 120"><rect x="18" y="24" width="94" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><rect x="52" y="88" width="26" height="8" rx="2" fill="#38bdf8"/><rect x="128" y="34" width="34" height="60" rx="7" fill="#0f172a" stroke="#22c55e" stroke-width="3"/><circle cx="145" cy="86" r="3" fill="#22c55e"/><text x="65" y="60" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">PC 60FPS</text></svg>` },
       { ten: "15. Đấu PvP 3v3 & Trao Đổi Pokémon Trực Tiếp P2P", nd: "Trong Phòng Chơi Chung (Hợp Cảnh), tiến lại gần người chơi khác (≤ 5m) rồi bấm '🤝 Tương tác với [Tên]' (hoặc nút 🤝 PvP/Trade trên HUD) để chọn: ⚔️ Thách Đấu PvP 3v3 theo lượt (kế thừa khắc hệ, VFX nguyên tố & Camera Shake, thắng nhận +450 Vàng & +80 BP) hoặc 🔄 Trao Đổi Pokémon (chọn từ Đội hình/Kho PC, cả 2 xác nhận để hoán đổi trực tiếp & tự cập nhật Sổ Quái)!", svg: `<svg viewBox="0 0 180 120"><circle cx="52" cy="58" r="24" fill="#dc2626" stroke="#fde047" stroke-width="3"/><circle cx="128" cy="58" r="24" fill="#0284c7" stroke="#7dd3fc" stroke-width="3"/><path d="M78 46 H102 M96 40 L102 46 L96 52 M102 70 H78 M84 64 L78 70 L84 76" stroke="#fef08a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
       { ten: "16. Mini-Game Đua Xe Cầu Vượt Biển 3D", nd: "Lái xe hơi tới đầu Cầu Vượt Biển 3D và bấm '🏁 Bắt đầu Đua Xe Cầu Biển' để đếm ngược 3 - 2 - 1 - GO! (đồng bộ cho cả phòng P2P) và bấm giờ 00:00.00! Phóng hết tốc lực (giữ Shift tăng tốc) cán qua vạch 🏁 FINISH bên kia cầu để bắn pháo hoa, lưu kỷ lục cá nhân và nhận thưởng Vàng + 🎟️ Vé Quay Gacha miễn phí!", svg: `<svg viewBox="0 0 180 120"><rect x="16" y="76" width="148" height="22" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="2"/><line x1="26" y1="87" x2="154" y2="87" stroke="#fde047" stroke-width="3" stroke-dasharray="10 8"/><rect x="44" y="48" width="66" height="24" rx="8" fill="#ef4444" stroke="#fff" stroke-width="2.5"/><circle cx="58" cy="74" r="8" fill="#0f172a"/><circle cx="96" cy="74" r="8" fill="#0f172a"/><text x="136" y="44" text-anchor="middle" fill="#4ade80" font-size="14" font-weight="900">🏁 GO!</text></svg>` },
-      { ten: "17. Nhà Của Tôi (Tượng 3D, Tủ Cúp & Giường) + Nhạc Động", nd: "Ghé 🏠 Nhà Của Tôi tại Đồng Cỏ để nâng cấp Cấp 1→5, đặt 3–6 bức tượng 3D Pokémon (có hào quang lấp lánh nếu là ✨ Shiny), ngắm 🏆 Tủ Cúp Thành Tựu (Đua xe, Sổ Quái, PvP) và tương tác 🛏️ Giường Nghỉ Ngơi hồi 100% HP/PP miễn phí! Ngoài ra, nhạc nền Web Audio nay tự động chuyển mượt theo ngữ cảnh: Đi bộ, Lái xe / Tăng tốc Shift, Chiến đấu PvP và gặp Shiny!", svg: `<svg viewBox="0 0 180 120"><polygon points="90,18 34,58 146,58" fill="#059669" stroke="#6ee7b7" stroke-width="3"/><rect x="48" y="58" width="84" height="44" rx="4" fill="#1e293b" stroke="#6ee7b7" stroke-width="2.5"/><rect x="78" y="72" width="24" height="30" rx="3" fill="#f59e0b"/><circle cx="34" cy="84" r="10" fill="#facc15" stroke="#fff" stroke-width="2"/><circle cx="146" cy="84" r="10" fill="#38bdf8" stroke="#fff" stroke-width="2"/></svg>` }
+      { ten: "17. Nhà Của Tôi (Tượng 3D, Tủ Cúp & Giường) + Nhạc Động", nd: "Ghé 🏠 Nhà Của Tôi tại Đồng Cỏ để nâng cấp Cấp 1→5, đặt 3–6 bức tượng 3D Pokémon (có hào quang lấp lánh nếu là ✨ Shiny), ngắm 🏆 Tủ Cúp Thành Tựu (Đua xe, Sổ Quái, PvP) và tương tác 🛏️ Giường Nghỉ Ngơi hồi 100% HP/PP miễn phí! Ngoài ra, nhạc nền Web Audio nay tự động chuyển mượt theo ngữ cảnh: Đi bộ, Lái xe / Tăng tốc Shift, Chiến đấu PvP và gặp Shiny!", svg: `<svg viewBox="0 0 180 120"><polygon points="90,18 34,58 146,58" fill="#059669" stroke="#6ee7b7" stroke-width="3"/><rect x="48" y="58" width="84" height="44" rx="4" fill="#1e293b" stroke="#6ee7b7" stroke-width="2.5"/><rect x="78" y="72" width="24" height="30" rx="3" fill="#f59e0b"/><circle cx="34" cy="84" r="10" fill="#facc15" stroke="#fff" stroke-width="2"/><circle cx="146" cy="84" r="10" fill="#38bdf8" stroke="#fff" stroke-width="2"/></svg>` },
+      { ten: "18. Trợ Lý AI Cục Bộ — 🤖 Hỏi AI (Phím H)", nd: "Bấm nút '🤖 Hỏi AI' ở thanh công cụ góc trên phải (hoặc bấm phím H trên PC) để mở khung chat kính mờ Giáo Sư AI hoạt động 100% offline không cần mạng hay API Key! Trợ lý đọc trực tiếp đội hình thật của bạn để tra cứu chỉ số/khắc chế từng Pokémon, phân tích lỗ hổng đội hình & gợi ý mua đồ Cửa Hàng, hướng dẫn cày Vàng/BP, Xe 4 chỗ, Đua Cầu Biển, Nhà Của Tôi, PvP/Trade P2P và Mã Save JSON!", svg: `<svg viewBox="0 0 180 120"><rect x="34" y="22" width="112" height="72" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/><circle cx="70" cy="54" r="9" fill="#38bdf8"/><circle cx="110" cy="54" r="9" fill="#a78bfa"/><path d="M68 74 Q90 86 112 74" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/><line x1="90" y1="22" x2="90" y2="10" stroke="#7dd3fc" stroke-width="3"/><circle cx="90" cy="9" r="5" fill="#fde047"/></svg>` }
     ];
     let trangHdHienTai = 0;
     function veTrangHuongDan() {
@@ -28391,7 +28397,18 @@
 
       document.addEventListener("keydown", e => {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        const activeTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable) || activeTag === "INPUT" || activeTag === "TEXTAREA") return;
+
+        // V150: Phím tắt [H] mở/đóng nhanh Trợ Lý AI Cục Bộ (Giáo Sư AI)
+        if (e.code === "KeyH" && !e.repeat && (TRANG_THAI.manHienTai === "ban_do" || TRANG_THAI.manHienTai === "chien_dau")) {
+          if (typeof window.AIGuide !== "undefined" && typeof window.AIGuide.toggle === "function") {
+            e.preventDefault();
+            window.AIGuide.toggle();
+            return;
+          }
+        }
+
         TG3D.phimBam[e.code] = true;
 
         // Phím tắt Chiến đấu (Battle) trên PC: bấm [1]-[4] chọn chiêu, [G] Phòng thủ
@@ -28809,6 +28826,11 @@
       });
       document.addEventListener("keydown", e => {
         if (e.code !== "Escape" && e.key !== "Escape") return;
+        if (typeof window.AIGuide !== "undefined" && window.AIGuide.isOpen && window.AIGuide.isOpen()) {
+          e.preventDefault();
+          window.AIGuide.close();
+          return;
+        }
         if (dangMoBatKyModal() && elModalHocChieu.classList.contains("an") && elModalTienHoa.classList.contains("an")) {
           e.preventDefault();
           dongTatCaModal(); if (TRANG_THAI.manHienTai === "ban_do") batVongLap3D();
@@ -31007,10 +31029,24 @@
       });
     })();
 
+    window.TG3D = TG3D;
+    window.POKEGUIDE_DATA = {
+      DU_LIEU_QUAI,
+      DU_LIEU_HE,
+      BANG_KHAC_CHE,
+      DU_LIEU_TIEN_HOA,
+      DU_LIEU_VAT_PHAM,
+      DU_LIEU_BAN_DO,
+      DU_LIEU_XE_HOI,
+      DU_LIEU_NHA_CUA_TOI,
+      getState: () => TRANG_THAI
+    };
+
   </script>
-  <!-- V1.2.5: LOCAL-ONLY SAVE STUB + QUẦY CHƠI CHUNG P2P LAN & ONLINE -->
+  <!-- V1.2.5: LOCAL-ONLY SAVE STUB + QUẦY CHƠI CHUNG P2P LAN & ONLINE + V1.5.0 OFFLINE AI POKÉGUIDE -->
   <script src="./cloud-sync.js?v=1.2.5"></script>
   <script src="./online-ecosystem.js?v=1.4.0"></script>
   <script src="./lan-multiplayer.js?v=1.4.0"></script>
+  <script src="./ai-guide.js?v=1.5.0"></script>
 </body>
 </html>
