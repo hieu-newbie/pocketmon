@@ -4939,14 +4939,80 @@
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
+    }
+    body.che-do-pc #man-doi-hinh .ds-kho-pc-cuon {
       max-height: 440px;
+      overflow-y: auto;
     }
     body.che-do-pc #modal-so-quai #luoi-so-quai,
     body.che-do-pc #modal-tui-map #luoi-tui-map,
     body.che-do-pc #modal-gacha-v92 .gacha-grid-v92 {
       grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       gap: 10px !important;
-      max-height: 460px;
+    }
+    /* === V127: FLEXBOX MODAL CHUẨN (HEADER CỐ ĐỊNH + MODAL-BODY CUỘN + FOOTER ĐÁY CỐ ĐỊNH) === */
+    .hop-modal.modal-layout-v127 {
+      display: flex !important;
+      flex-direction: column !important;
+      max-height: 85vh !important;
+      max-height: 85dvh !important;
+      overflow: hidden !important;
+      padding: 14px 16px !important;
+      gap: 10px !important;
+    }
+    body.huong-ngang .hop-modal.modal-layout-v127 {
+      max-height: 88dvh !important;
+      overflow: hidden !important;
+    }
+    body.ep-xoay-90 .hop-modal.modal-layout-v127,
+    body.ep-xoay-90 > .lop-phu-modal .hop-modal.modal-layout-v127 {
+      max-height: calc(88vw - 12px) !important;
+      overflow: hidden !important;
+    }
+    .hop-modal.modal-layout-v127 .modal-header {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hop-modal.modal-layout-v127 .modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+      padding-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.5) rgba(15, 23, 42, 0.55);
+    }
+    .hop-modal.modal-layout-v127 .modal-body::-webkit-scrollbar {
+      width: 7px;
+    }
+    .hop-modal.modal-layout-v127 .modal-body::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+    }
+    .hop-modal.modal-layout-v127 .modal-footer {
+      flex-shrink: 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hop-modal.modal-layout-v127 .modal-footer > button {
+      margin-top: 0 !important;
+      position: static !important;
+    }
+    /* Ẩn vĩnh viễn mọi badge trạng thái Cloud cũ trên HUD */
+    #cloud-hud-pill,
+    .cloud-pill,
+    .cloud-status-pill {
+      display: none !important;
     }
     body.che-do-pc .hop-modal::-webkit-scrollbar,
     body.che-do-pc .ds-kho-pc-cuon::-webkit-scrollbar,
@@ -5630,12 +5696,20 @@
 
   <!-- MODAL SỔ QUÁI -->
   <div id="modal-so-quai" class="lop-phu-modal an" role="dialog" aria-modal="true">
-    <div class="hop-modal">
-      <h2>📖 Sổ Quái Vật</h2>
-      <div id="thong-ke-so-quai" class="dong-vang-modal">Đã gặp: 0/15 • Đã bắt: 0/15</div>
-      <div id="luoi-so-quai" class="luoi-so-quai"></div>
-      <div id="chi-tiet-so-quai" class="chi-tiet-tui-map an"></div>
-      <button type="button" id="nut-dong-so-quai" class="nut-phu-lon">Đóng</button>
+    <div class="hop-modal modal-layout-v127">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-so-quai" aria-label="Đóng">✕</button>
+        <h2>📖 Sổ Quái Vật</h2>
+        <div id="thong-ke-so-quai" class="dong-vang-modal">Đã gặp: 0/15 • Đã bắt: 0/15</div>
+      </div>
+      <div class="modal-body">
+        <div id="luoi-so-quai" class="luoi-so-quai"></div>
+        <div id="chi-tiet-so-quai" class="chi-tiet-tui-map an"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-so-quai" class="nut-phu-lon">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -6043,19 +6117,25 @@
 
   <!-- MODAL QUẢN LÝ ĐỘI HÌNH & KHO PC -->
   <div id="modal-kho-pc" class="lop-phu-modal an" role="dialog" aria-modal="true">
-    <div class="hop-modal" style="max-height:86dvh;overflow-y:auto;">
-      <div class="thanh-keo-modal"></div>
-      <button type="button" class="nut-x-modal" data-dong-modal="modal-kho-pc" aria-label="Đóng">✕</button>
-      <h2 style="color:#7dd3fc;">💻 Đội Hình Ra Trận &amp; Kho PC</h2>
-      <div id="td-doi-hinh-pc" style="font-size:12px;font-weight:800;color:#fde047;">Đội hình ra trận: 0 / 3 — Quái #1 ra sân đầu &amp; đi theo bạn</div>
-      <div id="ds-doi-hinh-pc" style="display:flex;flex-direction:column;gap:7px;"></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <div id="td-kho-pc" style="font-size:12px;font-weight:800;color:#7dd3fc;">Kho PC (0 Pokémon)</div>
-        <span id="vang-kho-pc" style="font-size:12px;font-weight:900;color:#fde047;">🪙 0 vàng</span>
+    <div class="hop-modal modal-layout-v127">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-kho-pc" aria-label="Đóng">✕</button>
+        <h2 style="color:#7dd3fc;">💻 Đội Hình Ra Trận &amp; Kho PC</h2>
       </div>
-      <button type="button" id="nut-ban-nhanh-common-pc" class="nut-ban-nhanh-common" style="margin-top:4px;" disabled>🧹 Bán nhanh tất cả Common (Phổ thông) trong Kho</button>
-      <div id="ds-kho-pc" style="display:flex;flex-direction:column;gap:7px;margin-top:4px;"></div>
-      <button type="button" id="nut-dong-kho-pc" class="nut-phu-lon" style="margin-top:6px;">Đóng</button>
+      <div class="modal-body">
+        <div id="td-doi-hinh-pc" style="font-size:12px;font-weight:800;color:#fde047;">Đội hình ra trận: 0 / 3 — Quái #1 ra sân đầu &amp; đi theo bạn</div>
+        <div id="ds-doi-hinh-pc" style="display:flex;flex-direction:column;gap:7px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <div id="td-kho-pc" style="font-size:12px;font-weight:800;color:#7dd3fc;">Kho PC (0 Pokémon)</div>
+          <span id="vang-kho-pc" style="font-size:12px;font-weight:900;color:#fde047;">🪙 0 vàng</span>
+        </div>
+        <button type="button" id="nut-ban-nhanh-common-pc" class="nut-ban-nhanh-common" style="margin-top:4px;" disabled>🧹 Bán nhanh tất cả Common (Phổ thông) trong Kho</button>
+        <div id="ds-kho-pc" style="display:flex;flex-direction:column;gap:7px;margin-top:4px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-kho-pc" class="nut-phu-lon">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -6296,39 +6376,51 @@
   </div>
 
   <div id="modal-tui-map" class="lop-phu-modal an" role="dialog" aria-modal="true">
-    <div class="hop-modal">
-      <div class="thanh-keo-modal"></div>
-      <button type="button" class="nut-x-modal" data-dong-modal="modal-tui-map" aria-label="Đóng">✕</button>
-      <h2>🎒 Túi đồ</h2>
-      <div id="vang-tui-map" class="dong-vang-modal">🪙 100 vàng</div>
-      <div class="tab-hang">
-        <button type="button" id="tab-tui-vp" class="nut-tab dang-chon">Vật phẩm</button>
-        <button type="button" id="tab-tui-nl" class="nut-tab">Nguyên liệu</button>
-        <button type="button" id="tab-tui-ct" class="nut-tab">⚒️ Chế Tạo</button>
+    <div class="hop-modal modal-layout-v127">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-tui-map" aria-label="Đóng">✕</button>
+        <h2>🎒 Túi đồ</h2>
+        <div id="vang-tui-map" class="dong-vang-modal">🪙 100 vàng</div>
+        <div class="tab-hang">
+          <button type="button" id="tab-tui-vp" class="nut-tab dang-chon">Vật phẩm</button>
+          <button type="button" id="tab-tui-nl" class="nut-tab">Nguyên liệu</button>
+          <button type="button" id="tab-tui-ct" class="nut-tab">⚒️ Chế Tạo</button>
+        </div>
       </div>
-      <div id="khu-tui-vat-pham">
-        <div id="luoi-tui-map" class="luoi-tui-do"></div>
-        <div id="chi-tiet-tui-map" class="chi-tiet-tui-map an"></div>
-        <div id="chon-quai-dung-thuoc" class="danh-sach-doi-hinh an"></div>
+      <div class="modal-body">
+        <div id="khu-tui-vat-pham">
+          <div id="luoi-tui-map" class="luoi-tui-do"></div>
+          <div id="chi-tiet-tui-map" class="chi-tiet-tui-map an"></div>
+          <div id="chon-quai-dung-thuoc" class="danh-sach-doi-hinh an"></div>
+        </div>
+        <div id="khu-tui-nguyen-lieu" class="danh-sach-doi-hinh an"></div>
+        <div id="khu-tui-che-tao" class="danh-sach-doi-hinh an"></div>
       </div>
-      <div id="khu-tui-nguyen-lieu" class="danh-sach-doi-hinh an"></div>
-      <div id="khu-tui-che-tao" class="danh-sach-doi-hinh an"></div>
-      <button type="button" id="nut-dong-tui-map" class="nut-phu-lon">Đóng</button>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-tui-map" class="nut-phu-lon">Đóng</button>
+      </div>
     </div>
   </div>
 
   <div id="modal-gara-xe" class="lop-phu-modal an" role="dialog" aria-modal="true">
-    <div class="hop-modal" style="max-height:90dvh;overflow-y:auto;">
-      <div class="thanh-keo-modal"></div>
-      <button type="button" class="nut-x-modal" data-dong-modal="modal-gara-xe" aria-label="Đóng">✕</button>
-      <h2 style="color:#fde047;">🚘 Gara &amp; Showroom Xe Hơi</h2>
-      <div id="tai-san-gara-xe" class="dong-vang-modal">🪙 0 vàng • 💠 0 BP</div>
-      <div class="tab-hang" style="margin-bottom:8px;">
-        <button type="button" id="tab-gara-cua-toi" class="nut-tab dang-chon">🔧 Gara Của Tôi</button>
-        <button type="button" id="tab-showroom-xe" class="nut-tab">🚘 Showroom Mua Xe</button>
+    <div class="hop-modal modal-layout-v127">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-gara-xe" aria-label="Đóng">✕</button>
+        <h2 style="color:#fde047;">🚘 Gara &amp; Showroom Xe Hơi</h2>
+        <div id="tai-san-gara-xe" class="dong-vang-modal">🪙 0 vàng • 💠 0 BP</div>
+        <div class="tab-hang">
+          <button type="button" id="tab-gara-cua-toi" class="nut-tab dang-chon">🔧 Gara Của Tôi</button>
+          <button type="button" id="tab-showroom-xe" class="nut-tab">🚘 Showroom Mua Xe</button>
+        </div>
       </div>
-      <div id="noi-dung-gara-xe" class="danh-sach-doi-hinh"></div>
-      <button type="button" id="nut-dong-gara-xe" class="nut-phu-lon" style="margin-top:8px;">Đóng</button>
+      <div class="modal-body">
+        <div id="noi-dung-gara-xe" class="danh-sach-doi-hinh"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-gara-xe" class="nut-phu-lon">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -6499,11 +6591,19 @@
   </div>
 
   <div id="modal-cua-hang" class="lop-phu-modal an" role="dialog" aria-modal="true">
-    <div class="hop-modal">
-      <h2>🏪 Cửa hàng vật phẩm</h2>
-      <div id="vang-cua-hang" class="dong-vang-modal">🪙 100 vàng</div>
-      <div id="danh-sach-cua-hang" class="danh-sach-doi-hinh"></div>
-      <button type="button" id="nut-dong-cua-hang" class="nut-phu-lon">Đóng</button>
+    <div class="hop-modal modal-layout-v127">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-cua-hang" aria-label="Đóng">✕</button>
+        <h2>🏪 Cửa hàng vật phẩm</h2>
+        <div id="vang-cua-hang" class="dong-vang-modal">🪙 100 vàng</div>
+      </div>
+      <div class="modal-body">
+        <div id="danh-sach-cua-hang" class="danh-sach-doi-hinh"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-cua-hang" class="nut-phu-lon">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -6623,34 +6723,41 @@
 
   <!-- V92: CỬA HÀNG QUAY RANDOM POKÉMON (POKÉMON GACHA ĐỘC LẬP TỪNG MAP) -->
   <div id="modal-gacha-v92" class="lop-phu-modal an" role="dialog" aria-modal="true" aria-label="Trạm Quay Thú Cưng Gacha">
-    <div id="hop-modal-gacha-v92" class="hop-modal" style="max-width:455px;max-height:92dvh;overflow-y:auto;">
-      <div class="thanh-keo-modal"></div>
-      <button type="button" class="nut-x-modal" data-dong-modal="modal-gacha-v92" aria-label="Đóng">✕</button>
-      <h2 id="tieu-de-gacha-v92" style="color:#f5d0fe;margin-bottom:4px;">🎰 Trạm Quay Thú Cưng</h2>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <div id="vang-gacha-v92" class="dong-vang-modal" style="margin:0;">🪙 0 vàng</div>
-        <button type="button" id="btn-xem-ty-le-gacha-v92" class="nut-phu-nho" style="border-color:rgba(56,189,248,0.75);color:#bae6fd;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;">ℹ️ Xem tỷ lệ</button>
-      </div>
-      <div id="bang-ty-le-gacha-v92" class="gacha-rates-box-v92 an">
-        <div style="font-weight:800;color:#fde047;margin-bottom:4px;">📊 Bảng Tỷ Lệ Rơi &amp; Bảo Hiểm (Độc Lập Từng Map)</div>
-        <div>• <span style="color:#cbd5e1;font-weight:700;">Phổ thông / Phèn (C/B):</span> <strong>65.0%</strong></div>
-        <div>• <span style="color:#38bdf8;font-weight:700;">Khá / Hiếm (A):</span> <strong>25.0%</strong></div>
-        <div>• <span style="color:#c084fc;font-weight:700;">Sử Thi (S):</span> <strong>8.9%</strong></div>
-        <div>• <span style="color:#f87171;font-weight:700;">Cực Hiếm (SS):</span> <strong>1.0%</strong></div>
-        <div>• <span style="color:#facc15;font-weight:800;">Huyền Thoại (SSS — Thần Thú Map này):</span> <strong>0.1%</strong></div>
-        <div style="margin-top:5px;color:#86efac;">🛡️ <strong>Bảo hiểm 100 lượt (Hard Pity):</strong> Quay đủ 100 lượt trên cùng Map chắc chắn 100% nổ Legend của Map đó! Trúng Legend sẽ reset bộ đếm Map đó về 0/100.</div>
-      </div>
-      <div id="banner-gacha-v92" class="gacha-banner-v92"></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-        <button type="button" id="btn-quay-x1-v92" class="nut-chinh-lon" style="background:linear-gradient(135deg,#0284c7,#4f46e5);font-size:13px;padding:10px 8px;">🎲 Quay x1</button>
-        <button type="button" id="btn-quay-x10-v92" class="nut-chinh-lon" style="background:linear-gradient(135deg,#d97706,#dc2626);font-size:13px;padding:10px 8px;">🔥 Quay x10</button>
-      </div>
-      <div id="khu-ket-qua-gacha-v92" class="an">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
-          <span id="trang-thai-mo-bong-v92" style="font-size:12.5px;font-weight:800;color:#fde047;">✨ Đang mở cầu năng lượng...</span>
-          <button type="button" id="btn-bo-qua-gacha-v92" class="nut-phu-nho" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#fef08a;border-color:rgba(250,204,21,0.75);">⏩ Bỏ qua</button>
+    <div id="hop-modal-gacha-v92" class="hop-modal modal-layout-v127" style="max-width:455px;">
+      <div class="modal-header">
+        <div class="thanh-keo-modal"></div>
+        <button type="button" class="nut-x-modal" data-dong-modal="modal-gacha-v92" aria-label="Đóng">✕</button>
+        <h2 id="tieu-de-gacha-v92" style="color:#f5d0fe;margin-bottom:0;">🎰 Trạm Quay Thú Cưng</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div id="vang-gacha-v92" class="dong-vang-modal" style="margin:0;">🪙 0 vàng</div>
+          <button type="button" id="btn-xem-ty-le-gacha-v92" class="nut-phu-nho" style="border-color:rgba(56,189,248,0.75);color:#bae6fd;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;">ℹ️ Xem tỷ lệ</button>
         </div>
-        <div id="luoi-ket-qua-gacha-v92" class="gacha-grid-v92"></div>
+      </div>
+      <div class="modal-body">
+        <div id="bang-ty-le-gacha-v92" class="gacha-rates-box-v92 an">
+          <div style="font-weight:800;color:#fde047;margin-bottom:4px;">📊 Bảng Tỷ Lệ Rơi &amp; Bảo Hiểm (Độc Lập Từng Map)</div>
+          <div>• <span style="color:#cbd5e1;font-weight:700;">Phổ thông / Phèn (C/B):</span> <strong>65.0%</strong></div>
+          <div>• <span style="color:#38bdf8;font-weight:700;">Khá / Hiếm (A):</span> <strong>25.0%</strong></div>
+          <div>• <span style="color:#c084fc;font-weight:700;">Sử Thi (S):</span> <strong>8.9%</strong></div>
+          <div>• <span style="color:#f87171;font-weight:700;">Cực Hiếm (SS):</span> <strong>1.0%</strong></div>
+          <div>• <span style="color:#facc15;font-weight:800;">Huyền Thoại (SSS — Thần Thú Map này):</span> <strong>0.1%</strong></div>
+          <div style="margin-top:5px;color:#86efac;">🛡️ <strong>Bảo hiểm 100 lượt (Hard Pity):</strong> Quay đủ 100 lượt trên cùng Map chắc chắn 100% nổ Legend của Map đó! Trúng Legend sẽ reset bộ đếm Map đó về 0/100.</div>
+        </div>
+        <div id="banner-gacha-v92" class="gacha-banner-v92"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px;">
+          <button type="button" id="btn-quay-x1-v92" class="nut-chinh-lon" style="background:linear-gradient(135deg,#0284c7,#4f46e5);font-size:13px;padding:10px 8px;">🎲 Quay x1</button>
+          <button type="button" id="btn-quay-x10-v92" class="nut-chinh-lon" style="background:linear-gradient(135deg,#d97706,#dc2626);font-size:13px;padding:10px 8px;">🔥 Quay x10</button>
+        </div>
+        <div id="khu-ket-qua-gacha-v92" class="an">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+            <span id="trang-thai-mo-bong-v92" style="font-size:12.5px;font-weight:800;color:#fde047;">✨ Đang mở cầu năng lượng...</span>
+            <button type="button" id="btn-bo-qua-gacha-v92" class="nut-phu-nho" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;color:#fef08a;border-color:rgba(250,204,21,0.75);">⏩ Bỏ qua</button>
+          </div>
+          <div id="luoi-ket-qua-gacha-v92" class="gacha-grid-v92"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="nut-dong-gacha-v92" class="nut-phu-lon" data-dong-modal="modal-gacha-v92">Đóng</button>
       </div>
     </div>
   </div>
