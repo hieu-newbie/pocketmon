@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.7" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.7" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.9" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.9" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -4603,6 +4603,273 @@
       color: #e2e8f0;
     }
 
+    /* ==================== V119: AUTO-DETECT PC / DESKTOP MODE ==================== */
+    .thanh-phim-tat-pc-v119 {
+      display: none;
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 36;
+      max-width: min(96vw, 1080px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.48);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px 8px;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .thanh-phim-tat-pc-v119 .pc-kb-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .thanh-phim-tat-pc-v119 kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(51, 65, 85, 0.96), rgba(30, 41, 59, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.65);
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+    }
+    .thanh-phim-tat-pc-v119 .pc-kb-sep {
+      color: rgba(148, 163, 184, 0.6);
+      font-weight: 900;
+    }
+    .phim-tat-chieu-pc {
+      display: none;
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      z-index: 4;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.72);
+      color: #fef08a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 1.25;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Kích hoạt toàn diện Chế độ PC khi body.che-do-pc được bật */
+    body.che-do-pc {
+      overflow: hidden;
+    }
+    body.che-do-pc .khung-game {
+      max-width: 100vw !important;
+      width: 100vw !important;
+      min-height: 100dvh !important;
+    }
+    body.che-do-pc #man-menu-chinh {
+      max-width: 640px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 28px;
+      max-height: 100dvh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.4);
+    }
+    body.che-do-pc #man-chon-quai {
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      max-height: 100dvh;
+      overflow-y: auto;
+    }
+    body.che-do-pc #man-doi-hinh {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      max-height: 100dvh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    body.che-do-pc #man-ban-do {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+    }
+    body.che-do-pc #man-chien-dau {
+      max-width: 980px;
+      width: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+    }
+    body.che-do-pc:not(.an-thanh-phim-tat-pc) .thanh-phim-tat-pc-v119 {
+      display: flex !important;
+    }
+    /* Dọn sạch 100% nút cảm ứng ảo & nút Xoay màn hình vốn chỉ dành cho điện thoại */
+    body.che-do-pc #vung-joystick,
+    body.che-do-pc .goi-y-xoay-cam,
+    body.che-do-pc #nut-doi-huong-man-3d,
+    body.che-do-pc #nut-huong-man-menu,
+    body.che-do-pc #nut-coi-xe-3d,
+    body.che-do-pc #nut-di-ron-ren,
+    body.che-do-pc #nut-len-xuong-xe,
+    body.che-do-pc .hang-nut-phu-phai-3d,
+    body.che-do-pc .hang-nut-bong-phai-3d {
+      display: none !important;
+    }
+    body.che-do-pc .vung-dieu-khien-3d {
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 62px !important;
+      justify-content: center !important;
+      align-items: flex-end !important;
+      pointer-events: none !important;
+    }
+    body.che-do-pc #cum-nut-hanh-dong-phai {
+      position: static !important;
+      align-items: center !important;
+      pointer-events: none !important;
+    }
+    body.che-do-pc #nut-tuong-tac {
+      pointer-events: auto !important;
+      min-height: 40px !important;
+      min-width: 0 !important;
+      padding: 8px 18px !important;
+      font-size: 13px !important;
+      border-radius: 999px !important;
+    }
+    /* Thanh HUD trên thoáng rộng & cụm nút góc trên phải tách xa Minimap */
+    body.che-do-pc .hud-tren-3d {
+      top: 14px !important;
+      left: 18px !important;
+      right: 18px !important;
+    }
+    body.che-do-pc .cot-trai-hud-3d {
+      max-width: 520px !important;
+    }
+    body.che-do-pc .khung-minimap {
+      width: 96px !important;
+      height: 96px !important;
+    }
+    body.che-do-pc .khung-minimap canvas {
+      width: 92px !important;
+      height: 92px !important;
+    }
+    body.che-do-pc .hang-nut-map-3d {
+      position: fixed !important;
+      top: 14px !important;
+      right: 126px !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 7px !important;
+      z-index: 40 !important;
+    }
+    body.che-do-pc .badge-do-ben-xe {
+      left: 18px !important;
+      bottom: 18px !important;
+      top: auto !important;
+    }
+    /* Battle PC: hiện nhãn phím số [1]-[4] và bố cục 4 cột rộng rãi */
+    body.che-do-pc .phim-tat-chieu-pc {
+      display: inline-flex !important;
+    }
+    body.che-do-pc .luoi-nut-chieu {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+    }
+    body.che-do-pc .nut-chieu {
+      min-height: 76px !important;
+      padding: 24px 12px 10px !important;
+    }
+    /* Các bảng giao diện PC rộng rãi đa cột, cuộn chuột mượt & hiệu ứng hover sáng viền */
+    body.che-do-pc .hop-modal {
+      max-width: min(560px, 90vw);
+      max-height: 88dvh;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.5) rgba(15, 23, 42, 0.55);
+    }
+    body.che-do-pc #modal-kho-pc .hop-modal,
+    body.che-do-pc #modal-so-quai .hop-modal,
+    body.che-do-pc #modal-cua-hang .hop-modal,
+    body.che-do-pc #modal-nha-cua-toi .hop-modal,
+    body.che-do-pc #modal-gacha-v92 .hop-modal,
+    body.che-do-pc #modal-gara-xe .hop-modal,
+    body.che-do-pc #modal-tui-map .hop-modal,
+    body.che-do-pc #modal-cai-dat .hop-modal,
+    body.che-do-pc #modal-ban-do-the-gioi .hop-modal {
+      max-width: min(860px, 90vw) !important;
+    }
+    body.che-do-pc #modal-cua-hang #danh-sach-cua-hang,
+    body.che-do-pc #modal-kho-pc #ds-kho-pc,
+    body.che-do-pc #modal-kho-pc #ds-doi-hinh-pc,
+    body.che-do-pc #man-doi-hinh .ds-kho-pc-cuon,
+    body.che-do-pc #modal-gara-xe #noi-dung-gara-xe {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      max-height: 440px;
+    }
+    body.che-do-pc #modal-so-quai #luoi-so-quai,
+    body.che-do-pc #modal-tui-map #luoi-tui-map,
+    body.che-do-pc #modal-gacha-v92 .gacha-grid-v92 {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      max-height: 460px;
+    }
+    body.che-do-pc .hop-modal::-webkit-scrollbar,
+    body.che-do-pc .ds-kho-pc-cuon::-webkit-scrollbar,
+    body.che-do-pc .gacha-grid-v92::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    body.che-do-pc .hop-modal::-webkit-scrollbar-thumb,
+    body.che-do-pc .ds-kho-pc-cuon::-webkit-scrollbar-thumb,
+    body.che-do-pc .gacha-grid-v92::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+    }
+    body.che-do-pc .the-quai-doi,
+    body.che-do-pc .the-vat-pham,
+    body.che-do-pc .the-xe-hoi,
+    body.che-do-pc .gacha-card-v92,
+    body.che-do-pc .nut-chieu,
+    body.che-do-pc .nut-nho-3d,
+    body.che-do-pc .nut-chinh,
+    body.che-do-pc .nut-phu-lon,
+    body.che-do-pc .nut-seg {
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.18s ease, filter 0.16s ease;
+    }
+    body.che-do-pc .the-quai-doi:hover:not(:disabled),
+    body.che-do-pc .the-vat-pham:hover,
+    body.che-do-pc .the-xe-hoi:hover,
+    body.che-do-pc .gacha-card-v92:hover,
+    body.che-do-pc .nut-chieu:hover:not(:disabled),
+    body.che-do-pc .nut-nho-3d:hover:not(:disabled),
+    body.che-do-pc .nut-chinh:hover:not(:disabled),
+    body.che-do-pc .nut-phu-lon:hover:not(:disabled),
+    body.che-do-pc .nut-seg:hover:not(:disabled) {
+      border-color: rgba(56, 189, 248, 0.9) !important;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.36);
+      transform: translateY(-1.5px);
+    }
+
   </style>
 </head>
 <body>
@@ -4904,6 +5171,7 @@
         <div class="nen-td-cau-v111"><div id="ruot-td-cau-v111" class="ruot-td-cau-v111"></div></div>
       </div>
       <div class="goi-y-xoay-cam">Vuốt màn hình xoay 360°</div>
+      <div id="thanh-phim-tat-pc-v119" class="thanh-phim-tat-pc-v119" role="status" aria-live="polite"></div>
 
       <div class="vung-dieu-khien-3d">
         <div id="vung-joystick" class="vung-joystick" aria-label="Cần điều khiển di chuyển">
@@ -5254,6 +5522,18 @@
       </div>
       <div class="nhom-cai-dat">
         <div class="tieu-de-nhom-cd">Đồ họa &amp; Hiệu năng</div>
+        <div class="dong-cai-dat" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span>Chế độ Giao diện</span>
+            <span id="cd-platform-hint" style="font-size:11px;color:#38bdf8;font-weight:800;">🔄 Tự động (PC/Mobile)</span>
+          </div>
+          <div class="seg-control-nhom" role="group" aria-label="Chọn chế độ giao diện PC hay Mobile">
+            <button type="button" class="nut-seg dang-chon" data-seg-platform="auto">🔄 Tự động</button>
+            <button type="button" class="nut-seg" data-seg-platform="pc">🖥️ Bắt buộc PC</button>
+            <button type="button" class="nut-seg" data-seg-platform="mobile">📱 Bắt buộc Mobile</button>
+          </div>
+        </div>
+        <div class="dong-cai-dat"><span>Thanh phím tắt PC</span><button type="button" id="cd-phim-tat-pc" class="nut-chon-cd bat">Bật</button></div>
         <div class="dong-cai-dat" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <span>Chất lượng đồ họa</span>
@@ -12874,7 +13154,10 @@
       else if (loai === "qua_man") { banHat3D("tia_sang", px, py + 1.5, pz, 30); }
     }
 
-    // V96: Tự động nhận diện phần cứng thiết bị (Di động vs PC) cho Adaptive Quality & giới hạn PixelRatio <= 2
+    // V96 + V119: Tự động nhận diện phần cứng thiết bị & Chế độ PC/Desktop (Responsive Breakpoint >=1024px + Pointer Fine/Hover)
+    let isPCMode = false;
+    window.isPCMode = false;
+
     function laThietBiDiDong() {
       try {
         const ua = navigator.userAgent || "";
@@ -12883,9 +13166,100 @@
       } catch (_) { return false; }
     }
 
+    function capNhatThanhPhimTatPcV119() {
+      const elBar = document.getElementById("thanh-phim-tat-pc-v119");
+      if (!elBar) return;
+      const dangLai = Boolean(
+        typeof TRANG_THAI !== "undefined" &&
+        TRANG_THAI.xeHoi &&
+        TRANG_THAI.xeHoi.dangLaiXe &&
+        TRANG_THAI.xeHoi.activeCarId
+      );
+      if (dangLai) {
+        elBar.innerHTML =
+          '<span class="pc-kb-item"><kbd>WASD / Mũi tên</kbd> Lái xe</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>Shift</kbd> Tăng tốc</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>C</kbd> Bấm còi</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>F</kbd> Xuống xe</span>';
+      } else {
+        elBar.innerHTML =
+          '<span class="pc-kb-item"><kbd>WASD / Mũi tên</kbd> Di chuyển</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>Shift</kbd> Chạy nhanh</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>Chuột phải/Kéo</kbd> Xoay góc nhìn</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>Space / F</kbd> Tương tác</span>' +
+          '<span class="pc-kb-sep">•</span>' +
+          '<span class="pc-kb-item"><kbd>M</kbd> Bản đồ</span>';
+      }
+    }
+
+    function detectPlatformMode(opts = {}) {
+      const pref = (typeof CAI_DAT !== "undefined" && ["auto", "pc", "mobile"].includes(CAI_DAT.cheDoGiaoDien))
+        ? CAI_DAT.cheDoGiaoDien
+        : "auto";
+      let autoDetectedPc = false;
+      try {
+        const wideEnough = (window.innerWidth || 0) >= 1024;
+        const finePointerHover = typeof window.matchMedia === "function" &&
+          window.matchMedia("(pointer: fine) and (hover: hover)").matches;
+        autoDetectedPc = wideEnough && finePointerHover;
+      } catch (_) {
+        autoDetectedPc = false;
+      }
+
+      const prevPc = isPCMode;
+      isPCMode = pref === "pc" ? true : (pref === "mobile" ? false : autoDetectedPc);
+      window.isPCMode = isPCMode;
+      if (typeof TRANG_THAI !== "undefined") TRANG_THAI.isPCMode = isPCMode;
+
+      if (document.body) {
+        document.body.classList.toggle("che-do-pc", isPCMode);
+        document.body.classList.toggle("che-do-mobile", !isPCMode);
+        document.body.classList.toggle("an-thanh-phim-tat-pc", typeof CAI_DAT !== "undefined" && CAI_DAT.hienThanhPhimTatPc === false);
+        if (isPCMode) document.body.classList.remove("ep-xoay-90");
+      }
+
+      // Tự động mở khóa hiệu năng đồ họa PC (60 FPS + pixelRatio <= 2.0) nếu người chơi chưa tự khóa mức thấp
+      if (typeof CAI_DAT !== "undefined") {
+        if (isPCMode) {
+          if (!CAI_DAT.nguoiDungTuChonFps) CAI_DAT.gioiHanFps = 60;
+          if (!CAI_DAT.nguoiDungTuChonDoHoa && CAI_DAT.chatLuongDoHoa !== "thap") {
+            CAI_DAT.chatLuongDoHoa = "cao";
+            CAI_DAT.bongDo = true;
+            if (typeof TRANG_THAI !== "undefined") TRANG_THAI.chatLuongDoHoa = "cao";
+          }
+        } else if (!CAI_DAT.nguoiDungTuChonFps && laThietBiDiDong()) {
+          CAI_DAT.gioiHanFps = 45;
+        }
+      }
+
+      if (typeof TG3D !== "undefined" && TG3D.renderer && typeof tinhPixelRatioChuan === "function") {
+        const targetPr = tinhPixelRatioChuan(typeof TRANG_THAI !== "undefined" ? TRANG_THAI.chatLuongDoHoa : "trung_binh");
+        TG3D.basePixelRatioV100 = targetPr;
+        TG3D.renderer.setPixelRatio(targetPr);
+      }
+
+      capNhatThanhPhimTatPcV119();
+
+      if (prevPc !== isPCMode || opts.forceResize) {
+        if (typeof capNhatKichThuoc3D === "function") capNhatKichThuoc3D();
+        if (typeof veTatCaNutChienDau === "function" && typeof TRANG_THAI !== "undefined" && TRANG_THAI.manHienTai === "chien_dau") {
+          veTatCaNutChienDau();
+        }
+        if (typeof capNhatNutMenu === "function") capNhatNutMenu();
+      }
+      return { isPCMode, pref, autoDetectedPc };
+    }
+    window.detectPlatformMode = detectPlatformMode;
+
     function mucDoHoaMacDinhThietBi() {
-      // V100: Mặc định Mobile = Cân bằng (trung_binh), PC = Cao (cao)
-      if (!laThietBiDiDong()) return "cao";
+      // V100 + V119: Mặc định Mobile = Cân bằng (trung_binh), PC = Cao (cao)
+      if (isPCMode || !laThietBiDiDong()) return "cao";
       return "trung_binh";
     }
 
@@ -12922,9 +13296,10 @@
 
     function tinhPixelRatioChuan(muc) {
       const q = muc || (typeof TRANG_THAI !== "undefined" ? TRANG_THAI.chatLuongDoHoa : "trung_binh");
-      const laMobile = laThietBiDiDong();
+      const laMobile = !isPCMode && laThietBiDiDong();
       const dpr = window.devicePixelRatio || 1;
       if (q === "thap") return 0.85;
+      if (isPCMode) return Math.min(dpr, 2.0);
       if (q === "trung_binh") return Math.min(dpr, 1.25);
       return Math.min(dpr, laMobile ? 1.5 : 2.0);
     }
@@ -15630,8 +16005,9 @@
       if (TG3D.phimBam["KeyD"] || TG3D.phimBam["ArrowRight"]) ix += 1;
 
       const doDai = Math.hypot(ix, iy), dangDi = doDai > 0.08 && !TRANG_THAI.dangChuyenCanh && !dangMoBatKyModal();
-      const dangRonRen = Boolean(TRANG_THAI.cheDoRonRen) || (dangDi && doDai < 0.45);
-      const dangChay = dangDi && !dangRonRen && doDai > 0.78;
+      const dangGiuShift = Boolean(TG3D.phimBam["ShiftLeft"] || TG3D.phimBam["ShiftRight"]);
+      const dangRonRen = !dangGiuShift && (Boolean(TRANG_THAI.cheDoRonRen) || (dangDi && doDai < 0.45));
+      const dangChay = dangDi && !dangRonRen && (doDai > 0.78 || dangGiuShift);
       let huongNgang = 0;
 
       // Vòng tròn phạm vi tiếng động mờ dưới chân nhân vật khi đi rón rén
@@ -15696,7 +16072,8 @@
             }
           }
         }
-        const tocDo = (dangChay ? 9.6 : 6.8) * cuongDo * (dangRonRen && hsXe === 1.0 ? 0.5 : 1.0) * hsXe;
+        const hsTangTocShift = dangGiuShift ? (hsXe > 1.0 ? 1.28 : 1.32) : 1.0;
+        const tocDo = (dangChay ? 9.6 : 6.8) * cuongDo * (dangRonRen && hsXe === 1.0 ? 0.5 : 1.0) * hsXe * hsTangTocShift;
         _tocDoLaiXeV99 = tocDo;
         const xM = TRANG_THAI.viTri3D.x + vx * tocDo * dt, zM = TRANG_THAI.viTri3D.z + vz * tocDo * dt;
         if (!kiemTraVaCham3D(xM, TRANG_THAI.viTri3D.z)) TRANG_THAI.viTri3D.x = xM;
@@ -16467,7 +16844,7 @@
     function layGioiHanFpsMucTieu() {
       const f = Number(typeof CAI_DAT !== "undefined" ? CAI_DAT.gioiHanFps : 0);
       if (f === 30 || f === 45 || f === 60) return f;
-      return laThietBiDiDong() ? 45 : 60;
+      return (isPCMode || !laThietBiDiDong()) ? 60 : 45;
     }
 
     // V110: Hàm giải phóng tập trung toàn bộ trạng thái cảm ứng (Joystick + Xoay Camera + Pinch) & tự mở khóa điều khiển 3D
@@ -18555,7 +18932,7 @@
       const fileName = `pokemon-3d-save-${chuanHoaTenFileHlvV114(tenHlv)}.json`;
       const wrapper = {
         format: "POKEMON_3D_SAVE_JSON_V1",
-        appVersion: "1.1.7",
+        appVersion: "1.1.9",
         slimFormat: 1,
         exportedAt: Date.now(),
         trainerName: tenHlv,
@@ -20847,6 +21224,7 @@
     const KHOA_CAI_DAT = "quaivat_caidat";
     const CAI_DAT = {
       amLuongNhac: 70, amLuongSfx: 100, tatHetAm: false,
+      cheDoGiaoDien: "auto", hienThanhPhimTatPc: true, nguoiDungTuChonFps: false, nguoiDungTuChonDoHoa: false,
       chatLuongDoHoa: "trung_binh", gioiHanFps: null, bongDo: false, hieuUngHat: true, giamChuyenDong: false, batNgayDem: true,
       doSang3D: 0.9, bannerDong: true, mauNhanVat: "mac_dinh", mauAoNv: "#2563eb", coCan: "vua", viTriCan: "trai", doNhayCam: 1.0, rungDienThoai: true,
       tocDoHoatHinh: 1, tuyetKyTuDong: false, tuDongNhanhThongBao: false, tatRungManHinh: false, coChu: "vua"
@@ -20859,6 +21237,9 @@
         const raw = rawAcc || (AccountManager.isDefaultAccount() ? localStorage.getItem(KHOA_CAI_DAT) : null);
         if (raw) { Object.assign(CAI_DAT, JSON.parse(raw)); daCoCaiDatLuu = true; }
       } catch (e) {}
+      if (!["auto", "pc", "mobile"].includes(CAI_DAT.cheDoGiaoDien)) CAI_DAT.cheDoGiaoDien = "auto";
+      if (typeof CAI_DAT.hienThanhPhimTatPc !== "boolean") CAI_DAT.hienThanhPhimTatPc = true;
+      detectPlatformMode({ forceResize: false });
       if (!daCoCaiDatLuu) {
         const mucTuDong = mucDoHoaMacDinhThietBi();
         CAI_DAT.chatLuongDoHoa = mucTuDong;
@@ -20868,8 +21249,8 @@
           if (localStorage.getItem(KHOA_LUU_AM_THANH) === "0") CAI_DAT.tatHetAm = true;
         } catch (_) {}
       }
-      if (![30, 45, 60].includes(Number(CAI_DAT.gioiHanFps))) {
-        CAI_DAT.gioiHanFps = laThietBiDiDong() ? 45 : 60;
+      if (![30, 45, 60].includes(Number(CAI_DAT.gioiHanFps)) || (isPCMode && !CAI_DAT.nguoiDungTuChonFps)) {
+        CAI_DAT.gioiHanFps = (isPCMode || !laThietBiDiDong()) ? 60 : 45;
       }
       apDungCaiDatNgay(false);
     }
@@ -20938,6 +21319,17 @@
       if (elDS) { elDS.value = Math.round(dsVal * 100); document.getElementById("val-do-sang").textContent = dsVal.toFixed(2); }
       const setBtn = (id, txt, bat) => { const b = document.getElementById(id); if (b) { b.textContent = txt; b.classList.toggle("bat", Boolean(bat)); } };
       setBtn("cd-tat-het-am", CAI_DAT.tatHetAm ? "Đã tắt hết" : "Đang bật", !CAI_DAT.tatHetAm);
+      const curPlatformPref = ["auto", "pc", "mobile"].includes(CAI_DAT.cheDoGiaoDien) ? CAI_DAT.cheDoGiaoDien : "auto";
+      document.querySelectorAll("[data-seg-platform]").forEach(btn => {
+        btn.classList.toggle("dang-chon", btn.dataset.segPlatform === curPlatformPref);
+      });
+      const elPlatHint = document.getElementById("cd-platform-hint");
+      if (elPlatHint) {
+        const modeTxt = isPCMode ? "🖥️ Đang chạy: Chế độ PC" : "📱 Đang chạy: Chế độ Mobile";
+        const srcTxt = curPlatformPref === "auto" ? "Tự động" : (curPlatformPref === "pc" ? "Thủ công" : "Thủ công");
+        elPlatHint.textContent = `${modeTxt} (${srcTxt} • ${window.innerWidth}×${window.innerHeight})`;
+      }
+      setBtn("cd-phim-tat-pc", CAI_DAT.hienThanhPhimTatPc !== false ? "Bật" : "Tắt", CAI_DAT.hienThanhPhimTatPc !== false);
       document.querySelectorAll("[data-seg-dohoa]").forEach(btn => {
         btn.classList.toggle("dang-chon", btn.dataset.segDohoa === CAI_DAT.chatLuongDoHoa);
       });
@@ -20945,10 +21337,10 @@
       if (elDhHint) {
         const mapHint = {
           thap: "Pixel 0.85x • Blob Shadow • Hạt -60%",
-          trung_binh: "Pixel ≤1.25x • Blob Shadow • Mát máy",
-          cao: laThietBiDiDong() ? "Pixel ≤1.5x • Shadow 512px • 100% VFX" : "Pixel ≤2.0x • Shadow 512px • 100% VFX"
+          trung_binh: isPCMode ? "Pixel ≤2.0x • PC Mượt • Blob Shadow" : "Pixel ≤1.25x • Blob Shadow • Mát máy",
+          cao: (!isPCMode && laThietBiDiDong()) ? "Pixel ≤1.5x • Shadow 512px • 100% VFX" : "Pixel ≤2.0x • Shadow 512px • 100% VFX"
         };
-        elDhHint.textContent = (laThietBiDiDong() ? "📱 " : "💻 ") + (mapHint[CAI_DAT.chatLuongDoHoa] || "");
+        elDhHint.textContent = (isPCMode ? "🖥️ " : "📱 ") + (mapHint[CAI_DAT.chatLuongDoHoa] || "");
       }
       const curFpsCap = layGioiHanFpsMucTieu();
       document.querySelectorAll("[data-seg-fps]").forEach(btn => {
@@ -22920,15 +23312,16 @@
       if (!nc.pp || typeof nc.pp !== "object") nc.pp = {};
       if (quaiHetSachPp(nc)) {
         const nut = document.createElement("button"); nut.type = "button"; nut.className = "nut-chieu"; nut.style.backgroundColor = "#64748b"; nut.style.gridColumn = "1 / -1";
-        nut.disabled = khoa; nut.innerHTML = `<span class="nut-chieu-noi-dung"><span class="ten-nut-chieu">Giãy giụa (Hết PP!)</span><span class="pp-nut-chieu">SM 30 • Tự mất 10% HP</span></span><span class="icon-he-nut">⭐</span>`;
+        nut.disabled = khoa; nut.innerHTML = `<span class="phim-tat-chieu-pc" aria-hidden="true">[1]</span><span class="nut-chieu-noi-dung"><span class="ten-nut-chieu">Giãy giụa (Hết PP!)</span><span class="pp-nut-chieu">SM 30 • Tự mất 10% HP</span></span><span class="icon-he-nut">⭐</span>`;
         nut.onclick = () => { try { Promise.resolve(xuLyLuotNguoiChoi("giay_giua")).catch(e => { console.error(e); TRANG_THAI.dangXuLyLuot = false; veTatCaNutChienDau(); }); } catch (e) { console.error(e); TRANG_THAI.dangXuLyLuot = false; veTatCaNutChienDau(); } };
         elLuoiNutChieu.appendChild(nut);
       } else {
-        nc.chieu.forEach(id => {
+        nc.chieu.forEach((id, idxChieu) => {
           const c = DU_LIEU_CHIEU[id];
           if (!c) return;
           const h = DU_LIEU_HE[c.he] || DU_LIEU_HE.thuong, ppToiDa = Math.max(1, c.ppToiDa || 10), ppCon = nc.pp[id] ?? ppToiDa;
           const nut = document.createElement("button"); nut.type = "button"; nut.className = `nut-chieu he-${c.he || "thuong"}`; nut.style.backgroundColor = h.mau;
+          nut.dataset.moveIndex = String(idxChieu + 1);
           nut.disabled = khoa || ppCon <= 0;
           const ptPp = Math.max(0, Math.min(100, Math.round((ppCon / ppToiDa) * 100)));
           const mauPp = ptPp <= 25 ? "#f87171" : ptPp <= 55 ? "#facc15" : "#4ade80";
@@ -22944,7 +23337,7 @@
             : "";
           nut.style.background = `linear-gradient(145deg, ${h.mau}55, rgba(15,23,42,0.92))`;
           nut.style.borderColor = h.mau;
-          nut.innerHTML = `${goiYKhac}<span class="nut-chieu-noi-dung"><span class="ten-nut-chieu">${c.ten}</span><span class="meta-chieu-v66"><span>${h.icon} ${h.ten}</span><span>•</span><span>PWR ${c.sucManh || "—"}</span></span><span class="pp-nut-chieu">PP: ${ppCon}/${ppToiDa}</span><span class="thanh-pp-khung"><span class="thanh-pp-ruot" style="width:${ptPp}%;background:${mauPp};"></span></span></span><span class="icon-he-nut">${taoSvgIconHe(c.he || "thuong")}</span>`;
+          nut.innerHTML = `<span class="phim-tat-chieu-pc" aria-hidden="true">[${idxChieu + 1}]</span>${goiYKhac}<span class="nut-chieu-noi-dung"><span class="ten-nut-chieu">${c.ten}</span><span class="meta-chieu-v66"><span>${h.icon} ${h.ten}</span><span>•</span><span>PWR ${c.sucManh || "—"}</span></span><span class="pp-nut-chieu">PP: ${ppCon}/${ppToiDa}</span><span class="thanh-pp-khung"><span class="thanh-pp-ruot" style="width:${ptPp}%;background:${mauPp};"></span></span></span><span class="icon-he-nut">${taoSvgIconHe(c.he || "thuong")}</span>`;
           nut.onclick = () => { try { Promise.resolve(xuLyLuotNguoiChoi(id)).catch(e => { console.error(e); TRANG_THAI.dangXuLyLuot = false; veTatCaNutChienDau(); }); } catch (e) { console.error(e); TRANG_THAI.dangXuLyLuot = false; veTatCaNutChienDau(); } };
           elLuoiNutChieu.appendChild(nut);
         });
@@ -24426,6 +24819,7 @@
           ruotBen.style.background = pct < 25 ? "#ef4444" : (pct < 55 ? "#f59e0b" : "#22c55e");
         }
       }
+      if (typeof capNhatThanhPhimTatPcV119 === "function") capNhatThanhPhimTatPcV119();
     }
 
     function batTatLaiXe() {
@@ -24805,8 +25199,8 @@
       const winW = window.innerWidth || 480, winH = window.innerHeight || 800;
       const thietBiDangNgang = winW > winH;
       const muonNgang = mode === "landscape" || (mode === "auto" && thietBiDangNgang);
-      // Fallback xoay CSS 90° bất cứ khi nào người chơi chủ động chọn hướng ngược với khung hiện tại (kể cả điện thoại màn lớn, iOS Safari hoặc trình duyệt từ chối orientation.lock)
-      const canXoayCss90 = (mode === "landscape" && !thietBiDangNgang) || (mode === "portrait" && thietBiDangNgang);
+      // Fallback xoay CSS 90° chỉ áp dụng trên Mobile (không bao giờ ép xoay 90° khi đang ở Chế độ PC!)
+      const canXoayCss90 = !isPCMode && ((mode === "landscape" && !thietBiDangNgang) || (mode === "portrait" && thietBiDangNgang));
 
       if (document.body) {
         document.body.classList.toggle("huong-ngang", muonNgang);
@@ -25132,8 +25526,60 @@
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         TG3D.phimBam[e.code] = true;
+
+        // Phím tắt Chiến đấu (Battle) trên PC: bấm [1], [2], [3], [4] để chọn chiêu cực nhanh
+        if (TRANG_THAI.manHienTai === "chien_dau" && !dangMoBatKyModal()) {
+          const digitMatch = /^(?:Digit|Numpad)([1-4])$/.exec(e.code || "") || (/^[1-4]$/.test(e.key || "") ? [e.key, e.key] : null);
+          if (digitMatch) {
+            const idx = Number(digitMatch[1]) - 1;
+            const btns = elLuoiNutChieu ? elLuoiNutChieu.querySelectorAll(".nut-chieu") : [];
+            const targetBtn = btns[idx] || (idx === 0 && btns.length === 1 ? btns[0] : null);
+            if (targetBtn && !targetBtn.disabled) {
+              e.preventDefault();
+              targetBtn.click();
+            }
+          }
+          return;
+        }
+
+        // Phím tắt Bản đồ Thế giới [M] (bật/tắt nhanh)
+        if (TRANG_THAI.manHienTai === "ban_do" && e.code === "KeyM" && !e.repeat) {
+          if (elModalBanDoTG && !elModalBanDoTG.classList.contains("an")) {
+            e.preventDefault();
+            phatAmThanh("bam_nut");
+            elModalBanDoTG.classList.add("an");
+            batVongLap3D();
+            return;
+          }
+          if (!dangMoBatKyModal()) {
+            e.preventDefault();
+            phatAmThanh("bam_nut");
+            moModalBanDoTheGioi();
+            return;
+          }
+        }
+
         if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal()) {
           if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "Enter"].includes(e.code)) e.preventDefault();
+          const dangLaiXePc = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+          if (e.code === "KeyC" && dangLaiXePc && !e.repeat) {
+            DA_CHAM_LAN_DAU = true;
+            AudioEngine.ensureContext();
+            phatAmThanh("xe_coi");
+            return;
+          }
+          if (e.code === "KeyF" && !e.repeat) {
+            if (dangLaiXePc) {
+              batTatLaiXe();
+            } else if (elNutTuongTac && !elNutTuongTac.classList.contains("an")) {
+              thucHienTuongTac3D();
+            } else if (TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.activeCarId && TRANG_THAI.xeHoi.soHuu && TRANG_THAI.xeHoi.soHuu[TRANG_THAI.xeHoi.activeCarId]) {
+              batTatLaiXe();
+            } else {
+              thucHienTuongTac3D();
+            }
+            return;
+          }
           if (e.code === "KeyE" || e.code === "Space" || e.code === "Enter") thucHienTuongTac3D();
         }
       });
@@ -25143,6 +25589,7 @@
       let _tXoay150 = null, _tXoay350 = null;
       const dongBoXoayVaKichThuocV91 = function () {
         resetJoystickVaCam();
+        if (typeof detectPlatformMode === "function") detectPlatformMode({ forceResize: false });
         if (typeof apDungHuongManHinhV73 === "function") apDungHuongManHinhV73(false);
         capNhatKichThuoc3D();
         lamMoiTamJoystick();
@@ -25151,6 +25598,12 @@
         _tXoay350 = setTimeout(() => { capNhatKichThuoc3D(); lamMoiTamJoystick(); }, 350);
       };
       window.addEventListener("resize", dongBoXoayVaKichThuocV91);
+      try {
+        const mqFine = window.matchMedia && window.matchMedia("(pointer: fine) and (hover: hover)");
+        if (mqFine && typeof mqFine.addEventListener === "function") {
+          mqFine.addEventListener("change", dongBoXoayVaKichThuocV91);
+        }
+      } catch (_) {}
       window.addEventListener("orientationchange", dongBoXoayVaKichThuocV91);
       if (typeof screen !== "undefined" && screen.orientation && typeof screen.orientation.addEventListener === "function") {
         screen.orientation.addEventListener("change", dongBoXoayVaKichThuocV91);
@@ -25270,12 +25723,40 @@
       document.getElementById("cd-nhac").oninput = e => { CAI_DAT.amLuongNhac = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-sfx").oninput = e => { CAI_DAT.amLuongSfx = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-tat-het-am").onclick = () => { CAI_DAT.tatHetAm = !CAI_DAT.tatHetAm; try { localStorage.setItem(KHOA_LUU_AM_THANH, CAI_DAT.tatHetAm ? "0" : "1"); } catch (_) {} luuCaiDat(); apDungCaiDatNgay(false); if (!CAI_DAT.tatHetAm) phatAmThanh("bam_nut"); };
+      // V119: Chuyển nhanh Chế độ Giao diện (Tự động PC/Mobile | Bắt buộc PC | Bắt buộc Mobile) & Thanh phím tắt PC
+      document.querySelectorAll("[data-seg-platform]").forEach(btn => {
+        btn.onclick = () => {
+          const modeChon = btn.dataset.segPlatform;
+          if (!["auto", "pc", "mobile"].includes(modeChon)) return;
+          phatAmThanh("bam_nut");
+          CAI_DAT.cheDoGiaoDien = modeChon;
+          luuCaiDat();
+          detectPlatformMode({ forceResize: true });
+          if (typeof apDungHuongManHinhV73 === "function") apDungHuongManHinhV73(false);
+          apDungCaiDatNgay(false);
+          const tbPlat = {
+            auto: isPCMode ? "🔄 Tự động: Đã bật Chế độ PC (60 FPS, giao diện rộng)" : "🔄 Tự động: Đang chạy Chế độ Mobile (Cảm ứng)",
+            pc: "🖥️ Đã bật Bắt buộc Chế độ PC (Ẩn nút ảo, hiện phím tắt & 60 FPS)!",
+            mobile: "📱 Đã bật Bắt buộc Chế độ Mobile (Hiện Joystick & nút cảm ứng)!"
+          };
+          hienThongBaoNoi(tbPlat[modeChon]);
+        };
+      });
+      const bPhimTatPc = document.getElementById("cd-phim-tat-pc");
+      if (bPhimTatPc) bPhimTatPc.onclick = () => {
+        phatAmThanh("bam_nut");
+        CAI_DAT.hienThanhPhimTatPc = !(CAI_DAT.hienThanhPhimTatPc !== false);
+        luuCaiDat();
+        if (document.body) document.body.classList.toggle("an-thanh-phim-tat-pc", !CAI_DAT.hienThanhPhimTatPc);
+        capNhatNutMenu();
+      };
       // V96 + V102: Chuyển nhanh 3 mức đồ họa (Low / Medium / High) + khóa Pixel Ratio & Blob Shadow tối ưu pin
       document.querySelectorAll("[data-seg-dohoa]").forEach(btn => {
         btn.onclick = () => {
           const muc = btn.dataset.segDohoa;
           if (!["thap", "trung_binh", "cao"].includes(muc)) return;
           phatAmThanh("bam_nut");
+          CAI_DAT.nguoiDungTuChonDoHoa = true;
           CAI_DAT.chatLuongDoHoa = muc;
           CAI_DAT.bongDo = (muc === "cao");
           CAI_DAT.hieuUngHat = true;
@@ -25283,8 +25764,8 @@
           apDungCaiDatNgay(true);
           const tbMap = {
             thap: "🔋 Tiết kiệm pin (Low): Pixel 0.85x, Blob Shadow siêu nhẹ, giảm 60% hạt VFX",
-            trung_binh: "⚖️ Cân bằng (Medium): Pixel ≤1.25x, tắt AA, Blob Shadow mát máy",
-            cao: laThietBiDiDong()
+            trung_binh: isPCMode ? "⚖️ Cân bằng (PC): Pixel ≤2.0x, Blob Shadow nhẹ mượt" : "⚖️ Cân bằng (Medium): Pixel ≤1.25x, tắt AA, Blob Shadow mát máy",
+            cao: (!isPCMode && laThietBiDiDong())
               ? "✨ Đồ họa Cao (High): Pixel ≤1.5x, BasicShadowMap 512px, 100% VFX"
               : "✨ Đồ họa Cao (High): Pixel ≤2.0x, BasicShadowMap 512px, 100% VFX"
           };
@@ -25297,6 +25778,7 @@
           const fpsChon = Number(btn.dataset.segFps);
           if (![30, 45, 60].includes(fpsChon)) return;
           phatAmThanh("bam_nut");
+          CAI_DAT.nguoiDungTuChonFps = true;
           CAI_DAT.gioiHanFps = fpsChon;
           TG3D.soGiayFpsThap = 0;
           luuCaiDat();
@@ -27046,6 +27528,7 @@
           }
         };
       });
+      detectPlatformMode({ forceResize: false });
       apDungHuongManHinhV73(false); capNhatThongTinNutTiepTucV65();
       TRANG_THAI.coTheLuu = kiemTraStorageDungDuoc();
       try {
@@ -27056,6 +27539,7 @@
         else TRANG_THAI.chatLuongDoHoa = mucDoHoaMacDinhThietBi();
       } catch (e) {}
       taiCaiDat();
+      apDungHuongManHinhV73(false);
       ganSuKien();
       ganSuKienAutoSaveVaReset();
       khoiTaoPwaInstall();
@@ -27522,8 +28006,8 @@
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.1.7"></script>
-  <script src="./cloud-sync.js?v=1.1.7"></script>
-  <script src="./lan-multiplayer.js?v=1.1.7"></script>
+  <script src="./supabase-config.js?v=1.1.9"></script>
+  <script src="./cloud-sync.js?v=1.1.9"></script>
+  <script src="./lan-multiplayer.js?v=1.1.9"></script>
 </body>
 </html>
