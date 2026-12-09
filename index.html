@@ -4124,18 +4124,29 @@
       top: 56px !important;
       width: min(56%, 360px) !important;
     }
-    /* === V115: THANH XUẤT / NHẬP MÃ SAVE TỐI GIẢN 1 HÀNG (SINGLE-ROW COMPACT BAR) === */
+    /* === V115 + V122: KHUNG QUẢN LÝ DỮ LIỆU SAVE GỌN 3 TẦNG (CHỐNG TRÀN VIỀN PHẢI) === */
     .khung-save-compact-v115 {
+      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      flex-shrink: 0;
+      gap: 7px;
       width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-y: visible;
+    }
+    .khung-save-compact-v115 *,
+    .khung-save-compact-v115 *::before,
+    .khung-save-compact-v115 *::after {
+      box-sizing: border-box;
     }
     .dau-khung-save-v115 {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      width: 100%;
     }
     .nut-nap-file-nho-v115 {
       appearance: none;
@@ -4154,13 +4165,21 @@
     .nut-nap-file-nho-v115:active { transform: scale(0.95); }
     .thanh-save-v115 {
       display: flex;
-      align-items: stretch;
-      flex-wrap: nowrap;
-      gap: 5px;
+      flex-direction: column;
+      gap: 8px;
       width: 100%;
+      max-width: 100%;
+    }
+    .hang-nut-save-v122 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
     }
     .o-nhap-save-v115 {
-      flex: 1 1 auto;
+      display: block;
+      width: 100%;
       min-width: 0;
       height: 38px;
       padding: 0 10px;
@@ -4192,23 +4211,26 @@
     }
     .nut-save-bar-v115 {
       appearance: none;
-      flex: 0 0 auto;
+      width: 100%;
+      min-width: 0;
       height: 38px;
-      padding: 0 9px;
+      padding: 0 10px;
       border-radius: 10px;
       border: 1.5px solid rgba(148, 163, 184, 0.42);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       transition: transform 0.12s ease, filter 0.15s ease;
     }
     .nut-save-bar-v115:hover { filter: brightness(1.08); }
-    .nut-save-bar-v115:active { transform: scale(0.95); }
+    .nut-save-bar-v115:active { transform: scale(0.96); }
     .nut-save-bar-v115.xuat {
       background: linear-gradient(135deg, #0284c7, #0ea5e9);
       border-color: rgba(125, 211, 252, 0.75);
@@ -4220,11 +4242,20 @@
       color: #ffffff;
     }
     .nut-save-bar-v115.file {
+      height: 34px;
       background: rgba(30, 41, 59, 0.92);
-      border-color: rgba(250, 204, 21, 0.58);
+      border-color: rgba(250, 204, 21, 0.55);
       color: #fef08a;
-      padding: 0 7px;
-      font-size: 10.5px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+    .nut-save-bar-v115.nap-file {
+      height: 34px;
+      background: rgba(88, 28, 135, 0.32);
+      border-color: rgba(192, 132, 252, 0.55);
+      color: #e9d5ff;
+      padding: 0 8px;
+      font-size: 11px;
     }
     .thong-bao-save-v115 {
       font-size: 11.5px;
@@ -4244,9 +4275,11 @@
       margin: 0;
     }
     @media (max-width: 375px) {
-      .thanh-save-v115 { gap: 4px; }
-      .nut-save-bar-v115 { padding: 0 7px; font-size: 10.5px; }
-      .nut-save-bar-v115.file { padding: 0 6px; font-size: 10px; }
+      .thanh-save-v115 { gap: 6px; }
+      .hang-nut-save-v122 { gap: 6px; }
+      .nut-save-bar-v115 { padding: 0 6px; font-size: 11px; }
+      .nut-save-bar-v115.file,
+      .nut-save-bar-v115.nap-file { padding: 0 6px; font-size: 10.5px; }
       .o-nhap-save-v115 { padding: 0 8px; font-size: 11px; }
     }
     @keyframes quayGioTocDoV99 {
@@ -5151,17 +5184,21 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><rect x="8" y="4" width="6" height="5"/><rect x="7" y="13" width="10" height="7"/></svg>
           <span>Chọn ô lưu (Slot 1–3)</span>
         </button>
-        <div id="khung-ql-save-start" class="nhom-cai-dat khung-save-compact-v115" style="margin:2px 0;padding:10px 11px;border-radius:16px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(56,189,248,0.45);backdrop-filter:blur(8px);">
+        <div id="khung-ql-save-start" class="nhom-cai-dat khung-save-compact-v115" style="margin:2px 0;padding:11px 12px;border-radius:16px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(56,189,248,0.45);backdrop-filter:blur(8px);">
           <div class="dau-khung-save-v115">
-            <span style="font-size:12px;font-weight:900;color:#7dd3fc;">💾 Quản lý Dữ liệu Save</span>
-            <button type="button" id="btn-start-load-json" class="nut-nap-file-nho-v115" title="Khôi phục tiến trình từ file .json">📂 Nạp .json</button>
+            <span style="font-size:12.5px;font-weight:900;color:#7dd3fc;">💾 Quản Lý Dữ Liệu Save</span>
           </div>
           <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
           <div class="thanh-save-v115">
             <input type="text" id="input-save-code-start" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
-            <button type="button" id="btn-start-copy-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
-            <button type="button" id="btn-start-paste-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
-            <button type="button" id="btn-start-dl-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+            <div class="hang-nut-save-v122">
+              <button type="button" id="btn-start-copy-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+              <button type="button" id="btn-start-paste-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+            </div>
+            <div class="hang-nut-save-v122">
+              <button type="button" id="btn-start-dl-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 Tải file .json</button>
+              <button type="button" id="btn-start-load-json" class="nut-save-bar-v115 nap-file" title="Khôi phục tiến trình từ file .json">📂 Nạp file .json</button>
+            </div>
           </div>
           <div id="status-save-bar-start" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
         </div>
@@ -5787,17 +5824,21 @@
       </div>
       <div class="nhom-cai-dat khung-save-compact-v115">
         <div class="dau-khung-save-v115">
-          <div class="tieu-de-nhom-cd" style="margin:0;">💾 Quản lý Dữ liệu Save</div>
-          <button type="button" id="nut-nap-file-save-cd" class="nut-nap-file-nho-v115" title="Khôi phục tiến trình từ file .json">📂 Nạp .json</button>
+          <div class="tieu-de-nhom-cd" style="margin:0;">💾 Quản Lý Dữ Liệu Save</div>
         </div>
         <div id="cd-last-save-time" style="font-size:11.5px;color:#86efac;font-weight:700;">🛡️ Chế độ chống mất dữ liệu (IndexedDB + Backup kép)</div>
         <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
         <button type="button" id="nut-luu-game-ngay-cd" class="nut-chinh" style="min-height:42px;background:linear-gradient(135deg,#059669,#0284c7);">💾 Lưu Game Ngay</button>
         <div class="thanh-save-v115">
           <input type="text" id="input-save-code-cd" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
-          <button type="button" id="nut-xuat-save-cd" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
-          <button type="button" id="nut-nhap-save-cd" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
-          <button type="button" id="nut-tai-file-save-cd" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+          <div class="hang-nut-save-v122">
+            <button type="button" id="nut-xuat-save-cd" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+            <button type="button" id="nut-nhap-save-cd" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+          </div>
+          <div class="hang-nut-save-v122">
+            <button type="button" id="nut-tai-file-save-cd" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 Tải file .json</button>
+            <button type="button" id="nut-nap-file-save-cd" class="nut-save-bar-v115 nap-file" title="Khôi phục tiến trình từ file .json">📂 Nạp file .json</button>
+          </div>
         </div>
         <div id="status-save-bar-cd" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
         <button type="button" id="cd-xoa-tat-ca" class="nut-nguy-hiem">Xóa toàn bộ dữ liệu</button>
@@ -6046,15 +6087,17 @@
   </div>
 
 
+  <!-- V123: INPUT CHỌN FILE SAVE JSON CẤP ROOT (KHÔNG DÙNG display:none ĐỂ TƯƠNG THÍCH 100% MOBILE & DESKTOP) -->
+  <input type="file" id="importJsonFileInput" accept=".json,application/json,text/plain" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;" tabindex="-1" aria-label="Chọn file save JSON" />
+
   <!-- MODAL NHẬP / XUẤT MÃ SAVE BACKUP (BASE64 + CHECKSUM) -->
   <div id="modal-nhap-ma-save" class="lop-phu-modal an" role="dialog" aria-modal="true">
     <div class="hop-modal">
       <div class="thanh-keo-modal"></div>
       <button type="button" class="nut-x-modal" data-dong-modal="modal-nhap-ma-save" aria-label="Đóng">✕</button>
       <h2 id="td-ma-save-backup" style="color:#7dd3fc;">📥 Khôi phục Mã Save</h2>
-      <p id="mt-ma-save-backup" style="font-size:12px;color:#cbd5e1;margin:0;">Dán chuỗi mã Save (PKM1:... hoặc QV11:...) vào ô bên dưới để khôi phục tiến trình:</p>
-      <textarea id="o-dan-ma-save-backup" class="o-nhap-ma-luu" rows="4" placeholder="Dán mã lưu trữ tại đây..."></textarea>
-      <input type="file" id="input-nap-file-save-json" accept=".json,application/json" class="an" aria-label="Chọn file save JSON" />
+      <p id="mt-ma-save-backup" style="font-size:12px;color:#cbd5e1;margin:0;">Dán chuỗi Mã Save (eyJ...) hoặc nội dung file JSON ({...}) vào ô bên dưới để khôi phục tiến trình:</p>
+      <textarea id="o-dan-ma-save-backup" class="o-nhap-ma-luu" rows="4" placeholder="Dán mã Save (eyJ...) hoặc nội dung JSON ({...}) tại đây..."></textarea>
       <div class="hang-hai-nut">
         <button type="button" id="nut-copy-lai-ma-save" class="nut-chinh an">📋 Sao chép mã</button>
         <button type="button" id="nut-xac-nhan-nhap-save" class="nut-chinh">Khôi phục ngay</button>
@@ -11567,19 +11610,23 @@
             <button type="button" id="btn-nha-nghi-dem" class="nut-chinh-lon" style="background:linear-gradient(135deg,#4f46e5,#0284c7);">🛏️ Nghỉ ngơi qua đêm (Tua tới 06:00 sáng)</button>
             <button type="button" id="btn-nha-mo-nang-cap" class="nut-phu-lon" style="border-color:rgba(250,204,21,0.85);color:#fef08a;">🔨 Mở Bảng Nâng Cấp Nhà (${stNha.cap < 5 ? "Cấp tiếp: " + DU_LIEU_NHA_CUA_TOI[stNha.cap + 1].gia.toLocaleString("vi-VN") + " vàng" : "Đã đạt Tối Thượng Cấp 5"})</button>
           </div>
-          <div class="khung-save-compact-v115" style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.38);">
+          <div class="khung-save-compact-v115" style="margin-top:10px;padding:11px 12px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.38);">
             <div class="dau-khung-save-v115">
-              <strong style="font-size:12px;color:#7dd3fc;">💾 Quản lý Dữ liệu Save</strong>
-              <button type="button" id="btn-nha-nap-json" class="nut-nap-file-nho-v115" title="Khôi phục từ file .json">📂 Nạp .json</button>
+              <strong style="font-size:12.5px;color:#7dd3fc;">💾 Quản Lý Dữ Liệu Save</strong>
             </div>
             <div id="nha-save-status" style="font-size:10.5px;color:#86efac;font-weight:700;">${lastSaveStr}</div>
             <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
             <button type="button" id="btn-nha-luu-ngay" class="nut-chinh" style="min-height:38px;background:linear-gradient(135deg,#059669,#0284c7);font-size:12.5px;">💾 Lưu Game Ngay</button>
             <div class="thanh-save-v115">
               <input type="text" id="input-save-code-nha" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
-              <button type="button" id="btn-nha-xuat-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
-              <button type="button" id="btn-nha-nhap-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
-              <button type="button" id="btn-nha-tai-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+              <div class="hang-nut-save-v122">
+                <button type="button" id="btn-nha-xuat-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+                <button type="button" id="btn-nha-nhap-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+              </div>
+              <div class="hang-nut-save-v122">
+                <button type="button" id="btn-nha-tai-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 Tải file .json</button>
+                <button type="button" id="btn-nha-nap-json" class="nut-save-bar-v115 nap-file" title="Khôi phục từ file .json">📂 Nạp file .json</button>
+              </div>
             </div>
             <div id="status-save-bar-nha" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
           </div>
@@ -18610,11 +18657,12 @@
         if (!it || typeof it.id !== "string" || !DU_LIEU_QUAI[it.id] || !Number.isInteger(it.cap) || it.cap < 1 || it.cap > CAP_TOI_DA) return null;
         const q = taoQuai(it.id, it.cap, Boolean(it.isShiny || it.laAnhKim)); if (it.trangThai && DU_LIEU_TRANG_THAI[it.trangThai]) q.trangThai = it.trangThai; q.khongHoiTienHoa = Boolean(it.khongHoiTienHoa); q.heldItem = (it.heldItem && DU_LIEU_VAT_PHAM[it.heldItem]) ? it.heldItem : null; q.nature = (it.nature && DU_LIEU_TINH_CACH[it.nature]) ? it.nature : "can_bang"; q.friendship = chuanHoaFriendship(it.friendship, 20); q.isAwakened = Boolean(it.isAwakened); q.bacGacha = (typeof it.bacGacha === "string" && it.bacGacha) ? it.bacGacha : null; q.ivs = (it.ivs && typeof it.ivs === "object") ? { hp: Math.max(0, Math.min(31, Math.floor(it.ivs.hp ?? 15))), tc: Math.max(0, Math.min(31, Math.floor(it.ivs.tc ?? 15))), pt: Math.max(0, Math.min(31, Math.floor(it.ivs.pt ?? 15))), td: Math.max(0, Math.min(31, Math.floor(it.ivs.td ?? 15))) } : { ...IV_MAC_DINH_HANG_B }; if (it.isEgg) { q.isEgg = true; q.ten = "Trứng bí ẩn"; q.emoji = "🥚"; q.hpHienTai = 0; q.eggSpeciesId = it.eggSpeciesId || q.id; q.eggSteps = Math.max(0, Math.floor(it.eggSteps || 0)); q.eggMaxSteps = Math.max(50, Math.floor(it.eggMaxSteps || 300)); q.eggInheritedMove = it.eggInheritedMove || null; }
         q.kinhNghiem = it.cap >= CAP_TOI_DA ? 0 : Math.max(0, Math.floor(it.kinhNghiem || 0));
-        q.hpHienTai = Math.max(0, Math.min(q.hpToiDa, Math.floor(it.hpHienTai)));
+        const hpRaw = (typeof it.hpHienTai === "number" && Number.isFinite(it.hpHienTai)) ? it.hpHienTai : q.hpToiDa;
+        q.hpHienTai = Math.max(0, Math.min(q.hpToiDa, Math.floor(hpRaw)));
         q.soLanTienHoa = Math.max(0, Math.floor(it.soLanTienHoa || (DU_LIEU_QUAI[it.id].laTienHoa ? 1 : 0)));
         q.kyNangThucTinh = Array.isArray(it.kyNangThucTinh) ? it.kyNangThucTinh.filter(k => Boolean(DU_LIEU_KY_NANG_THUC_TINH[k])).slice(0, 5) : [];
         q.saoThucTinh = Math.max(q.kyNangThucTinh.length, Math.min(5, Math.floor(it.saoThucTinh || 0)));
-        capNhatChiSoTheoCap(q, true); q.hpHienTai = Math.max(0, Math.min(q.hpToiDa, Math.floor(it.hpHienTai)));
+        capNhatChiSoTheoCap(q, true); q.hpHienTai = Math.max(0, Math.min(q.hpToiDa, Math.floor(hpRaw)));
         if (Array.isArray(it.chieu) && it.chieu.length > 0) {
           const hopLe = it.chieu.filter(c => Boolean(DU_LIEU_CHIEU[c])).slice(0, 4);
           if (hopLe.length > 0) q.chieu = hopLe;
@@ -19695,7 +19743,15 @@
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return chuanHoaKetQua(JSON.parse(new TextDecoder().decode(bytes)));
       }
-      // 2) Hỗ trợ file .json (gói chuẩn POKEMON_3D_SAVE_JSON_V1 cũ & mới có checksum, hoặc JSON gốc)
+      // 2) Hỗ trợ chuỗi JSON bọc trong dấu ngoặc kép (vd: "eyJ...") hoặc file .json (gói POKEMON_3D_SAVE_JSON_V1 / JSON gốc / {duLieu:...})
+      if (trimmed.startsWith("\"") && trimmed.endsWith("\"")) {
+        try {
+          const unwrapped = JSON.parse(trimmed);
+          if (typeof unwrapped === "string" && unwrapped.trim()) {
+            return giaiMaSaveBackup(unwrapped);
+          }
+        } catch (_) {}
+      }
       if (trimmed.startsWith("{")) {
         let obj;
         try { obj = JSON.parse(trimmed); } catch (_) {
@@ -19715,6 +19771,15 @@
             return giaiMaSaveBackup(obj.backupCode);
           }
           throw new Error("File Save (.json) thiếu trường dữ liệu bắt buộc!");
+        }
+        if (obj && obj.duLieu && typeof obj.duLieu === "object") {
+          return chuanHoaKetQua(obj.duLieu);
+        }
+        if (obj && obj.saveData && typeof obj.saveData === "object") {
+          return chuanHoaKetQua(obj.saveData);
+        }
+        if (obj && obj.data && typeof obj.data === "object") {
+          return chuanHoaKetQua(obj.data);
         }
         return chuanHoaKetQua(obj);
       }
@@ -28611,7 +28676,7 @@
       const bStartPasteSave = document.getElementById("btn-start-paste-save");
       const bStartLoadJson = document.getElementById("btn-start-load-json");
 
-      const inputFileSaveJson = document.getElementById("input-nap-file-save-json");
+      const inputFileSaveJson = document.getElementById("importJsonFileInput") || document.getElementById("input-nap-file-save-json");
       const modalNhap = document.getElementById("modal-nhap-ma-save");
       const oDanSave = document.getElementById("o-dan-ma-save-backup");
       const bCopyLaiSave = document.getElementById("nut-copy-lai-ma-save");
@@ -28753,24 +28818,73 @@
         }
       };
 
-      window.moHopKhoiPhucMaSaveV112 = function moHopKhoiPhucMaSaveV112() {
-        phatAmThanh("bam_nut");
+      window.moHopKhoiPhucMaSaveV112 = function moHopKhoiPhucMaSaveV112(opts = null) {
+        try { phatAmThanh("bam_nut"); } catch (_) {}
         if (!modalNhap || !oDanSave) return;
-        document.getElementById("td-ma-save-backup").textContent = "📥 Khôi phục Mã Save";
-        document.getElementById("mt-ma-save-backup").textContent = "Dán chuỗi Mã Save (eyJ..., PKM2:... hoặc JSON) vào ô bên dưới để khôi phục nguyên vẹn tài khoản:";
+        const fromFallback = Boolean(opts && opts.fromFileFallback);
+        const tdEl = document.getElementById("td-ma-save-backup");
+        const mtEl = document.getElementById("mt-ma-save-backup");
+        if (tdEl) tdEl.textContent = fromFallback ? "📂 Dán Nội Dung File .json / Mã Save" : "📥 Khôi phục Mã Save";
+        if (mtEl) mtEl.textContent = fromFallback
+          ? "Trình duyệt chặn mở trình chọn file trực tiếp — bạn hãy dán nội dung file .json ({...}) hoặc chuỗi Mã Save (eyJ...) vào ô bên dưới:"
+          : "Dán chuỗi Mã Save (eyJ...) hoặc nội dung JSON ({...}) vào ô bên dưới để khôi phục nguyên vẹn tài khoản:";
         oDanSave.readOnly = false;
         oDanSave.value = "";
         if (bCopyLaiSave) bCopyLaiSave.classList.add("an");
         if (bOkNhap) bOkNhap.classList.remove("an");
+        if (opts && (opts.inputEl || opts.statusEl)) {
+          _activeSaveBarForFileV115 = { inputEl: opts.inputEl || null, statusEl: opts.statusEl || null };
+        }
         modalNhap.classList.remove("an");
+        try { oDanSave.focus(); } catch (_) {}
       };
 
+      let _filePickerFallbackTimerV123 = null;
       window.moChonFileSaveJsonV114 = function moChonFileSaveJsonV114(inputEl = null, statusEl = null) {
-        phatAmThanh("bam_nut");
-        if (!inputFileSaveJson) return;
         _activeSaveBarForFileV115 = { inputEl, statusEl };
-        inputFileSaveJson.value = "";
-        inputFileSaveJson.click();
+        if (_filePickerFallbackTimerV123) {
+          clearTimeout(_filePickerFallbackTimerV123);
+          _filePickerFallbackTimerV123 = null;
+        }
+        const fileInp = document.getElementById("importJsonFileInput") || inputFileSaveJson;
+        if (!fileInp) {
+          window.moHopKhoiPhucMaSaveV112({ fromFileFallback: true, inputEl, statusEl });
+          return;
+        }
+        let pickerOpened = false;
+        const markOpened = () => {
+          pickerOpened = true;
+          if (_filePickerFallbackTimerV123) {
+            clearTimeout(_filePickerFallbackTimerV123);
+            _filePickerFallbackTimerV123 = null;
+          }
+          window.removeEventListener("blur", markOpened);
+          fileInp.removeEventListener("change", markOpened);
+          fileInp.removeEventListener("cancel", markOpened);
+        };
+        window.addEventListener("blur", markOpened, { once: true });
+        fileInp.addEventListener("change", markOpened, { once: true });
+        fileInp.addEventListener("cancel", markOpened, { once: true });
+        try {
+          // Bắt buộc reset value & gọi .click() đồng bộ ngay trong sự kiện user gesture (trước âm thanh/async)
+          fileInp.value = "";
+          fileInp.click();
+        } catch (err) {
+          markOpened();
+          window.moHopKhoiPhucMaSaveV112({ fromFileFallback: true, inputEl, statusEl });
+          return;
+        }
+        try { phatAmThanh("bam_nut"); } catch (_) {}
+        // Fallback an toàn cho WebView hạn chế (Zalo/FB/iOS in-app) nếu trình duyệt âm thầm chặn input.click()
+        _filePickerFallbackTimerV123 = setTimeout(() => {
+          window.removeEventListener("blur", markOpened);
+          fileInp.removeEventListener("change", markOpened);
+          fileInp.removeEventListener("cancel", markOpened);
+          _filePickerFallbackTimerV123 = null;
+          if (!pickerOpened && typeof document.hasFocus === "function" && document.hasFocus()) {
+            window.moHopKhoiPhucMaSaveV112({ fromFileFallback: true, inputEl, statusEl });
+          }
+        }, 1200);
       };
 
       window.khoiPhucTuDuLieuSaveV114 = async function khoiPhucTuDuLieuSaveV114(rawText, nguon = "code", opts = null) {
@@ -28881,7 +28995,9 @@
         if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
         if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
         if (typeof capNhatMenuChinh === "function") capNhatMenuChinh();
+        if (typeof veDanhSachOLuu === "function") veDanhSachOLuu();
         if (typeof capNhatKhuTaiKhoanCaiDat === "function") capNhatKhuTaiKhoanCaiDat();
+        if (window.CloudSync && typeof window.CloudSync.renderStartCard === "function") window.CloudSync.renderStartCard();
 
         const tenHlv = (hopLe.nhanVat && hopLe.nhanVat.ten) ? hopLe.nhanVat.ten : "Huấn Luyện Viên";
         const msgSuccess = `✅ Đã khôi phục tiến trình của ${tenHlv} thành công!`;
@@ -28917,27 +29033,53 @@
       if (inpSaveStart) inpSaveStart.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); window.xuLyNhapMaSaveBarV115(inpSaveStart, stSaveStart); } });
 
       if (inputFileSaveJson) {
-        inputFileSaveJson.onchange = (ev) => {
-          const f = ev.target && ev.target.files && ev.target.files[0];
-          if (!f) return;
-          const barCtx = _activeSaveBarForFileV115 || { inputEl: null, statusEl: null };
-          const reader = new FileReader();
-          reader.onload = async () => {
-            const txt = String(reader.result || "").replace(/^\uFEFF/, "").trim();
-            await window.khoiPhucTuDuLieuSaveV114(txt, "file", {
-              inputEl: barCtx.inputEl,
-              statusEl: barCtx.statusEl,
-              keepOpen: Boolean(barCtx.statusEl)
-            });
-          };
-          reader.onerror = () => {
+        const xuLyDocNoiDungFileSaveV123 = async (rawText, barCtx) => {
+          const txt = String(rawText || "").replace(/^\uFEFF/, "").trim();
+          if (!txt) {
             phatAmThanh("bat_that_bai");
-            const msgErr = "❌ Không thể đọc file Save (.json), vui lòng thử lại!";
-            hienTrangThaiThanhSaveV115(barCtx.statusEl, barCtx.inputEl, msgErr, "err");
-            hienThongBaoNoi(msgErr, "canh_bao");
-          };
-          reader.readAsText(f, "utf-8");
-          ev.target.value = "";
+            const msgEmpty = "❌ File Save (.json) đang trống, vui lòng chọn file hợp lệ!";
+            hienTrangThaiThanhSaveV115(barCtx.statusEl, barCtx.inputEl, msgEmpty, "err");
+            hienThongBaoNoi(msgEmpty, "canh_bao");
+            return;
+          }
+          await window.khoiPhucTuDuLieuSaveV114(txt, "file", {
+            inputEl: barCtx.inputEl,
+            statusEl: barCtx.statusEl,
+            keepOpen: Boolean(barCtx.statusEl)
+          });
+        };
+        inputFileSaveJson.onchange = (ev) => {
+          const targetEl = ev.target || inputFileSaveJson;
+          const f = targetEl && targetEl.files && targetEl.files[0];
+          if (!f) return;
+          const barCtx = _activeSaveBarForFileV115 || { inputEl: inpSaveStart || null, statusEl: stSaveStart || null };
+          if (typeof FileReader !== "undefined") {
+            const reader = new FileReader();
+            reader.onload = async () => {
+              await xuLyDocNoiDungFileSaveV123(reader.result, barCtx);
+            };
+            reader.onerror = () => {
+              phatAmThanh("bat_that_bai");
+              const msgErr = "❌ Không thể đọc file Save (.json), vui lòng thử lại!";
+              hienTrangThaiThanhSaveV115(barCtx.statusEl, barCtx.inputEl, msgErr, "err");
+              hienThongBaoNoi(msgErr, "canh_bao");
+            };
+            reader.onloadend = () => {
+              try { targetEl.value = ""; } catch (_) {}
+            };
+            reader.readAsText(f, "utf-8");
+          } else if (typeof f.text === "function") {
+            f.text().then(async (txt) => {
+              await xuLyDocNoiDungFileSaveV123(txt, barCtx);
+            }).catch(() => {
+              phatAmThanh("bat_that_bai");
+              const msgErr = "❌ Không thể đọc file Save (.json), vui lòng thử lại!";
+              hienTrangThaiThanhSaveV115(barCtx.statusEl, barCtx.inputEl, msgErr, "err");
+              hienThongBaoNoi(msgErr, "canh_bao");
+            }).finally(() => {
+              try { targetEl.value = ""; } catch (_) {}
+            });
+          }
         };
       }
 
@@ -28957,7 +29099,12 @@
 
       if (bOkNhap) bOkNhap.onclick = async () => {
         phatAmThanh("bam_nut");
-        await window.khoiPhucTuDuLieuSaveV114(oDanSave ? oDanSave.value : "", "code");
+        const barCtx = _activeSaveBarForFileV115 || { inputEl: null, statusEl: null };
+        await window.khoiPhucTuDuLieuSaveV114(oDanSave ? oDanSave.value : "", "code", {
+          inputEl: barCtx.inputEl,
+          statusEl: barCtx.statusEl,
+          keepOpen: Boolean(barCtx.statusEl && TRANG_THAI.manHienTai === "menu_chinh")
+        });
       };
 
       if (bDongNhap) bDongNhap.onclick = () => { phatAmThanh("bam_nut"); modalNhap?.classList?.add("an"); };
