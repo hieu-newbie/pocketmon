@@ -5702,6 +5702,7 @@
         <div id="huy-hieu-thoi-tiet-tran" class="huy-hieu-thoi-tiet-tran">☀️ Nắng dịu</div>
         <button type="button" id="nut-auto-tran" class="nut-auto-tran" title="Bật/tắt Tự động đánh thông minh (tự tắt khi gặp Shiny/Huyền Thoại)" aria-label="Tự động đánh">🤖 Auto</button>
         <button type="button" id="nut-toc-do-tran" class="nut-toc-do-tran" title="Đổi tốc độ trận đấu (x1 / x2 / x3)" aria-label="Tốc độ trận đấu">⏩ x1</button>
+        <button type="button" id="nut-hoi-ai-tran" title="Mở Trợ Lý AI Tư Vấn Kèo Đấu (Phím H)" aria-label="Hỏi AI trong trận" style="position:absolute;top:calc(env(safe-area-inset-top, 0px) + 8px);right:48px;z-index:25;height:34px;padding:0 10px;border-radius:999px;border:1.5px solid rgba(125,211,252,0.75);background:linear-gradient(135deg,rgba(14,165,233,0.82),rgba(124,58,237,0.82));backdrop-filter:blur(8px);color:#ffffff;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.35);">🤖 AI</button>
         <button type="button" id="nut-bang-khac-he-tran" title="Bảng tra cứu khắc hệ 18 hệ" aria-label="Bảng khắc hệ" style="position:absolute;top:calc(env(safe-area-inset-top, 0px) + 8px);right:8px;z-index:25;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.55);background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);color:#fde047;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.35);">?</button>
         <div id="san-khau-camera-v99" class="san-khau-camera-v99">
           <div id="nen-svg-tran" class="nen-svg-tran"></div>
@@ -31034,19 +31035,30 @@
       DU_LIEU_QUAI,
       DU_LIEU_HE,
       BANG_KHAC_CHE,
+      DU_LIEU_CHIEU,
       DU_LIEU_TIEN_HOA,
       DU_LIEU_VAT_PHAM,
       DU_LIEU_BAN_DO,
       DU_LIEU_XE_HOI,
       DU_LIEU_NHA_CUA_TOI,
-      getState: () => TRANG_THAI
+      getState: () => TRANG_THAI,
+      getActiveMon: () => (typeof layQuaiDangDau === "function" ? layQuaiDangDau() : null),
+      getNearBridge: () => (typeof BRIDGE_RACE_V140 !== "undefined" ? BRIDGE_RACE_V140.nearCau : null),
+      addQuizGold: (amount) => {
+        const bonus = Math.max(0, Math.floor(Number(amount) || 0));
+        if (!bonus) return;
+        TRANG_THAI.vang = (TRANG_THAI.vang || 0) + bonus;
+        if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+        if (typeof StorageManager !== "undefined" && typeof StorageManager.save === "function") StorageManager.save("ai_quiz_reward");
+        else if (typeof autoSaveGame === "function") autoSaveGame("ai_quiz_reward");
+      }
     };
 
   </script>
-  <!-- V1.2.5: LOCAL-ONLY SAVE STUB + QUẦY CHƠI CHUNG P2P LAN & ONLINE + V1.5.0 OFFLINE AI POKÉGUIDE -->
+  <!-- V1.2.5: LOCAL-ONLY SAVE STUB + QUẦY CHƠI CHUNG P2P LAN & ONLINE + V1.5.1 OFFLINE AI POKÉGUIDE -->
   <script src="./cloud-sync.js?v=1.2.5"></script>
   <script src="./online-ecosystem.js?v=1.4.0"></script>
   <script src="./lan-multiplayer.js?v=1.4.0"></script>
-  <script src="./ai-guide.js?v=1.5.0"></script>
+  <script src="./ai-guide.js?v=1.5.1"></script>
 </body>
 </html>

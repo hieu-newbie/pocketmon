@@ -5038,7 +5038,8 @@
     broadcastBridgeRaceStart: broadcastBridgeRaceStart,
     broadcastBridgeRaceFinish: broadcastBridgeRaceFinish,
     openPlayerMenu: openPlayerMenuV140,
-    openNearestPlayerMenu: openNearestOrFirstPlayerMenuV140
+    openNearestPlayerMenu: openNearestOrFirstPlayerMenuV140,
+    getActiveDuelState: () => state.duel3v3
   };
 
   function bootLanModule() {

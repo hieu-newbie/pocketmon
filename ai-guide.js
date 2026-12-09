@@ -1,32 +1,60 @@
 /* ============================================================================
- * OFFLINE SMART POKÉGUIDE ASSISTANT (ai-guide.js) — v1.5.0
+ * OFFLINE SMART POKÉGUIDE ASSISTANT (ai-guide.js) — v1.5.1
  * 100% Cục Bộ • Không API Key • Không gọi mạng ngoài • Glassmorphism HUD
- * Đọc trực tiếp dữ liệu thật từ game (DU_LIEU_QUAI, BANG_KHAC_CHE, DU_LIEU_VAT_PHAM,
- * DU_LIEU_TIEN_HOA, DU_LIEU_BAN_DO, DU_LIEU_XE_HOI, DU_LIEU_NHA_CUA_TOI, TRANG_THAI)
+ * Tính năng v1.5.1:
+ *  - Trả lời thẳng trọng tâm từ dòng 1, súc tích dễ đọc trên màn hình nhỏ
+ *  - Vietnamese NLP + chuẩn hóa viết tắt/từ lóng + Fuzzy Matcher (lệch 1–2 ký tự)
+ *  - Trí nhớ ngữ cảnh đa lượt (lastPokemon, lastItem, lastTopic, lastOpponentType)
+ *  - So sánh 2 Pokémon 1v1, Giả lập kèo trong trận (In-Battle Advisor), Soi Túi Đồ
+ *  - Quick Chips động theo tình huống & Mini-Game Đố Vui kiếm +50 Vàng (anti-spam)
  * ============================================================================ */
 (function () {
   "use strict";
 
-  const QUICK_CHIPS = [
-    { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa? Nên nâng con nào và mua đồ gì?" },
-    { label: "🔥 Bảng khắc hệ", query: "Cho tôi xem bảng khắc hệ chi tiết" },
-    { label: "💰 Cày Vàng & BP", query: "Cách cày Vàng, BP và Tinh thể tiến hóa nhanh nhất?" },
-    { label: "🚗 Xe & Đua Cầu Biển", query: "Hướng dẫn lái xe 4 chỗ qua Cầu Vượt Biển và Đua Xe Cầu Biển" },
-    { label: "✨ Săn Shiny & Bắt quái", query: "Cách săn quái Shiny và bắt Pokémon hiệu quả?" }
-  ];
-
-  const FALLBACK_CHIPS = [
-    { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" },
-    { label: "🔥 Lửa sợ hệ nào?", query: "Hệ Lửa sợ hệ nào và khắc hệ gì?" },
-    { label: "🏠 Nhà Của Tôi & Tượng 3D", query: "Hướng dẫn nâng cấp Nhà Của Tôi và đặt tượng 3D" },
-    { label: "💾 Xuất/Nhập Mã Save", query: "Cách sao lưu bằng Mã Save và file JSON" }
-  ];
+  const QUIZ_REWARD_GOLD = 50;
+  const QUIZ_COOLDOWN_MS = 45000; // 45s chống farm spam
 
   let isOpen = false;
   let initialized = false;
   let welcomed = false;
+  let activeQuiz = null;
+  let quizCooldownUntil = 0;
 
-  // ---------- TIỆN ÍCH CHUẨN HÓA TIẾNG VIỆT & TRUY CẬP DỮ LIỆU GAME ----------
+  // Trí nhớ ngữ cảnh đa lượt trong phiên chat
+  const conversationState = {
+    lastPokemon: null,       // { id, data }
+    lastItem: null,          // { id, data }
+    lastTopic: null,         // "pokemon" | "team" | "type" | "resource" | "vehicle" | "house" | "p2p" | "shiny" | "save" | "battle" | "inventory" | "quiz"
+    lastType: null,          // "lua" | "nuoc" | ...
+    lastOpponentType: null   // hệ đối thủ gần nhất trong trận
+  };
+
+  // ---------- 1. CHUẨN HÓA NGÔN NGỮ TIẾNG VIỆT, TỪ LÓNG & FUZZY MATCHER ----------
+  const SLANG_MAP = {
+    atk: "cong",
+    def: "thu",
+    spd: "toc",
+    speed: "toc",
+    mau: "hp",
+    dmg: "sat thuong",
+    dame: "sat thuong",
+    sm: "sat thuong",
+    ev: "tien hoa",
+    evo: "tien hoa",
+    tt: "tinh the",
+    gold: "vang",
+    coin: "vang",
+    car: "xe hoi",
+    cb: "cau bien",
+    pkb: "bong",
+    ball: "bong",
+    inv: "tui do",
+    bag: "tui do",
+    item: "trang bi",
+    eq: "trang bi",
+    vs: "vs"
+  };
+
   function normVi(str) {
     return String(str || "")
       .toLowerCase()
@@ -38,6 +66,14 @@
       .trim();
   }
 
+  function expandSlang(qNorm) {
+    if (!qNorm) return "";
+    return qNorm
+      .split(" ")
+      .map(tok => SLANG_MAP[tok] || tok)
+      .join(" ");
+  }
+
   function escHtml(str) {
     return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
@@ -46,18 +82,139 @@
       .replace(/"/g, "&quot;");
   }
 
+  function levenshtein(a, b) {
+    if (a === b) return 0;
+    const al = a.length, bl = b.length;
+    if (!al) return bl;
+    if (!bl) return al;
+    if (Math.abs(al - bl) > 2) return 99;
+    let prev = new Array(bl + 1);
+    let curr = new Array(bl + 1);
+    for (let j = 0; j <= bl; j++) prev[j] = j;
+    for (let i = 1; i <= al; i++) {
+      curr[0] = i;
+      let rowMin = i;
+      for (let j = 1; j <= bl; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        const val = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        curr[j] = val;
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > 2) return 99;
+      const tmp = prev; prev = curr; curr = tmp;
+    }
+    return prev[bl];
+  }
+
+  const STOP_PHRASES = new Set([
+    "cho toi", "xem bang", "he gi", "so gi", "so he", "con nao", "la gi", "o dau",
+    "lam sao", "cach nao", "doi hinh", "tui do", "cua hang", "bao nhieu", "so sanh",
+    "tien hoa", "tinh the", "khac he", "bang khac", "nha cua", "cau bien", "dua xe",
+    "ma save", "do vui", "trao doi", "co manh", "co on", "on chua", "nen dung", "nen mua"
+  ]);
+
+  function findFuzzyEntities(qNorm, dbObj, limit = 2) {
+    if (!qNorm || !dbObj) return [];
+    const tokens = qNorm.split(" ").filter(Boolean);
+    const entries = Object.keys(dbObj).map(id => {
+      const data = dbObj[id];
+      const tenNorm = normVi(data && data.ten ? data.ten : id);
+      const idNorm = normVi(id.replace(/_/g, " "));
+      const tenNoSpace = tenNorm.replace(/\s+/g, "");
+      const wordsCount = tenNorm.split(" ").filter(Boolean).length;
+      return { id, data, tenNorm, idNorm, tenNoSpace, wordsCount };
+    }).filter(e => e.tenNorm.length >= 3);
+
+    // Ưu tiên tên dài trước
+    entries.sort((a, b) => b.tenNorm.length - a.tenNorm.length);
+
+    const hits = [];
+    const usedIds = new Set();
+
+    // Bước 1: Khớp chính xác (substring / word boundary)
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (usedIds.has(e.id)) continue;
+      const esc = e.tenNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const reExact = new RegExp(`(?:^|\\s)${esc}(?:$|\\s)`);
+      const pos = qNorm.indexOf(e.tenNorm);
+      if (reExact.test(qNorm) || (e.idNorm.length >= 4 && new RegExp(`(?:^|\\s)${e.idNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`).test(qNorm))) {
+        usedIds.add(e.id);
+        hits.push({ id: e.id, data: e.data, dist: 0, pos: pos >= 0 ? pos : 999, len: e.tenNorm.length, exact: true });
+      }
+    }
+
+    // Bước 2: Tìm kiếm mờ (Fuzzy Levenshtein lệch 1–2 ký tự trên n-gram) nếu chưa đủ số lượng
+    if (hits.length < limit) {
+      const ngrams = [];
+      for (let len = 1; len <= Math.min(4, tokens.length); len++) {
+        for (let i = 0; i <= tokens.length - len; i++) {
+          const phrase = tokens.slice(i, i + len).join(" ");
+          if (phrase.length < 4 || STOP_PHRASES.has(phrase)) continue;
+          ngrams.push({ phrase, noSpace: phrase.replace(/\s+/g, ""), pos: i, wc: len });
+        }
+      }
+      const fuzzyCandidates = [];
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        if (usedIds.has(e.id)) continue;
+        let bestDist = 99, bestPos = 999;
+        const maxAllowed = e.tenNoSpace.length >= 7 ? 2 : 1;
+        for (let g = 0; g < ngrams.length; g++) {
+          const ng = ngrams[g];
+          if (Math.abs(ng.wc - e.wordsCount) > 1) continue;
+          const d1 = levenshtein(ng.phrase, e.tenNorm);
+          const d2 = levenshtein(ng.noSpace, e.tenNoSpace);
+          const d = Math.min(d1, d2);
+          const maxLen = Math.max(ng.noSpace.length, e.tenNoSpace.length);
+          const sim = 1 - d / Math.max(1, maxLen);
+          if (d <= maxAllowed && sim >= 0.72 && d < bestDist) {
+            bestDist = d;
+            bestPos = ng.pos;
+          }
+        }
+        if (bestDist <= 2) {
+          fuzzyCandidates.push({ id: e.id, data: e.data, dist: bestDist, pos: bestPos, len: e.tenNorm.length, exact: false });
+        }
+      }
+      fuzzyCandidates.sort((a, b) => (a.dist - b.dist) || (b.len - a.len) || (a.pos - b.pos));
+      for (let i = 0; i < fuzzyCandidates.length && hits.length < limit; i++) {
+        const c = fuzzyCandidates[i];
+        if (usedIds.has(c.id)) continue;
+        // Tránh 2 ứng viên fuzzy đè cùng vị trí token
+        if (hits.some(h => !h.exact && Math.abs(h.pos - c.pos) === 0)) continue;
+        usedIds.add(c.id);
+        hits.push(c);
+      }
+    }
+
+    // Sắp theo thứ tự xuất hiện tự nhiên trong câu (rất quan trọng cho "A vs B")
+    hits.sort((a, b) => (a.pos - b.pos) || (a.dist - b.dist));
+    return hits.slice(0, limit);
+  }
+
+  // ---------- 2. TRUY CẬP DỮ LIỆU THẬT CỦA GAME ----------
   function getCtx() {
     const b = window.POKEGUIDE_DATA || {};
+    const state = b.getState ? b.getState() : (typeof TRANG_THAI !== "undefined" ? TRANG_THAI : null);
+    const activeDuel = (typeof window.LAN_MP !== "undefined" && typeof window.LAN_MP.getActiveDuelState === "function")
+      ? window.LAN_MP.getActiveDuelState()
+      : null;
     return {
       quaiDb: b.DU_LIEU_QUAI || (typeof DU_LIEU_QUAI !== "undefined" ? DU_LIEU_QUAI : {}),
       heDb: b.DU_LIEU_HE || (typeof DU_LIEU_HE !== "undefined" ? DU_LIEU_HE : {}),
       khacChe: b.BANG_KHAC_CHE || (typeof BANG_KHAC_CHE !== "undefined" ? BANG_KHAC_CHE : {}),
+      chieuDb: b.DU_LIEU_CHIEU || (typeof DU_LIEU_CHIEU !== "undefined" ? DU_LIEU_CHIEU : {}),
       tienHoaDb: b.DU_LIEU_TIEN_HOA || (typeof DU_LIEU_TIEN_HOA !== "undefined" ? DU_LIEU_TIEN_HOA : {}),
       vatPhamDb: b.DU_LIEU_VAT_PHAM || (typeof DU_LIEU_VAT_PHAM !== "undefined" ? DU_LIEU_VAT_PHAM : {}),
       banDoDb: b.DU_LIEU_BAN_DO || (typeof DU_LIEU_BAN_DO !== "undefined" ? DU_LIEU_BAN_DO : {}),
       xeDb: b.DU_LIEU_XE_HOI || (typeof DU_LIEU_XE_HOI !== "undefined" ? DU_LIEU_XE_HOI : {}),
       nhaDb: b.DU_LIEU_NHA_CUA_TOI || (typeof DU_LIEU_NHA_CUA_TOI !== "undefined" ? DU_LIEU_NHA_CUA_TOI : {}),
-      state: b.getState ? b.getState() : (typeof TRANG_THAI !== "undefined" ? TRANG_THAI : null)
+      getActiveMon: b.getActiveMon || (() => (state && Array.isArray(state.doiHinh) ? state.doiHinh.find(q => q && !q.isEgg && q.hpHienTai > 0) || state.doiHinh[0] : null)),
+      getNearBridge: b.getNearBridge || (() => (typeof window.BRIDGE_RACE_V140 !== "undefined" ? window.BRIDGE_RACE_V140.nearCau : null)),
+      addQuizGold: b.addQuizGold || null,
+      activeDuel: (activeDuel && !activeDuel.finished) ? activeDuel : null,
+      state
     };
   }
 
@@ -72,13 +229,19 @@
   }
 
   function fmtHe(heKey, heDb) {
-    const h = heDb[heKey];
+    const h = heDb && heDb[heKey];
     return h ? `${h.icon} ${h.ten}` : String(heKey || "Thường");
+  }
+
+  function getMult(atkType, defType, khacChe) {
+    return (khacChe && khacChe[atkType] && typeof khacChe[atkType][defType] === "number")
+      ? khacChe[atkType][defType]
+      : 1;
   }
 
   function getWeaknessesOf(defType, khacChe) {
     const res = [];
-    Object.keys(khacChe).forEach(atk => {
+    Object.keys(khacChe || {}).forEach(atk => {
       if (khacChe[atk] && khacChe[atk][defType] > 1.05) res.push(atk);
     });
     return res;
@@ -86,7 +249,7 @@
 
   function getStrengthsOf(atkType, khacChe) {
     const res = [];
-    const row = khacChe[atkType] || {};
+    const row = (khacChe && khacChe[atkType]) || {};
     Object.keys(row).forEach(def => {
       if (row[def] > 1.05) res.push(def);
     });
@@ -95,7 +258,7 @@
 
   function getResistsOf(defType, khacChe) {
     const res = [];
-    Object.keys(khacChe).forEach(atk => {
+    Object.keys(khacChe || {}).forEach(atk => {
       if (khacChe[atk] && khacChe[atk][defType] < 0.95) res.push(atk);
     });
     return res;
@@ -111,84 +274,314 @@
     return `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}.${String(cs).padStart(2, "0")}`;
   }
 
-  // ---------- 1) TRA CỨU POKÉMON CỤ THỂ ----------
-  function findMentionedPokemon(qNorm, quaiDb) {
-    const entries = Object.keys(quaiDb).map(id => {
-      const m = quaiDb[id];
-      return {
-        id,
-        data: m,
-        tenNorm: normVi(m.ten),
-        idNorm: normVi(id.replace(/_/g, " "))
-      };
-    });
-    // Ưu tiên tên dài hơn trước để không nhận nhầm tên con bậc 1 với bậc 2/3
-    entries.sort((a, b) => b.tenNorm.length - a.tenNorm.length);
-    for (let i = 0; i < entries.length; i++) {
-      const e = entries[i];
-      if (!e.tenNorm) continue;
-      const reTen = new RegExp(`(?:^|\\s)${e.tenNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:$|\\s)`);
-      if (reTen.test(qNorm) || qNorm.includes(e.tenNorm) || (e.idNorm.length >= 4 && qNorm.includes(e.idNorm))) {
-        return e;
+  function getBestGemForType(heKey) {
+    const map = {
+      lua: { id: "ngoc_lua", ten: "Ngọc Hỏa Diễm", gia: "1.800🪙" },
+      nuoc: { id: "ngoc_nuoc", ten: "Ngọc Thủy Triều", gia: "1.800🪙" },
+      co: { id: "ngoc_co", ten: "Ngọc Thảo Mộc", gia: "1.800🪙" },
+      dien: { id: "ngoc_dien", ten: "Ngọc Lôi Điện", gia: "1.800🪙" }
+    };
+    return map[heKey] || { id: "muscle_band", ten: "Băng Đô Sức Mạnh", gia: "2.800🪙" };
+  }
+
+  // ---------- 3. CÁC BỘ TRẢ LỜI TRỌNG TÂM & TÍNH TOÁN CHIẾN THUẬT ----------
+
+  // 3A. Tra cứu Pokémon (trả lời thẳng đúng câu hỏi con: sợ gì / chỉ số / tiến hóa / đeo đồ gì / tổng quan)
+  function buildPokemonAnswer(found, qExp, ctx) {
+    const { id, data: m } = found;
+    const { heDb, khacChe, tienHoaDb, quaiDb, vatPhamDb, state } = ctx;
+    conversationState.lastPokemon = { id, data: m };
+    conversationState.lastType = m.he;
+    conversationState.lastTopic = "pokemon";
+
+    const weak = getWeaknessesOf(m.he, khacChe);
+    const strong = getStrengthsOf(m.he, khacChe);
+    const resist = getResistsOf(m.he, khacChe);
+    const bst = (m.hp || 0) + (m.tanCong || 0) + (m.phongThu || 0) + (m.tocDo || 0);
+    const evo = tienHoaDb[id];
+    const gem = getBestGemForType(m.he);
+
+    const askWeak = /\b(so gi|so he|yeu gi|khac che no|bi khac|so nao|he nao khac)\b/.test(qExp);
+    const askStrong = /\b(khac gi|khac he nao|danh manh|manh voi)\b/.test(qExp);
+    const askStats = /\b(chi so|hp|cong|thu|toc|stat|suc manh|tong chi so)\b/.test(qExp);
+    const askEvo = /\b(tien hoa|cap may|len dang|evo)\b/.test(qExp);
+    const askEquip = /\b(deo|ngoc|trang bi|cam do|item|hop do|mua do)\b/.test(qExp);
+
+    const lines = [];
+
+    // Dòng 1: ĐI THẲNG VÀO ĐÁP ÁN TRỌNG TÂM CÂU HỎI
+    if (askWeak && !askStats && !askEvo && !askEquip) {
+      lines.push(`⚠️ <strong>${escHtml(m.ten)}</strong> (${escHtml(fmtHe(m.he, heDb))}) sợ: ${weak.length ? weak.map(t => `<b>${escHtml(fmtHe(t, heDb))} (1.5×)</b>`).join(", ") : "<b>Không bị hệ nào khắc</b>"}.`);
+      if (resist.length) lines.push(`• 🛡️ Kháng tốt (0.5×): ${resist.map(t => escHtml(fmtHe(t, heDb))).join(", ")}.`);
+    } else if (askStrong && !askWeak && !askStats) {
+      lines.push(`⚔️ <strong>${escHtml(m.ten)}</strong> (${escHtml(fmtHe(m.he, heDb))}) khắc mạnh: ${strong.length ? strong.map(t => `<b>${escHtml(fmtHe(t, heDb))} (1.5×)</b>`).join(", ") : "<b>Đánh cân bằng 1× mọi hệ</b>"}.`);
+      if (weak.length) lines.push(`• ⚠️ Cần tránh: ${weak.map(t => escHtml(fmtHe(t, heDb))).join(", ")} (1.5×).`);
+    } else if (askEvo && !askWeak && !askStats) {
+      if (evo && quaiDb[evo.thanhId]) {
+        lines.push(`🧬 <strong>${escHtml(m.ten)}</strong> tiến hóa thành <b>${escHtml(quaiDb[evo.thanhId].ten)}</b> ở <b>Lv.${evo.capCan}</b> (hoặc dùng <b>Đá Tiến Hóa</b>).`);
+      } else {
+        const preId = Object.keys(tienHoaDb).find(k => tienHoaDb[k] && tienHoaDb[k].thanhId === id);
+        lines.push(preId && quaiDb[preId]
+          ? `🧬 <strong>${escHtml(m.ten)}</strong> đã ở dạng tiến hóa cao (từ <b>${escHtml(quaiDb[preId].ten)}</b> Lv.${tienHoaDb[preId].capCan}) — hãy Thức Tỉnh ở <b>Lv.50+</b>.`
+          : `🧬 <strong>${escHtml(m.ten)}</strong> không có mốc tiến hóa cấp tiếp theo — hãy tập trung tăng cấp & Thức Tỉnh.`);
       }
+    } else if (askEquip) {
+      const hasInBag = Boolean(state && state.tuiDo && (state.tuiDo[gem.id] || 0) > 0);
+      lines.push(`🎒 Đồ hợp nhất cho <strong>${escHtml(m.ten)}</strong> (${escHtml(fmtHe(m.he, heDb))}): <b>${escHtml(gem.ten)}</b> ${hasInBag ? "(✅ <b>Đang có sẵn trong Túi!</b>)" : `(${gem.gia} tại Cửa Hàng)`}.`);
+      lines.push(`• 🥊 Dự phòng: <b>Băng Đô Sức Mạnh</b> (+15% ST) hoặc <b>Dây Đai Sinh Tồn</b> (trụ 1 HP chống Boss).`);
+      if ((m.hp || 0) >= 62 || (m.phongThu || 0) >= 28) {
+        lines.push(`• 🍎 Chỉ số phòng thủ cao → rất hợp đeo <b>Trái Thừa (Leftovers)</b> hồi máu mỗi lượt.`);
+      }
+    } else if (askStats && !askWeak) {
+      lines.push(`📊 <strong>${escHtml(m.emoji || "🐾")} ${escHtml(m.ten)}</strong> (${escHtml(fmtHe(m.he, heDb))}): HP <b>${m.hp}</b> • Công <b>${m.tanCong}</b> • Thủ <b>${m.phongThu}</b> • Tốc <b>${m.tocDo}</b> (Tổng <b>${bst}</b>).`);
+      if (m.noiTai && m.noiTai.ten) lines.push(`• ✨ Nội tại <b>${escHtml(m.noiTai.ten)}</b>: ${escHtml(m.noiTai.moTa || "")}`);
+    } else {
+      // Tổng quan súc tích (khi hỏi chung "Con X hệ gì, sợ hệ nào?")
+      lines.push(`<strong>${escHtml(m.emoji || "🐾")} ${escHtml(m.ten)}</strong> — Hệ <b>${escHtml(fmtHe(m.he, heDb))}</b> • Sợ: ${weak.length ? weak.map(t => `<b>${escHtml(fmtHe(t, heDb))} (1.5×)</b>`).join(", ") : "<b>Không</b>"}.`);
+      lines.push(`• 📊 Chỉ số gốc: HP <b>${m.hp}</b> | Công <b>${m.tanCong}</b> | Thủ <b>${m.phongThu}</b> | Tốc <b>${m.tocDo}</b> (Tổng <b>${bst}</b>).`);
+      lines.push(`• ⚔️ Khắc mạnh (1.5×): ${strong.length ? strong.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Cân bằng 1×"}${evo && quaiDb[evo.thanhId] ? ` • 🧬 Tiến hóa: <b>${escHtml(quaiDb[evo.thanhId].ten)}</b> (Lv.${evo.capCan})` : ""}.`);
+    }
+
+    // Gợi ý đối chiếu đội hình thật (1 dòng ngắn gọn)
+    if (state && Array.isArray(state.doiHinh) && state.doiHinh.length) {
+      const own = state.doiHinh.find(q => q && q.id === id);
+      if (own && !askWeak) {
+        const held = (own.heldItem && vatPhamDb[own.heldItem]) ? vatPhamDb[own.heldItem].ten : "Chưa đeo đồ";
+        lines.push(`• 🎒 Đội bạn: <b>Lv.${own.cap}</b> (HP ${own.hpHienTai}/${own.hpToiDa} • ${escHtml(held)}).`);
+      }
+      if (weak.length && (askWeak || (!askEvo && !askEquip && !askStats))) {
+        const teamCounters = state.doiHinh.filter(q => q && !q.isEgg && weak.includes(q.he));
+        if (teamCounters.length) {
+          lines.push(`• 💡 Đội bạn khắc chế tốt bằng: <b>${teamCounters.map(c => `${escHtml(c.ten)} Lv.${c.cap}`).join(", ")}</b>.`);
+        } else {
+          const pcCounters = (state.pcStorage || []).filter(q => q && !q.isEgg && weak.includes(q.he)).slice(0, 2);
+          if (pcCounters.length) lines.push(`• 💻 Lấy từ Kho PC: <b>${pcCounters.map(c => `${escHtml(c.ten)} Lv.${c.cap}`).join(", ")}</b> khắc hệ 1.5×.`);
+        }
+      }
+    }
+
+    const otherLead = (state && Array.isArray(state.doiHinh))
+      ? state.doiHinh.find(q => q && !q.isEgg && q.id !== id)
+      : null;
+    const chips = [
+      { label: `⚠️ Nó sợ hệ gì?`, query: `Nó sợ hệ gì?` },
+      { label: `🎒 Đeo đồ nào hợp?`, query: `Đeo ngọc nào hợp cho nó?` }
+    ];
+    if (otherLead) chips.push({ label: `⚔️ So với ${otherLead.ten}`, query: `So với ${otherLead.ten}` });
+
+    return { html: lines.join("<br>"), chips };
+  }
+
+  // 3B. So sánh 2 Pokémon 1v1 ([A] vs [B])
+  function buildCompareAnswer(mA, mB, ctx) {
+    const { heDb, khacChe } = ctx;
+    const a = mA.data, b = mB.data;
+    conversationState.lastPokemon = mA;
+    conversationState.lastTopic = "pokemon";
+
+    const bstA = (a.hp || 0) + (a.tanCong || 0) + (a.phongThu || 0) + (a.tocDo || 0);
+    const bstB = (b.hp || 0) + (b.tanCong || 0) + (b.phongThu || 0) + (b.tocDo || 0);
+    const multAB = getMult(a.he, b.he, khacChe);
+    const multBA = getMult(b.he, a.he, khacChe);
+
+    const scoreA = (a.tanCong || 20) * multAB * 1.45 + (a.hp || 50) * 0.55 + (a.phongThu || 20) * 0.45 + (a.tocDo || 20) * 0.65;
+    const scoreB = (b.tanCong || 20) * multBA * 1.45 + (b.hp || 50) * 0.55 + (b.phongThu || 20) * 0.45 + (b.tocDo || 20) * 0.65;
+    const diff = Math.abs(scoreA - scoreB);
+    const verdict = diff < 4
+      ? `⚖️ Kèo 1v1 cân sức giữa <b>${escHtml(a.ten)}</b> và <b>${escHtml(b.ten)}</b> (phụ thuộc cấp độ & chiêu thức)!`
+      : (scoreA > scoreB
+          ? `🏆 Kèo 1v1: <b>${escHtml(a.ten)}</b> chiếm ưu thế thắng <b>${escHtml(b.ten)}</b>!`
+          : `🏆 Kèo 1v1: <b>${escHtml(b.ten)}</b> chiếm ưu thế thắng <b>${escHtml(a.ten)}</b>!`);
+
+    const cmp = (va, vb) => va > vb ? `<b>${va}</b> vs ${vb}` : (vb > va ? `${va} vs <b>${vb}</b>` : `${va} vs ${vb}`);
+    const lines = [
+      verdict,
+      `• <b>Hệ &amp; Khắc chế:</b> ${escHtml(a.ten)} (${escHtml(fmtHe(a.he, heDb))}) đánh <b>${multAB}×</b> • ${escHtml(b.ten)} (${escHtml(fmtHe(b.he, heDb))}) đánh <b>${multBA}×</b>`,
+      `• <b>HP:</b> ${cmp(a.hp, b.hp)} | <b>Công:</b> ${cmp(a.tanCong, b.tanCong)}`,
+      `• <b>Thủ:</b> ${cmp(a.phongThu, b.phongThu)} | <b>Tốc:</b> ${cmp(a.tocDo, b.tocDo)}`,
+      `• <b>Tổng chỉ số:</b> ${cmp(bstA, bstB)} (${a.tocDo >= b.tocDo ? escHtml(a.ten) : escHtml(b.ten)} ra đòn trước).`
+    ];
+    return {
+      html: lines.join("<br>"),
+      chips: [
+        { label: `🎒 Đồ hợp ${a.ten}`, query: `Đeo ngọc nào hợp cho ${a.ten}?` },
+        { label: `🎒 Đồ hợp ${b.ten}`, query: `Đeo ngọc nào hợp cho ${b.ten}?` }
+      ]
+    };
+  }
+
+  // 3C. Giả lập kèo đấu trong trận (In-Battle Advisor: Wild/Boss/Trainer + PvP 3v3)
+  function getActiveBattleContext(ctx) {
+    const st = ctx.state;
+    if (ctx.activeDuel && Array.isArray(ctx.activeDuel.oppTeam)) {
+      const opp = ctx.activeDuel.oppTeam[ctx.activeDuel.oppIdx || 0];
+      const activeMe = ctx.activeDuel.myTeam[ctx.activeDuel.myIdx || 0];
+      if (opp && activeMe) {
+        return { mode: "pvp", opp, activeMe, party: ctx.activeDuel.myTeam };
+      }
+    }
+    if (st && st.manHienTai === "chien_dau" && st.quaiDoiThu) {
+      const opp = st.quaiDoiThu;
+      const activeMe = ctx.getActiveMon ? ctx.getActiveMon() : (st.doiHinh && st.doiHinh[0]);
+      return { mode: st.laTranThuLinh ? "boss" : "wild", opp, activeMe, party: st.doiHinh || [] };
     }
     return null;
   }
 
-  function buildPokemonAnswer(found, ctx) {
-    const { id, data: m } = found;
-    const { heDb, khacChe, tienHoaDb, quaiDb, state } = ctx;
-    const weak = getWeaknessesOf(m.he, khacChe);
-    const strong = getStrengthsOf(m.he, khacChe);
-    const resist = getResistsOf(m.he, khacChe);
-    const rareMap = { thuong: "Thường", hiem: "Hiếm", cuc_hiem: "Cực hiếm", sieu_hiem: "Siêu hiếm", huyen_thoai: "Huyền thoại" };
-
-    const lines = [
-      `<strong>${escHtml(m.emoji || "🐾")} ${escHtml(m.ten)}</strong> — Hệ <strong>${escHtml(fmtHe(m.he, heDb))}</strong> (${escHtml(rareMap[m.doHiem] || m.doHiem || "Thường")})`,
-      `📊 <strong>Chỉ số gốc:</strong> HP <b>${m.hp}</b> • Công <b>${m.tanCong}</b> • Thủ <b>${m.phongThu}</b> • Tốc <b>${m.tocDo}</b>`,
-    ];
-
-    if (m.noiTai && m.noiTai.ten) {
-      lines.push(`✨ <strong>Nội tại (${escHtml(m.noiTai.ten)}):</strong> ${escHtml(m.noiTai.moTa || "")}`);
+  function buildInBattleAdvisorAnswer(ctx) {
+    const battle = getActiveBattleContext(ctx);
+    const { heDb, khacChe, chieuDb, vatPhamDb } = ctx;
+    conversationState.lastTopic = "battle";
+    if (!battle) {
+      return {
+        html: `⚔️ Bạn hiện không ở trong trận chiến. Hãy vào trận (quái hoang dã, Boss hoặc PvP 3v3) rồi bấm <b>🤖 AI</b> để tôi tính chiêu mạnh nhất theo thời gian thực!`,
+        chips: [
+          { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" },
+          { label: "🔥 Bảng khắc hệ", query: "Bảng khắc hệ" }
+        ]
+      };
     }
 
-    lines.push(
-      `⚠️ <strong>Sợ hệ (nhận 1.5× ST):</strong> ${weak.length ? weak.map(t => `<b>${escHtml(fmtHe(t, heDb))}</b>`).join(", ") : "Không bị khắc hệ nào"}`,
-      `⚔️ <strong>Khắc chế mạnh (gây 1.5× ST):</strong> ${strong.length ? strong.map(t => `<b>${escHtml(fmtHe(t, heDb))}</b>`).join(", ") : "Đánh cân bằng 1×"}`
-    );
-    if (resist.length) {
-      lines.push(`🛡️ <strong>Kháng tốt (chỉ nhận 0.5× ST):</strong> ${resist.map(t => escHtml(fmtHe(t, heDb))).join(", ")}`);
-    }
+    const opp = battle.opp;
+    const oppType = opp.he || "thuong";
+    conversationState.lastOpponentType = oppType;
+    if (opp.id && ctx.quaiDb[opp.id]) conversationState.lastPokemon = { id: opp.id, data: ctx.quaiDb[opp.id] };
 
-    // Tiến hóa
-    const evo = tienHoaDb[id];
-    if (evo && quaiDb[evo.thanhId]) {
-      lines.push(`🧬 <strong>Tiến hóa:</strong> Lên <b>${escHtml(quaiDb[evo.thanhId].ten)}</b> ở <b>Lv.${evo.capCan}</b> (hoặc dùng Đá Tiến Hóa).`);
-    } else {
-      const preId = Object.keys(tienHoaDb).find(k => tienHoaDb[k] && tienHoaDb[k].thanhId === id);
-      if (preId && quaiDb[preId]) {
-        lines.push(`🧬 <strong>Dạng tiến hóa cao</strong> từ <b>${escHtml(quaiDb[preId].ten)}</b> (mốc Lv.${tienHoaDb[preId].capCan}).`);
-      }
-    }
+    const evaluateMon = (mon) => {
+      const moves = (Array.isArray(mon.chieu) && mon.chieu.length) ? mon.chieu : ["can"];
+      let best = null;
+      const heldId = mon.heldItem || null;
+      const heldCfg = heldId ? vatPhamDb[heldId] : null;
+      const atkStat = Number(mon.tanCong || mon.tc || 25);
 
-    // Kiểm tra đội hình thực tế của người chơi
-    if (state && Array.isArray(state.doiHinh) && state.doiHinh.length) {
-      const ownedInParty = state.doiHinh.filter(q => q && q.id === id);
-      if (ownedInParty.length) {
-        const q = ownedInParty[0];
-        const heldName = (q.heldItem && ctx.vatPhamDb[q.heldItem]) ? ctx.vatPhamDb[q.heldItem].ten : "Chưa đeo đồ";
-        lines.push(`🎒 <strong>Trong đội của bạn:</strong> ${q.laAnhKim ? "✨ Shiny " : ""}${escHtml(q.ten)} đang ở <b>Lv.${q.cap}</b> (HP ${q.hpHienTai}/${q.hpToiDa} • Trang bị: ${escHtml(heldName)}).`);
-      }
-      const counters = state.doiHinh.filter(q => q && !q.isEgg && weak.includes(q.he));
-      if (counters.length) {
-        lines.push(`💡 <strong>Khắc tinh trong đội bạn:</strong> Hãy tung <b>${counters.map(c => `${escHtml(c.ten)} (Lv.${c.cap})`).join(", ")}</b> ra để áp đảo ${escHtml(m.ten)}!`);
-      } else if (weak.length) {
-        const pcCounters = (state.pcStorage || []).filter(q => q && !q.isEgg && weak.includes(q.he)).slice(0, 2);
-        if (pcCounters.length) {
-          lines.push(`💻 <strong>Gợi ý từ Kho PC:</strong> Bạn đang có <b>${pcCounters.map(c => `${escHtml(c.ten)} Lv.${c.cap}`).join(", ")}</b> khắc chế tốt ${escHtml(m.ten)}!`);
-        } else {
-          lines.push(`💡 <strong>Mẹo:</strong> Đội hình hiện tại chưa có hệ ${weak.map(t => escHtml(fmtHe(t, heDb))).join("/")} để khắc chế ${escHtml(m.ten)} — hãy thu phục thêm một con hệ này!`);
+      moves.forEach(mvId => {
+        const mv = chieuDb[mvId];
+        if (!mv) return;
+        const pwr = Number(mv.sucManh) || 0;
+        if (pwr <= 0) return;
+        const ppLeft = (mon.pp && typeof mon.pp[mvId] === "number") ? mon.pp[mvId] : 10;
+        if (ppLeft <= 0) return;
+        const mult = getMult(mv.he, oppType, khacChe);
+        const stab = (mv.he === mon.he) ? 1.15 : 1.0;
+        let itemMult = 1.0;
+        if (heldId === "muscle_band") itemMult = 1.15;
+        else if (heldCfg && heldCfg.tangHe && heldCfg.tangHe === mv.he) itemMult = 1.2;
+        const score = Math.round(pwr * mult * stab * itemMult * (atkStat / 25));
+        if (!best || score > best.score) {
+          best = { mvId, mv, mult, stab, itemMult, score, heldTen: heldCfg ? heldCfg.ten : null };
         }
+      });
+      const defRisk = getMult(oppType, mon.he || "thuong", khacChe);
+      return { mon, best, defRisk };
+    };
+
+    const living = battle.party.filter(m => m && !m.isEgg && ((m.hpHienTai ?? m.hp ?? 1) > 0));
+    const evals = living.map(evaluateMon).filter(x => x.best);
+    evals.sort((a, b) => (b.best.score / Math.max(0.8, b.defRisk)) - (a.best.score / Math.max(0.8, a.defRisk)));
+
+    const activeEval = evals.find(e => e.mon === battle.activeMe || (battle.activeMe && e.mon.id === battle.activeMe.id && e.mon.cap === battle.activeMe.cap && e.mon.hpHienTai === battle.activeMe.hpHienTai)) || evals[0];
+    const bestOverall = evals[0];
+    const lines = [];
+
+    if (!bestOverall) {
+      lines.push(`⚠️ Đội hình không còn chiêu tấn công còn PP — hãy dùng <b>Thuốc hồi máu</b> hoặc đổi Pokémon!`);
+    } else if (activeEval && bestOverall === activeEval) {
+      const b = activeEval.best;
+      lines.push(`⚔️ <b>Tung ngay [${escHtml(b.mv.ten)}]</b> (${escHtml(fmtHe(b.mv.he, heDb))} • <b>${b.mult}× ST</b>${b.itemMult > 1 ? ` + ${escHtml(b.heldTen)}` : ""}) lên <b>${escHtml(opp.ten)}</b>!`);
+      if (activeEval.defRisk > 1.05) {
+        lines.push(`• ⚠️ Cảnh báo: <b>${escHtml(activeEval.mon.ten)}</b> bị ${escHtml(opp.ten)} khắc hệ <b>1.5×</b> — cân nhắc Phòng thủ hoặc hồi máu.`);
+      } else {
+        lines.push(`• ✅ Kèo thuận lợi: <b>${escHtml(activeEval.mon.ten)}</b> chỉ nhận <b>${activeEval.defRisk}×</b> từ hệ ${escHtml(fmtHe(oppType, heDb))}.`);
+      }
+    } else {
+      const b = bestOverall.best;
+      lines.push(`🔄 <b>Đổi sang ${escHtml(bestOverall.mon.ten)}</b> rồi tung <b>[${escHtml(b.mv.ten)}]</b> (${b.mult}× ST • điểm sát thương <b>${b.score}</b>)!`);
+      if (activeEval) {
+        lines.push(`• ⚡ Nếu giữ <b>${escHtml(activeEval.mon.ten)}</b> trên sân: dùng <b>[${escHtml(activeEval.best.mv.ten)}]</b> (${activeEval.best.mult}× ST • điểm ${activeEval.best.score}).`);
+      }
+    }
+
+    const oppWeak = getWeaknessesOf(oppType, khacChe);
+    lines.push(`• 🎯 Điểm yếu của <b>${escHtml(opp.ten)}</b> (${escHtml(fmtHe(oppType, heDb))}): ${oppWeak.length ? oppWeak.map(t => `<b>${escHtml(fmtHe(t, heDb))}</b>`).join(", ") : "Không có"}.`);
+
+    return {
+      html: lines.join("<br>"),
+      chips: [
+        { label: `🔍 Chi tiết ${opp.ten}`, query: `Con ${opp.ten} chỉ số bao nhiêu?` },
+        { label: "🎒 Soi túi đồ", query: "Soi túi đồ tối ưu trang bị" }
+      ]
+    };
+  }
+
+  // 3D. Soi Túi Đồ & Tối Ưu Trang Bị Tự Động
+  function buildInventoryOptimizerAnswer(ctx) {
+    const { state, vatPhamDb, heDb, tienHoaDb, quaiDb } = ctx;
+    conversationState.lastTopic = "inventory";
+    if (!state || !Array.isArray(state.doiHinh) || !state.doiHinh.length) {
+      return { html: "🎒 Vào game trước để tôi quét Túi Đồ và Đội Hình thật của bạn nhé!", chips: [] };
+    }
+
+    const bag = state.tuiDo || {};
+    const nl = state.nguyenLieu || {};
+    const party = state.doiHinh.filter(q => q && !q.isEgg);
+    const lines = [];
+    const recs = [];
+
+    // 1) Tìm vật phẩm trang bị đang có sẵn trong túi (chưa gắn)
+    const equipKeys = Object.keys(vatPhamDb).filter(k => vatPhamDb[k].loai === "trang_bi" && (bag[k] || 0) > 0);
+    equipKeys.forEach(itemId => {
+      const item = vatPhamDb[itemId];
+      const qty = bag[itemId];
+      let target = null;
+      if (item.tangHe) {
+        target = party.find(q => q.he === item.tangHe && !q.heldItem) || party.find(q => q.he === item.tangHe);
+      } else if (itemId === "exp_share") {
+        target = [...party].sort((a, b) => a.cap - b.cap)[0];
+      } else if (itemId === "muscle_band") {
+        target = [...party].sort((a, b) => (b.tanCong || 0) - (a.tanCong || 0))[0];
+      } else if (itemId === "leftovers") {
+        target = [...party].sort((a, b) => (b.hpToiDa || 0) - (a.hpToiDa || 0))[0];
+      } else {
+        target = party.find(q => !q.heldItem) || party[0];
+      }
+      if (target) {
+        recs.push(`• ${item.emoji} <b>${escHtml(item.ten)} (×${qty} sẵn trong túi)</b> → gắn cho <b>${escHtml(target.ten)}</b> (Lv.${target.cap}).`);
+      }
+    });
+
+    // 2) Vật phẩm nâng cấp sức mạnh có sẵn trong túi (Đá Tiến Hóa, Kẹo Tăng Cấp, Đá Thức Tỉnh, Vé Gacha)
+    if ((bag.da_tien_hoa || 0) > 0) {
+      const evoMon = party.find(q => tienHoaDb[q.id] && quaiDb[tienHoaDb[q.id].thanhId]);
+      recs.push(evoMon
+        ? `• 💠 <b>Đá Tiến Hóa (×${bag.da_tien_hoa})</b> → dùng ngay để tiến hóa <b>${escHtml(evoMon.ten)}</b> lên <b>${escHtml(quaiDb[tienHoaDb[evoMon.id].thanhId].ten)}</b>!`
+        : `• 💠 Bạn đang giữ <b>×${bag.da_tien_hoa} Đá Tiến Hóa</b> — để dành cho Pokémon chưa đạt bậc cuối.`);
+    }
+    if ((bag.rare_candy || 0) > 0) {
+      const top = [...party].sort((a, b) => b.cap - a.cap)[0];
+      recs.push(`• 🍬 <b>Kẹo Tăng Cấp (×${bag.rare_candy})</b> → dùng cho <b>${escHtml(top.ten)}</b> vượt mốc cấp/tiến hóa nhanh.`);
+    }
+    if ((nl.tinhThachThucTinh || 0) > 0) {
+      recs.push(`• 🌠 <b>Tinh Thạch Thức Tỉnh (×${nl.tinhThachThucTinh})</b> → mang tới <b>Đền Thức Tỉnh</b> nâng sao ★ kỹ năng!`);
+    }
+    if ((bag.ve_gacha || 0) > 0) {
+      recs.push(`• 🎟️ <b>Vé Quay Gacha (×${bag.ve_gacha})</b> → ghé <b>Trạm Gacha</b> quay x1 miễn phí!`);
+    }
+
+    if (recs.length > 0) {
+      lines.push(`🎒 <strong>Tìm thấy ${recs.length} món tối ưu sẵn trong Túi Đồ:</strong>`, ...recs);
+    } else {
+      lines.push(`🎒 <strong>Túi hiện chưa có trang bị cầm tay trống</strong> (Đang có <b>${(state.vang || 0).toLocaleString("vi-VN")} 🪙</b>):`);
+    }
+
+    // Gợi ý mua thêm 1-2 món Cửa Hàng tối ưu nhất cho đội hình hiện tại
+    const emptySlotMon = party.find(q => !q.heldItem);
+    if (emptySlotMon) {
+      const gem = getBestGemForType(emptySlotMon.he);
+      if (!(bag[gem.id] > 0)) {
+        lines.push(`• 🏪 Nên mua <b>${escHtml(gem.ten)} (${gem.gia})</b> đeo cho <b>${escHtml(emptySlotMon.ten)}</b> (${escHtml(fmtHe(emptySlotMon.he, heDb))}).`);
+      }
+      if (!(bag.focus_sash > 0) && (state.vang || 0) >= 2000) {
+        lines.push(`• 🎗️ Có đủ Vàng mua <b>Dây Đai Sinh Tồn (2.000🪙)</b> để trụ 1 HP đánh Boss.`);
       }
     }
 
@@ -196,116 +589,101 @@
       html: lines.join("<br>"),
       chips: [
         { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" },
-        { label: "🔥 Bảng khắc hệ", query: "Bảng khắc hệ" }
+        { label: "💰 Cách kiếm Vàng & Tinh thể", query: "Làm sao kiếm Vàng và Tinh thể?" }
       ]
     };
   }
 
-  // ---------- 2) PHÂN TÍCH ĐỘI HÌNH THỰC TẾ ----------
+  // 3E. Phân tích đội hình thực tế (ngắn gọn, đi thẳng vào đánh giá & hành động)
   function buildTeamAnalysisAnswer(ctx) {
     const { state, heDb, khacChe, tienHoaDb, quaiDb, vatPhamDb } = ctx;
-    if (!state || !Array.isArray(state.doiHinh) || state.doiHinh.length === 0) {
-      return {
-        html: "🎒 Bạn chưa bắt đầu hành trình hoặc chưa có Pokémon trong đội. Hãy vào game chọn Pokémon khởi đầu để tôi phân tích đội hình thật của bạn nhé!",
-        chips: QUICK_CHIPS.slice(1, 4)
-      };
+    conversationState.lastTopic = "team";
+    if (!state || !Array.isArray(state.doiHinh) || !state.doiHinh.length) {
+      return { html: "🎒 Chưa có Pokémon trong đội hình — hãy bắt đầu hành trình chọn starter trước nhé!", chips: [] };
     }
 
     const party = state.doiHinh.filter(q => q && !q.isEgg);
-    const pc = Array.isArray(state.pcStorage) ? state.pcStorage.filter(q => q && !q.isEgg) : [];
-    const lines = [`🛡️ <strong>Phân Tích Đội Hình Ra Trận (${party.length}/3 Pokémon)</strong>`];
-
+    const pc = (state.pcStorage || []).filter(q => q && !q.isEgg);
     const weakCount = {};
-    const typesInParty = new Set();
-    let minLv = 999, maxLv = 0;
-    let lowestMon = null;
-    const evoCandidates = [];
-    const awakenCandidates = [];
-    const noItemMons = [];
+    let evoBest = null;
+    const bag = state.tuiDo || {};
 
-    party.forEach((q, idx) => {
-      typesInParty.add(q.he);
-      if (q.cap < minLv) { minLv = q.cap; lowestMon = q; }
-      if (q.cap > maxLv) maxLv = q.cap;
-      const held = q.heldItem && vatPhamDb[q.heldItem] ? vatPhamDb[q.heldItem].ten : null;
-      if (!held) noItemMons.push(q);
-      const evo = tienHoaDb[q.id];
-      if (evo && quaiDb[evo.thanhId]) {
-        evoCandidates.push({ q, target: quaiDb[evo.thanhId].ten, capCan: evo.capCan, thieu: Math.max(0, evo.capCan - q.cap) });
+    party.forEach(q => {
+      getWeaknessesOf(q.he, khacChe).forEach(w => { weakCount[w] = (weakCount[w] || 0) + 1; });
+      const ev = tienHoaDb[q.id];
+      if (ev && quaiDb[ev.thanhId]) {
+        const thieu = Math.max(0, ev.capCan - q.cap);
+        if (!evoBest || thieu < evoBest.thieu) evoBest = { q, target: quaiDb[ev.thanhId].ten, capCan: ev.capCan, thieu };
       }
-      if (q.cap >= 45 && !q.isAwakened) awakenCandidates.push(q);
-
-      getWeaknessesOf(q.he, khacChe).forEach(w => {
-        weakCount[w] = (weakCount[w] || 0) + 1;
-      });
-
-      lines.push(
-        `${idx + 1}. <b>${q.laAnhKim ? "✨ " : ""}${escHtml(q.ten)}</b> (Lv.${q.cap} • ${escHtml(fmtHe(q.he, heDb))}) — ${held ? `🎒 ${escHtml(held)}` : "<i>Chưa đeo trang bị</i>"}`
-      );
     });
 
-    // Đánh giá lỗ hổng khắc hệ
-    const bigWeaknesses = Object.entries(weakCount).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
-    if (bigWeaknesses.length > 0) {
-      const wTxt = bigWeaknesses.map(([t, c]) => `<b>${escHtml(fmtHe(t, heDb))}</b> (${c}/${party.length} con bị khắc)`).join(", ");
-      lines.push(`⚠️ <strong>Lỗ hổng đội hình:</strong> Đội bạn đang cùng sợ ${wTxt}!`);
-      const needCounter = bigWeaknesses[0][0];
-      const bestCounterTypes = getWeaknessesOf(needCounter, khacChe);
-      if (bestCounterTypes.length) {
-        const pcMatch = pc.find(m => bestCounterTypes.includes(m.he));
-        if (pcMatch) {
-          lines.push(`💻 <strong>Gợi ý đổi Kho PC:</strong> Đưa <b>${escHtml(pcMatch.ten)}</b> (Lv.${pcMatch.cap} • ${escHtml(fmtHe(pcMatch.he, heDb))}) vào đội để vá lỗ hổng ngay!`);
-        } else {
-          lines.push(`💡 <strong>Khuyên dùng:</strong> Hãy thu phục thêm Pokémon hệ <b>${bestCounterTypes.map(t => escHtml(fmtHe(t, heDb))).join(" hoặc ")}</b> để cân bằng.`);
-        }
-      }
-    } else if (party.length >= 3 && typesInParty.size >= 3) {
-      lines.push(`✅ <strong>Cân bằng hệ tuyệt vời!</strong> 3 Pokémon mang 3 hệ khác nhau, không bị chung điểm yếu lớn.`);
-    } else if (party.length < 3) {
-      lines.push(`📌 Đội hình mới có <b>${party.length}/3</b> chỗ — hãy thu phục thêm Pokémon (hoặc lấy từ Kho PC) để đủ bộ 3 chiến thuật!`);
+    const bigWeak = Object.entries(weakCount).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
+    const headline = bigWeak.length
+      ? `⚠️ <strong>Đội hình (${party.length}/3) bị hở hệ ${escHtml(fmtHe(bigWeak[0][0], heDb))}</strong> (${bigWeak[0][1]}/${party.length} con cùng sợ).`
+      : (party.length < 3
+          ? `📌 <strong>Đội hình mới có ${party.length}/3 Pokémon</strong> — nên bổ sung đủ 3 hệ khác nhau!`
+          : `✅ <strong>Đội hình 3/3 khá cân bằng</strong>, không bị trùng điểm yếu hệ lớn!`);
+
+    const lines = [headline];
+    party.forEach((q, i) => {
+      const held = (q.heldItem && vatPhamDb[q.heldItem]) ? vatPhamDb[q.heldItem].ten : "Trống đồ";
+      lines.push(`${i + 1}. <b>${q.laAnhKim ? "✨ " : ""}${escHtml(q.ten)}</b> Lv.${q.cap} (${escHtml(fmtHe(q.he, heDb))}) — ${escHtml(held)}`);
+    });
+
+    if (bigWeak.length) {
+      const counters = getWeaknessesOf(bigWeak[0][0], khacChe);
+      const pcPick = pc.find(m => counters.includes(m.he));
+      lines.push(pcPick
+        ? `• 💻 Vá lỗ hổng ngay: Đổi <b>${escHtml(pcPick.ten)}</b> (Lv.${pcPick.cap}) từ Kho PC vào đội.`
+        : `• 💡 Bắt thêm 1 con hệ <b>${counters.map(t => escHtml(fmtHe(t, heDb))).join("/")}</b> để cân bằng.`);
+    }
+    if (evoBest) {
+      lines.push(evoBest.thieu === 0
+        ? `• 🧬 <b>${escHtml(evoBest.q.ten)}</b> đã đủ cấp tiến hóa <b>${escHtml(evoBest.target)}</b>!`
+        : `• 🧬 Ưu tiên luyện <b>${escHtml(evoBest.q.ten)}</b> (còn <b>${evoBest.thieu} cấp</b> lên <b>${escHtml(evoBest.target)}</b>).`);
     }
 
-    // Gợi ý tiến hóa / nâng cấp
-    if (evoCandidates.length) {
-      evoCandidates.sort((a, b) => a.thieu - b.thieu);
-      const top = evoCandidates[0];
-      lines.push(top.thieu <= 0
-        ? `🧬 <strong>Ưu tiên tiến hóa ngay:</strong> <b>${escHtml(top.q.ten)}</b> đã đủ mốc lên <b>${escHtml(top.target)}</b>! Hãy luyện thêm 1 trận hoặc dùng <b>Đá Tiến Hóa / Tinh Thể Tiến Hóa</b>.`
-        : `🧬 <strong>Nên ưu tiên nâng:</strong> <b>${escHtml(top.q.ten)}</b> chỉ còn cách <b>${top.thieu} cấp</b> nữa là tiến hóa lên <b>${escHtml(top.target)}</b> (Lv.${top.capCan})!`);
-    } else if (awakenCandidates.length) {
-      lines.push(`🌠 <strong>Thức Tỉnh:</strong> <b>${escHtml(awakenCandidates[0].ten)}</b> đã gần/đủ Lv.50 — hãy tới <b>Đền Thức Tỉnh</b> dùng Tinh Thạch Thức Tỉnh để mở khóa sức mạnh tối thượng!`);
-    }
-
-    // Gợi ý mua đồ trong Cửa Hàng
-    const shopHints = [];
-    const lead = party[0];
-    const ngocMap = { lua: "Ngọc Hỏa Diễm (1.800🪙)", nuoc: "Ngọc Thủy Triều (1.800🪙)", co: "Ngọc Thảo Mộc (1.800🪙)", dien: "Ngọc Lôi Điện (1.800🪙)" };
-    if (lead && !lead.heldItem && ngocMap[lead.he]) {
-      shopHints.push(`<b>${ngocMap[lead.he]}</b> (+20% ST hệ cho ${escHtml(lead.ten)})`);
-    }
-    if (maxLv - minLv >= 4 && lowestMon) {
-      shopHints.push(`<b>Chuông Chia EXP / Exp. Share (3.000🪙)</b> đeo cho <b>${escHtml(lowestMon.ten)}</b> bắt kịp cấp`);
-    }
-    if (noItemMons.length > 0) {
-      shopHints.push(`<b>Dây Đai Sinh Tồn / Focus Sash (2.000🪙)</b> chống sốc sát thương Boss hoặc <b>Trái Thừa / Leftovers (2.500🪙)</b> hồi máu mỗi lượt`);
-    }
-    if (shopHints.length) {
-      lines.push(`🏪 <strong>Gợi ý mua tại Cửa Hàng</strong> (Bạn đang có <b>${(state.vang || 0).toLocaleString("vi-VN")} 🪙</b>): ${shopHints.join("; ")}.`);
+    const emptyMon = party.find(q => !q.heldItem);
+    if (emptyMon) {
+      const gem = getBestGemForType(emptyMon.he);
+      const inBag = (bag[gem.id] || 0) > 0;
+      lines.push(inBag
+        ? `• 🎒 Gắn ngay <b>${escHtml(gem.ten)}</b> có sẵn trong túi cho <b>${escHtml(emptyMon.ten)}</b>!`
+        : `• 🏪 Gợi ý Cửa Hàng (${(state.vang || 0).toLocaleString("vi-VN")}🪙): mua <b>${escHtml(gem.ten)} (${gem.gia})</b> cho <b>${escHtml(emptyMon.ten)}</b>.`);
     }
 
     return {
       html: lines.join("<br>"),
       chips: [
-        { label: "💰 Cách cày Vàng & BP", query: "Cách cày Vàng và BP nhanh?" },
-        { label: "🔥 Bảng khắc hệ", query: "Bảng khắc hệ" },
-        { label: "✨ Cách săn Shiny", query: "Cách bắt quái Shiny?" }
+        { label: "🎒 Soi túi đồ tối ưu", query: "Soi túi đồ tối ưu trang bị" },
+        { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" }
       ]
     };
   }
 
-  // ---------- 3) HỎI ĐÁP BẢNG KHẮC HỆ ----------
-  function buildTypeChartAnswer(qNorm, ctx) {
+  // 3F. Tra cứu Vật phẩm cụ thể (Fuzzy Item Lookup)
+  function buildItemAnswer(foundItem, ctx) {
+    const { id, data: it } = foundItem;
+    conversationState.lastItem = { id, data: it };
+    conversationState.lastTopic = "inventory";
+    const qty = (ctx.state && ctx.state.tuiDo && ctx.state.tuiDo[id]) || 0;
+    const priceStr = it.gia > 0 ? `<b>${it.gia.toLocaleString("vi-VN")} 🪙</b> (Cửa Hàng)` : (it.giaBp > 0 ? `<b>${it.giaBp} 💠 BP</b> (Tháp Chiến Đấu)` : "Nhận từ sự kiện / Rương / Đua Cầu Biển");
+    return {
+      html: [
+        `${it.emoji || "🎒"} <strong>${escHtml(it.ten)}</strong> — ${escHtml(it.moTa || "")}`,
+        `• 💰 Nguồn/Giá: ${priceStr} • Trong túi bạn: <b>×${qty}</b>.`
+      ].join("<br>"),
+      chips: [
+        { label: "🎒 Soi túi đồ tối ưu", query: "Soi túi đồ tối ưu trang bị" },
+        { label: "💰 Cách cày Vàng & BP", query: "Cách cày Vàng và BP" }
+      ]
+    };
+  }
+
+  // 3G. Bảng khắc hệ (trọng tâm 1 hệ hoặc toàn bộ)
+  function buildTypeChartAnswer(qExp, ctx, forcedType) {
     const { heDb, khacChe } = ctx;
+    conversationState.lastTopic = "type";
     const typeAliases = [
       { key: "lua", words: ["lua", "hoa", "fire"] },
       { key: "nuoc", words: ["nuoc", "thuy", "water", "he bang"] },
@@ -314,11 +692,11 @@
       { key: "dat", words: ["dat", "da", "nham", "ground", "rock"] },
       { key: "thuong", words: ["thuong", "normal"] }
     ];
-    let targetType = null;
-    if (!/\b(bang khac he|bang he|toan bo)\b/.test(qNorm)) {
+    let targetType = forcedType || null;
+    if (!targetType && !/\b(bang khac he|bang he|toan bo)\b/.test(qExp)) {
       for (let i = 0; i < typeAliases.length; i++) {
         const ta = typeAliases[i];
-        if (ta.words.some(w => new RegExp(`(?:^|\\s)${w}(?:$|\\s)`).test(qNorm))) {
+        if (ta.words.some(w => new RegExp(`(?:^|\\s)${w}(?:$|\\s)`).test(qExp))) {
           targetType = ta.key;
           break;
         }
@@ -326,21 +704,30 @@
     }
 
     if (targetType && khacChe[targetType]) {
+      conversationState.lastType = targetType;
       const weak = getWeaknessesOf(targetType, khacChe);
       const strong = getStrengthsOf(targetType, khacChe);
       const resist = getResistsOf(targetType, khacChe);
+      const askWeakOnly = /\b(so gi|so he|yeu gi|bi khac)\b/.test(qExp) && !/\b(khac gi|khac he nao)\b/.test(qExp);
+      const askStrongOnly = /\b(khac gi|khac he nao|danh manh)\b/.test(qExp) && !/\b(so gi|so he|yeu gi)\b/.test(qExp);
+      if (askWeakOnly) {
+        return {
+          html: `⚠️ Hệ <b>${escHtml(fmtHe(targetType, heDb))}</b> sợ: ${weak.length ? weak.map(t => `<b>${escHtml(fmtHe(t, heDb))} (1.5×)</b>`).join(", ") : "<b>Không bị hệ nào khắc</b>"}.<br>• 🛡️ Kháng tốt (0.5×): ${resist.length ? resist.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Không có"}.`,
+          chips: [{ label: "🔥 Toàn bộ bảng khắc hệ", query: "Bảng khắc hệ" }, { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" }]
+        };
+      }
+      if (askStrongOnly) {
+        return {
+          html: `⚔️ Hệ <b>${escHtml(fmtHe(targetType, heDb))}</b> khắc mạnh: ${strong.length ? strong.map(t => `<b>${escHtml(fmtHe(t, heDb))} (1.5×)</b>`).join(", ") : "<b>Đánh cân bằng 1×</b>"}.<br>• ⚠️ Cần né: ${weak.length ? weak.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Không"}.`,
+          chips: [{ label: "🔥 Toàn bộ bảng khắc hệ", query: "Bảng khắc hệ" }]
+        };
+      }
       return {
         html: [
-          `⚖️ <strong>Chi Tiết Hệ ${escHtml(fmtHe(targetType, heDb))}</strong>`,
-          `• ⚔️ <strong>Khắc mạnh (1.5× ST):</strong> ${strong.length ? strong.map(t => `<b>${escHtml(fmtHe(t, heDb))}</b>`).join(", ") : "Đánh cân bằng 1× với mọi hệ"}`,
-          `• ⚠️ <strong>Sợ hệ (nhận 1.5× ST):</strong> ${weak.length ? weak.map(t => `<b>${escHtml(fmtHe(t, heDb))}</b>`).join(", ") : "Không bị khắc hệ nào"}`,
-          `• 🛡️ <strong>Kháng tốt (nhận 0.5× ST):</strong> ${resist.length ? resist.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Không có"}`,
-          `💡 <i>Mẹo: Chiêu cùng hệ với Pokémon ra đòn còn được cộng thêm thưởng cùng hệ (STAB)!</i>`
+          `⚖️ <strong>Hệ ${escHtml(fmtHe(targetType, heDb))}</strong>: Khắc <b>${strong.length ? strong.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "1×"}</b> (1.5×) • Sợ <b>${weak.length ? weak.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Không"}</b> (1.5×).`,
+          `• 🛡️ Kháng tốt (0.5×): ${resist.length ? resist.map(t => escHtml(fmtHe(t, heDb))).join(", ") : "Không"}.`
         ].join("<br>"),
-        chips: [
-          { label: "🔥 Toàn bộ bảng khắc hệ", query: "Xem toàn bộ bảng khắc hệ" },
-          { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" }
-        ]
+        chips: [{ label: "🔥 Toàn bộ bảng khắc hệ", query: "Bảng khắc hệ" }, { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" }]
       };
     }
 
@@ -350,215 +737,466 @@
       return `• <b>${escHtml(fmtHe(t, heDb))}</b>: Khắc ${st.length ? st.map(x => escHtml(fmtHe(x, heDb))).join(", ") : "—"} | Sợ ${wk.length ? wk.map(x => escHtml(fmtHe(x, heDb))).join(", ") : "Không"}`;
     });
     return {
-      html: `⚖️ <strong>Bảng Khắc Hệ Chuẩn (Sát thương 1.5× / Kháng 0.5×)</strong><br>${rows.join("<br>")}<br>💡 <i>Bạn có thể hỏi riêng từng hệ như "Lửa sợ gì?" hoặc hỏi trực tiếp tên Pokémon!</i>`,
-      chips: [
-        { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" },
-        { label: "✨ Mẹo săn Shiny", query: "Cách săn quái Shiny?" }
-      ]
+      html: `⚖️ <strong>Bảng Khắc Hệ (1.5× ST / 0.5× Kháng):</strong><br>${rows.join("<br>")}`,
+      chips: [{ label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" }, { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" }]
     };
   }
 
-  // ---------- 4) TÀI NGUYÊN, XE HƠI, ĐUA CẦU BIỂN, NHÀ, P2P, SAVE ----------
-  function buildResourceAnswer(ctx) {
+  // 3H. Tài nguyên (phân tách rõ: Tinh thể / Vàng / BP để trả lời thẳng đúng cái người chơi hỏi!)
+  function buildResourceAnswer(qExp, ctx) {
+    conversationState.lastTopic = "resource";
     const st = ctx.state || {};
     const vang = (st.vang || 0).toLocaleString("vi-VN");
     const bp = (st.battlePoints || 0).toLocaleString("vi-VN");
+
+    const askCrystal = /\b(tinh the|da tien hoa|thuc tinh|manh linh hon|tinh thach)\b/.test(qExp) && !/\b(vang|bp)\b/.test(qExp);
+    const askBpOnly = /\b(bp|battle point|thap chien dau)\b/.test(qExp) && !/\b(vang|tinh the)\b/.test(qExp);
+
+    if (askCrystal) {
+      return {
+        html: [
+          `💎 <strong>Cách kiếm Tinh Thể / Đá Tiến Hóa &amp; Thức Tỉnh:</strong>`,
+          `• <b>Rương kho báu &amp; Thủ Lĩnh Map:</b> Rớt <b>Đá Tiến Hóa</b>, <b>Mảnh Linh Hồn</b> &amp; <b>Tinh Thạch Hệ</b>.`,
+          `• <b>Tháp Chiến Đấu (250 💠 BP):</b> Đổi trực tiếp <b>Đá Thức Tỉnh</b> cho Pokémon Lv.50+.`,
+          `• <b>Đền Thức Tỉnh mỗi Map:</b> Gom đủ Tinh Thạch Hệ + Tinh Thạch Thức Tỉnh để nâng ★1–★5.`
+        ].join("<br>"),
+        chips: [{ label: "💠 Cách cày BP nhanh", query: "Cách cày BP nhanh?" }, { label: "🎒 Soi túi đồ", query: "Soi túi đồ tối ưu trang bị" }]
+      };
+    }
+
+    if (askBpOnly) {
+      return {
+        html: [
+          `💠 <strong>Cách kiếm BP nhanh nhất</strong> (Hiện có <b>${bp} BP</b>):`,
+          `• <b>🏰 Tháp Chiến Đấu (Đồng Cỏ):</b> Leo tầng thắng liên tiếp nhận lượng BP lớn nhất.`,
+          `• <b>⚔️ Đấu PvP 3v3 P2P:</b> Mỗi trận thắng nhận ngay <b>+80 💠 BP</b> + 450 🪙 Vàng.`,
+          `• 🎁 Dùng BP đổi <b>Đá Thức Tỉnh (250 BP)</b>, <b>Master Ball (500 BP)</b>, <b>Thuốc Shiny (800 BP)</b>.`
+        ].join("<br>"),
+        chips: [{ label: "🤝 Hướng dẫn PvP 3v3", query: "Hướng dẫn PvP 3v3" }, { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" }]
+      };
+    }
+
     return {
       html: [
-        `💰 <strong>Cẩm Nang Cày Vàng, BP &amp; Tinh Thể Tiến Hóa</strong>`,
-        `📊 Hiện bạn có: <b>${vang} 🪙 Vàng</b> • <b>${bp} 💠 BP</b>`,
-        `• <b>Kiếm Vàng nhanh:</b> Đấu <b>Huấn Luyện Viên</b> trên bản đồ, săn <b>Zombie Ban Đêm (19:00–05:00)</b>, thắng <b>PvP 3v3 P2P (+450 🪙)</b>, hoàn thành <b>Đua Xe Cầu Biển (+300~450 🪙 + 1 🎟️ Vé Gacha)</b>, đeo <b>Bùa May Mắn (x2 Vàng)</b> hoặc vào <b>Kho PC → 🧹 Bán nhanh Common</b>!`,
-        `• <b>Kiếm BP (Battle Points):</b> Chinh phục <b>🏰 Tháp Chiến Đấu</b> tại Đồng Cỏ và thắng <b>PvP 3v3 P2P (+80 BP)</b>. Dùng BP đổi Master Ball, Kẹo Tăng Cấp, Đá Thức Tỉnh & Thuốc Đột Biến Shiny.`,
-        `• <b>Tiến Hóa & Thức Tỉnh:</b> Mở rương kho báu, săn Thủ Lĩnh & Đền Thức Tỉnh ở mỗi Map để gom <b>Mảnh Linh Hồn, Tinh Thạch Hệ, Đá Tiến Hóa & Tinh Thể Thức Tỉnh</b>!`
+        `💰 <strong>Cách cày Vàng, BP &amp; Tinh Thể nhanh</strong> (Hiện có <b>${vang} 🪙</b> • <b>${bp} 💠 BP</b>):`,
+        `• <b>Vàng:</b> Săn <b>Zombie Đêm (19:00–05:00)</b>, <b>Đua Xe Cầu Biển (+300~450🪙 + 1 🎟️ Vé Gacha)</b>, thắng <b>PvP 3v3 (+450🪙)</b>, <b>Bán nhanh Common</b> trong Kho PC &amp; chơi <b>🎯 Đố vui (+50🪙)</b>.`,
+        `• <b>BP:</b> Leo <b>🏰 Tháp Chiến Đấu</b> &amp; thắng <b>PvP 3v3 (+80 BP)</b>.`,
+        `• <b>Tinh Thể / Đá Tiến Hóa:</b> Mở rương, hạ Thủ Lĩnh Map &amp; đổi BP tại Tháp Chiến Đấu.`
       ].join("<br>"),
       chips: [
-        { label: "🚗 Xe hơi & Đua Cầu Biển", query: "Hướng dẫn xe hơi và Đua Xe Cầu Biển" },
-        { label: "🏠 Nhà Của Tôi", query: "Hướng dẫn Nhà Của Tôi" },
-        { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" }
+        { label: "🎯 Đố vui +50 Vàng", query: "Đố vui" },
+        { label: "🚗 Đua Xe Cầu Biển", query: "Mẹo phá kỷ lục Đua Xe Cầu Biển" }
       ]
     };
   }
 
-  function buildVehicleRaceAnswer(ctx) {
+  function buildVehicleRaceAnswer(qExp, ctx) {
+    conversationState.lastTopic = "vehicle";
     const st = ctx.state || {};
-    const xh = st.xeHoi || {};
-    const ownedCount = xh.soHuu ? Object.keys(xh.soHuu).length : 0;
     const nh = st.nhaCuaToi || {};
+    const xh = st.xeHoi || {};
+    const owned = xh.soHuu ? Object.keys(xh.soHuu).length : 0;
     const bestStr = formatMs(nh.raceBestMs);
-    const bossCnt = Array.isArray(st.thuLinhDaHa) ? st.thuLinhDaHa.length : 0;
+
+    if (/\b(ky luc|meo|dua xe|finish|pha ky luc)\b/.test(qExp)) {
+      return {
+        html: [
+          `🏁 <strong>Mẹo phá kỷ lục Đua Xe Cầu Biển 3D</strong>${bestStr ? ` (Kỷ lục hiện tại: <b>${bestStr}</b>)` : ""}:`,
+          `• <b>Giữ phím Shift (Tăng tốc)</b> ngay khoảnh khắc đèn chuyển xanh <b>GO!</b> để kích hoạt +28% tốc độ &amp; nhạc Boost.`,
+          `• <b>Chạy thẳng làn giữa</b> tránh va lan can gây giảm đà tốc độ trên 108m cầu.`,
+          `• <b>Nâng cấp xe tại Showroom:</b> Xe cao cấp có hệ số tốc độ cao hơn hẳn giúp hạ kỷ lục dưới 6 giây &amp; nhận <b>+300~450🪙 + 1 🎟️ Vé Gacha</b>!`
+        ].join("<br>"),
+        chips: [{ label: "🏠 Xem Tủ Cúp Nhà", query: "Hướng dẫn Nhà Của Tôi" }, { label: "💰 Cách cày Vàng", query: "Cách cày Vàng nhanh?" }]
+      };
+    }
+
     return {
       html: [
-        `🚗 <strong>Xe Hơi 4 Chỗ Mui Trần &amp; Đua Xe Cầu Vượt Biển 3D</strong>`,
-        `📊 Tiến độ của bạn: Đang sở hữu <b>${ownedCount}/4 xe</b> • Đã hạ <b>${bossCnt}/6 Boss</b>${bestStr ? ` • 🏁 Kỷ lục Đua Cầu: <b>${bestStr}</b>` : ""}`,
-        `• <b>Mua &amp; Lái Xe:</b> Ghé <b>🚘 Showroom Xe Hơi</b> (Đồng Cỏ) mua xe 4 chỗ. Bấm <b>F</b> (hoặc nút Lên/Xuống xe) để lái; giữ <b>Shift</b> tăng tốc, bấm <b>C</b> bấm còi. Khi xuống xe, xe đậu độc lập tại chỗ để bạn quay lại lái tiếp!`,
-        `• <b>Qua Cầu Vượt Biển sang Map mới:</b> Cần <b>hạ Boss Map hiện tại</b> VÀ <b>ngồi lái xe</b> để mở rào chắn năng lượng, sau đó tự lái xe xuyên 120m cầu vượt biển tới cổng đích.`,
-        `• <b>🏁 Đua Xe Cầu Biển:</b> Ngồi trên xe tới đầu Cầu Vượt Biển và bấm <b>"🏁 Bắt đầu Đua Xe Cầu Biển"</b> để đếm ngược <b>3-2-1-GO!</b>, bấm giờ <code>00:00.00</code>, cán vạch <b>🏁 FINISH</b> nổ pháo hoa và nhận <b>Vàng + 🎟️ Vé Quay Gacha</b>!`
+        `🚗 <strong>Xe 4 Chỗ &amp; Cầu Vượt Biển 3D</strong> (Sở hữu <b>${owned}/4 xe</b>${bestStr ? ` • Kỷ lục: <b>${bestStr}</b>` : ""}):`,
+        `• <b>Lái xe:</b> Mua ở <b>Showroom Xe Hơi</b> → bấm <b>F</b> lên/xuống (xe đậu độc lập tại chỗ), <b>Shift</b> tăng tốc, <b>C</b> bấm còi.`,
+        `• <b>Qua Cầu sang Map mới:</b> Cần <b>hạ Boss Map hiện tại</b> + <b>đang lái xe</b> để mở rào chắn và chạy hết 120m cầu.`,
+        `• <b>🏁 Đua Cầu Biển:</b> Đỗ xe đầu cầu bấm <b>"🏁 Bắt đầu Đua Xe Cầu Biển"</b> (3-2-1-GO!) kiếm <b>Vàng + 🎟️ Vé Quay Gacha</b>.`
       ].join("<br>"),
-      chips: [
-        { label: "🏠 Nhà Của Tôi & Tủ Cúp", query: "Hướng dẫn Nhà Của Tôi" },
-        { label: "🤝 Chơi chung P2P", query: "Hướng dẫn PvP 3v3 và Trao Đổi P2P" }
-      ]
+      chips: [{ label: "🏁 Mẹo phá kỷ lục Đua Xe?", query: "Mẹo phá kỷ lục Đua Xe Cầu Biển" }]
     };
   }
 
   function buildHouseAnswer(ctx) {
+    conversationState.lastTopic = "house";
     const st = ctx.state || {};
     const nh = st.nhaCuaToi || { cap: 1, statues: [] };
     const lv = Math.max(1, Math.min(5, nh.cap || 1));
-    const curCfg = ctx.nhaDb[lv] || { ten: "Nhà Gỗ Nhỏ Khởi Đầu", bieuTuong: "🛖" };
     const nextCfg = ctx.nhaDb[lv + 1];
-    const maxStatues = lv >= 3 ? 6 : (lv === 2 ? 4 : 3);
+    const maxSt = lv >= 3 ? 6 : (lv === 2 ? 4 : 3);
     const placed = Array.isArray(nh.statues) ? nh.statues.filter(Boolean).length : 0;
     return {
       html: [
-        `🏠 <strong>Nhà Của Tôi (Safe House &amp; Trưng Bày 3D)</strong>`,
-        `📊 Nhà hiện tại: <b>${curCfg.bieuTuong} Cấp ${lv}/5 — ${escHtml(curCfg.ten)}</b> (Tượng 3D: <b>${placed}/${maxStatues}</b>)`,
-        `• <b>🛏️ Giường Nghỉ Ngơi Miễn Phí:</b> Tương tác giường ngay sân nhà hoặc trong tab An Toàn để hồi <b>100% HP &amp; PP</b> miễn phí + ngủ qua đêm tua sang 06:00 sáng.`,
-        `• <b>🗿 Bệ Tượng 3D (3–6 bệ):</b> Vào tab <b>🗿 Tượng 3D</b> đặt tượng Pokémon đã thu phục ra trước sân; bản <b>✨ Shiny</b> tự phát vòng hào quang vàng lấp lánh!`,
-        `• <b>🏆 Tủ Cúp &amp; Huy Hiệu:</b> Lưu giữ danh hiệu Đua Xe Cầu Biển, Sổ Quái, PvP P2P, Thợ Săn Shiny và Thủ Lĩnh.`,
-        nextCfg
-          ? `🔨 <b>Nâng cấp tiếp (Cấp ${lv + 1}):</b> Cần <b>${nextCfg.gia.toLocaleString("vi-VN")} 🪙 Vàng</b> — mở khóa <i>${escHtml(nextCfg.ten)}</i>!`
-          : `👑 Bạn đã nâng cấp đạt <b>Dinh Thự Pháo Đài Tối Thượng Cấp 5</b>!`
+        `🏠 <strong>Nhà Của Tôi — Cấp ${lv}/5</strong> (Tượng 3D: <b>${placed}/${maxSt}</b>):`,
+        `• <b>🛏️ Giường Nghỉ Ngơi:</b> Hồi <b>100% HP &amp; PP miễn phí</b> ngay ngoài hiên hoặc trong tab An Toàn.`,
+        `• <b>🗿 Bệ Tượng 3D:</b> Trưng bày 3–6 Pokémon đã bắt (bản <b>✨ Shiny</b> tự phát hào quang vàng 3D).`,
+        `• <b>🏆 Tủ Cúp &amp; Nâng cấp:</b> ${nextCfg ? `Cấp ${lv + 1} cần <b>${nextCfg.gia.toLocaleString("vi-VN")} 🪙</b>.` : "Đã đạt tối đa <b>Cấp 5</b>!"}`
       ].join("<br>"),
-      chips: [
-        { label: "💰 Cách cày Vàng", query: "Cách cày Vàng nhanh?" },
-        { label: "💾 Xuất/Nhập Mã Save", query: "Cách lưu và chuyển dữ liệu Mã Save JSON" }
-      ]
+      chips: [{ label: "💰 Cách cày Vàng", query: "Cách cày Vàng nhanh?" }, { label: "💾 Xuất Mã Save", query: "Cách sao lưu Mã Save JSON" }]
     };
   }
 
   function buildP2PAnswer() {
+    conversationState.lastTopic = "p2p";
     return {
       html: [
-        `🌐 <strong>Phòng Chơi Chung P2P — PvP 3v3 &amp; Trao Đổi Pokémon</strong>`,
-        `• <b>Vào phòng:</b> Đi tới <b>🌐 Quầy Chơi Chung LAN &amp; Online</b> (mái vòm xanh có chảo vệ tinh giữa quảng trường) → Tạo phòng lấy mã <code>PKM-XXX</code> hoặc gửi Link Mời chơi xuyên mạng Wi-Fi ↔ 4G/5G (hỗ trợ cả thêm Máy AI).`,
-        `• <b>🤝 Tương tác gần (≤ 5m):</b> Tiến sát bạn chơi (hoặc bấm nút <b>🤝 PvP/Trade</b> trên thanh LAN HUD) để chọn:`,
-        `  1. <b>⚔️ Thách Đấu PvP 3v3:</b> Đấu tay đôi theo lượt bằng 3 Pokémon đầu đội hình, đầy đủ khắc hệ, VFX nguyên tố &amp; Camera Shake — thắng nhận <b>+450 🪙 &amp; +80 💠 BP</b>!`,
-        `  2. <b>🔄 Trao Đổi Pokémon:</b> Chọn 1 con từ Đội hình hoặc Kho PC, cả 2 bấm <b>✅ Xác nhận Trao Đổi</b> để hoán đổi trực tiếp, tự cập nhật Sổ Quái và lưu máy ngay!`
+        `🌐 <strong>Đấu PvP 3v3 &amp; Trao Đổi Pokémon P2P:</strong>`,
+        `• <b>Vào phòng:</b> Tới <b>Quầy Chơi Chung LAN &amp; Online</b> → tạo phòng <code>PKM-XXX</code> hoặc gửi Link Mời (Wi-Fi ↔ 4G/5G).`,
+        `• <b>🤝 Tương tác gần (≤ 5m)</b> hoặc bấm <b>🤝 PvP/Trade</b> trên HUD:`,
+        `  1. <b>⚔️ PvP 3v3:</b> Đấu 3 Pokémon đầu đội hình — thắng nhận <b>+450 🪙 &amp; +80 💠 BP</b>.`,
+        `  2. <b>🔄 Trade P2P:</b> Cả 2 chọn quái từ Đội/Kho PC → bấm <b>✅ Xác nhận Trao Đổi</b>, tự cập nhật Sổ Quái &amp; lưu ngay.`
       ].join("<br>"),
-      chips: [
-        { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" },
-        { label: "🚗 Đua Xe Cầu Biển", query: "Hướng dẫn Đua Xe Cầu Biển" }
-      ]
+      chips: [{ label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" }]
     };
   }
 
-  function buildShinyCatchAnswer(ctx) {
-    const st = ctx.state || {};
-    const shinyCnt = (st.soSuuTap && Array.isArray(st.soSuuTap.anhKim)) ? st.soSuuTap.anhKim.length : 0;
+  function buildShinyAnswer(ctx) {
+    conversationState.lastTopic = "shiny";
+    const shinyCnt = (ctx.state && ctx.state.soSuuTap && Array.isArray(ctx.state.soSuuTap.anhKim)) ? ctx.state.soSuuTap.anhKim.length : 0;
+    const isWind = Boolean(ctx.state && ctx.state.suKienNgauNhien && ctx.state.suKienNgauNhien.id === "gio_anh_kim" && Date.now() < (ctx.state.suKienNgauNhien.hetHan || 0));
     return {
       html: [
-        `✨ <strong>Bí Kíp Săn Pokémon Shiny (Ánh Kim) &amp; Thu Phục</strong>`,
-        `📊 Bộ sưu tập Shiny của bạn: <b>${shinyCnt} loài</b>`,
-        `• <b>Tỷ lệ gặp Shiny:</b> Quái thường <b>1%</b>, quái hệ Nước <b>3%</b>, quái Hiếm <b>4%</b>, Cực Hiếm tới <b>15%</b>! Đặc biệt sự kiện ngẫu nhiên <b>✨ Cơn Gió Ánh Kim</b> sẽ <b>nhân đôi (×2)</b> tỷ lệ gặp Shiny kèm nhạc nền lấp lánh.`,
-        `• <b>Bắt dễ trúng:</b> Đánh tụt máu quái xuống vùng đỏ/vàng, gây trạng thái <b>Ngủ / Tê liệt</b> rồi ném <b>Bóng Phổ Thông (×1.5)</b>, <b>Bóng Sử Thi (×2.5)</b>, <b>Bóng Huyền Thoại (×4.0)</b> hoặc <b>Master Ball (100%)</b>.`,
-        `• <b>Thuốc Đột Biến Shiny:</b> Tích đủ <b>800 BP</b> tại Tháp Chiến Đấu/PvP để đổi Thuốc Đột Biến biến bất kỳ Pokémon yêu thích nào thành bản Shiny vĩnh viễn!`
+        `✨ <strong>Cách săn Pokémon Shiny nhanh nhất</strong> (Đã có <b>${shinyCnt} loài</b>${isWind ? " • 🌟 <b>Cơn Gió Ánh Kim ĐANG BẬT ×2!</b>" : ""}):`,
+        `• <b>Tận dụng sự kiện Cơn Gió Ánh Kim (×2 tỷ lệ Shiny)</b> + tìm bụi cỏ/nước hiếm (quái Cực Hiếm tới <b>15% Shiny</b>).`,
+        `• <b>Bắt chắc tay:</b> Rút máu về đỏ, gây <b>Ngủ/Tê liệt</b> rồi ném <b>Bóng Sử Thi (×2.5)</b> / <b>Huyền Thoại (×4.0)</b> / <b>Master Ball (100%)</b>.`,
+        `• <b>Đảm bảo 100%:</b> Đổi <b>Thuốc Đột Biến Shiny (800 💠 BP)</b> tại Tháp Chiến Đấu.`
       ].join("<br>"),
-      chips: [
-        { label: "🏠 Đặt tượng Shiny 3D", query: "Hướng dẫn Nhà Của Tôi và tượng 3D" },
-        { label: "💰 Cách kiếm BP", query: "Cách cày BP nhanh?" }
-      ]
+      chips: [{ label: "💠 Cách kiếm BP nhanh", query: "Cách cày BP nhanh?" }]
     };
   }
 
   function buildSaveAnswer() {
+    conversationState.lastTopic = "save";
     return {
       html: [
-        `💾 <strong>Lưu Trữ Cục Bộ &amp; Xuất / Nhập Mã Save JSON</strong>`,
-        `• <b>Tự động lưu 100% trên máy:</b> Khi chơi trên cùng 1 thiết bị, game tự lưu ngầm vào <b>IndexedDB + localStorage</b> (3 Slot độc lập) ngay sau mỗi sự kiện quan trọng — không cần đăng nhập hay OTP.`,
-        `• <b>Chuyển sang máy khác / Sao lưu:</b> Mở <b>Cài đặt (⚙️)</b> hoặc <b>Nhà Của Tôi</b> → bấm <b>📋 Xuất Mã</b> (tạo chuỗi Base64 gọn nhẹ có checksum tự copy) hoặc <b>📥 Tải file .json</b> gửi qua Zalo/Messenger.`,
-        `• <b>Khôi phục:</b> Dán chuỗi mã rồi bấm <b>📥 Nhập Mã</b> hoặc bấm <b>📂 Nạp file .json</b> — game tự kiểm tra toàn vẹn dữ liệu và khôi phục nguyên vẹn đội hình, Kho PC, xe 4 chỗ, tượng 3D Nhà Của Tôi và kỷ lục Đua Cầu Biển!`
+        `💾 <strong>Lưu Game Cục Bộ &amp; Mã Save JSON:</strong>`,
+        `• <b>Trên 1 máy:</b> Game tự lưu ngầm tức thì vào <b>IndexedDB + localStorage</b> (3 Slot).`,
+        `• <b>Chuyển máy / Dự phòng:</b> Vào <b>Cài đặt (⚙️)</b> hoặc <b>Nhà Của Tôi</b> → bấm <b>📋 Xuất Mã</b> (chuỗi Base64) hoặc <b>📥 Tải file .json</b>.`,
+        `• <b>Khôi phục:</b> Dán mã bấm <b>📥 Nhập Mã</b> hoặc <b>📂 Nạp file .json</b> (tự kiểm tra checksum chống lỗi).`
       ].join("<br>"),
-      chips: [
-        { label: "🏠 Nhà Của Tôi", query: "Hướng dẫn Nhà Của Tôi" },
-        { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" }
-      ]
+      chips: [{ label: "🏠 Nhà Của Tôi", query: "Hướng dẫn Nhà Của Tôi" }]
     };
   }
 
-  // ---------- BỘ ĐỊNH TUYẾN Ý ĐỊNH THÔNG MINH (100% LOCAL) ----------
+  // ---------- 4. MINI-GAME ĐỐ VUI POKÉMON KIẾM +50 VÀNG ----------
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function startQuiz(ctx) {
+    const { quaiDb, heDb, khacChe } = ctx;
+    conversationState.lastTopic = "quiz";
+    const ids = Object.keys(quaiDb).filter(id => quaiDb[id] && quaiDb[id].ten && quaiDb[id].he);
+    if (ids.length < 4) {
+      return { html: "⚠️ Chưa đủ dữ liệu Pokémon để tạo câu đố!", chips: [] };
+    }
+
+    const qType = Math.floor(Math.random() * 4);
+    const quizId = "qz_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+    let questionHtml = "";
+    let options = []; // [{ label, correct }]
+    let explain = "";
+
+    if (qType === 0) {
+      // Đoán hệ Pokémon
+      const mon = quaiDb[pickRandom(ids)];
+      const allTypes = Object.keys(heDb);
+      const wrongTypes = shuffleArr(allTypes.filter(t => t !== mon.he)).slice(0, 3);
+      options = shuffleArr([mon.he, ...wrongTypes]).map(t => ({ label: fmtHe(t, heDb), correct: t === mon.he }));
+      questionHtml = `🎯 <strong>Đố Vui (+${QUIZ_REWARD_GOLD} 🪙):</strong> Pokémon <b>${escHtml(mon.emoji || "🐾")} ${escHtml(mon.ten)}</b> thuộc hệ nào?`;
+      explain = `${mon.ten} thuộc hệ ${fmtHe(mon.he, heDb)}.`;
+    } else if (qType === 1) {
+      // Đoán chỉ số cao nhất
+      const mon = quaiDb[pickRandom(ids)];
+      const statList = [
+        { k: "HP", v: mon.hp || 0 },
+        { k: "Tấn Công", v: mon.tanCong || 0 },
+        { k: "Phòng Thủ", v: mon.phongThu || 0 },
+        { k: "Tốc Độ", v: mon.tocDo || 0 }
+      ];
+      const maxVal = Math.max(...statList.map(s => s.v));
+      options = statList.map(s => ({ label: s.k, correct: s.v === maxVal }));
+      const bestNames = statList.filter(s => s.v === maxVal).map(s => `${s.k} (${s.v})`).join("/");
+      questionHtml = `🎯 <strong>Đố Vui (+${QUIZ_REWARD_GOLD} 🪙):</strong> Chỉ số gốc nào <b>CAO NHẤT</b> của <b>${escHtml(mon.ten)}</b>?`;
+      explain = `${mon.ten} cao nhất ở ${bestNames} (HP ${mon.hp}, Công ${mon.tanCong}, Thủ ${mon.phongThu}, Tốc ${mon.tocDo}).`;
+    } else if (qType === 2) {
+      // Đoán hệ khắc chế
+      const nonNormalIds = ids.filter(id => getWeaknessesOf(quaiDb[id].he, khacChe).length > 0);
+      const mon = quaiDb[pickRandom(nonNormalIds.length ? nonNormalIds : ids)];
+      const weaks = getWeaknessesOf(mon.he, khacChe);
+      const ansType = weaks[0];
+      const wrongTypes = shuffleArr(Object.keys(heDb).filter(t => !weaks.includes(t))).slice(0, 3);
+      options = shuffleArr([ansType, ...wrongTypes]).map(t => ({ label: fmtHe(t, heDb), correct: t === ansType }));
+      questionHtml = `🎯 <strong>Đố Vui (+${QUIZ_REWARD_GOLD} 🪙):</strong> Đòn hệ nào gây <b>1.5× sát thương</b> lên <b>${escHtml(mon.ten)}</b> (${escHtml(fmtHe(mon.he, heDb))})?`;
+      explain = `${mon.ten} (${fmtHe(mon.he, heDb)}) sợ: ${weaks.map(t => fmtHe(t, heDb)).join(", ")}.`;
+    } else {
+      // So sánh tổng chỉ số 2 Pokémon có chênh lệch rõ
+      let a = quaiDb[pickRandom(ids)], b = quaiDb[pickRandom(ids)];
+      for (let tries = 0; tries < 10; tries++) {
+        const cand = quaiDb[pickRandom(ids)];
+        const bstA = (a.hp + a.tanCong + a.phongThu + a.tocDo);
+        const bstC = (cand.hp + cand.tanCong + cand.phongThu + cand.tocDo);
+        if (cand !== a && Math.abs(bstA - bstC) >= 15) { b = cand; break; }
+      }
+      const bstA = a.hp + a.tanCong + a.phongThu + a.tocDo;
+      const bstB = b.hp + b.tanCong + b.phongThu + b.tocDo;
+      const aWins = bstA >= bstB;
+      options = [
+        { label: `${a.emoji || "🐾"} ${a.ten}`, correct: aWins },
+        { label: `${b.emoji || "🐾"} ${b.ten}`, correct: !aWins }
+      ];
+      questionHtml = `🎯 <strong>Đố Vui (+${QUIZ_REWARD_GOLD} 🪙):</strong> Con nào có <b>tổng chỉ số gốc cao hơn</b>?`;
+      explain = `${a.ten} (${bstA}) vs ${b.ten} (${bstB}).`;
+    }
+
+    activeQuiz = { id: quizId, options, explain, answered: false };
+    return { html: questionHtml, quiz: activeQuiz };
+  }
+
+  function handleQuizAnswer(quizId, optIdx) {
+    if (!activeQuiz || activeQuiz.id !== quizId || activeQuiz.answered) return;
+    activeQuiz.answered = true;
+    const chosen = activeQuiz.options[optIdx];
+    const explain = activeQuiz.explain;
+
+    // Khóa các nút đáp án cũ
+    document.querySelectorAll(`[data-quiz-id="${quizId}"]`).forEach((btn, idx) => {
+      btn.disabled = true;
+      if (activeQuiz.options[idx] && activeQuiz.options[idx].correct) btn.classList.add("correct");
+      else if (idx === optIdx) btn.classList.add("wrong");
+    });
+
+    if (chosen && chosen.correct) {
+      const now = Date.now();
+      const ctx = getCtx();
+      if (now >= quizCooldownUntil) {
+        quizCooldownUntil = now + QUIZ_COOLDOWN_MS;
+        if (ctx.addQuizGold) ctx.addQuizGold(QUIZ_REWARD_GOLD);
+        safeSfx("ting");
+        appendMessage(
+          "bot",
+          `✅ <strong>Chính xác! +${QUIZ_REWARD_GOLD} 🪙 Vàng</strong> đã cộng vào tài khoản!<br>• 💡 ${escHtml(explain)}`,
+          [{ label: "🎯 Câu đố tiếp theo", query: "Đố vui" }]
+        );
+      } else {
+        const waitSec = Math.max(1, Math.ceil((quizCooldownUntil - now) / 1000));
+        safeSfx("ting");
+        appendMessage(
+          "bot",
+          `✅ <strong>Chính xác!</strong> (${escHtml(explain)})<br>• ⏳ Thưởng +${QUIZ_REWARD_GOLD}🪙 hồi sau <b>${waitSec} giây</b> (chống spam).`,
+          [{ label: "🎯 Chơi tiếp", query: "Đố vui" }]
+        );
+      }
+    } else {
+      safeSfx("bat_that_bai");
+      appendMessage(
+        "bot",
+        `❌ <strong>Chưa đúng!</strong> Đáp án: <b>${escHtml(explain)}</b>`,
+        [{ label: "🎯 Thử câu đố khác", query: "Đố vui" }]
+      );
+    }
+    refreshDynamicQuickChips();
+  }
+
+  // ---------- 5. BỘ ĐỊNH TUYẾN Ý ĐỊNH THÔNG MINH (MULTI-TURN + FUZZY + DIRECT) ----------
   function answerQuestion(rawText) {
     const ctx = getCtx();
-    const qNorm = normVi(rawText);
-    if (!qNorm) {
+    const qRawNorm = normVi(rawText);
+    const qExp = expandSlang(qRawNorm);
+    if (!qExp) {
       return {
-        html: "🤖 Hãy nhập câu hỏi hoặc bấm nhanh một trong các nút gợi ý phía dưới để tôi hỗ trợ ngay nhé!",
-        chips: QUICK_CHIPS.slice(0, 4)
+        html: "💡 Nhập tên Pokémon, lệnh so sánh (<code>A vs B</code>) hoặc chọn nút gợi ý nhanh bên dưới.",
+        chips: buildDynamicQuickChips(ctx).slice(0, 3)
       };
     }
 
-    // 1. Chào hỏi nhanh
-    if (/^(xin chao|chao|hello|hi|alo|helo|hey)$/.test(qNorm)) {
-      const name = (ctx.state && ctx.state.nhanVat && ctx.state.nhanVat.ten) ? ctx.state.nhanVat.ten : "Huấn Luyện Viên";
-      return {
-        html: `👋 Chào <b>${escHtml(name)}</b>! Tôi là <b>Giáo Sư AI</b> hoạt động 100% cục bộ. Bạn muốn tra cứu Pokémon nào, phân tích đội hình hiện tại hay tìm mẹo cày Vàng / Đua Cầu Biển?`,
-        chips: QUICK_CHIPS.slice(0, 4)
-      };
+    // 1. Mini-game Đố vui kiếm Vàng
+    if (/\b(do vui|quiz|cau do|kiem vang quiz)\b/.test(qExp)) {
+      return startQuiz(ctx);
     }
 
-    // 2. Tra cứu tên Pokémon cụ thể (ưu tiên cao nhất nếu câu hỏi nêu rõ tên 1 loài!)
-    const foundMon = findMentionedPokemon(qNorm, ctx.quaiDb);
-    if (foundMon) {
-      return buildPokemonAnswer(foundMon, ctx);
+    // 2. Tư vấn kèo đấu trực tiếp trong trận (In-Battle Advisor)
+    if (/\b(danh con nay|dung chieu gi|chieu nao manh|keo dau|trong tran|danh sao|doi thu nay)\b/.test(qExp)) {
+      return buildInBattleAdvisorAnswer(ctx);
     }
 
-    // 3. Bảng khắc hệ / Sợ hệ gì / Khắc hệ gì (ưu tiên trước để không bị trùng từ khóa phụ)
-    if (/\b(khac he|bang he|so gi|so he|yeu gi|khac gi|he lua|he nuoc|he co|he dien|he dat|he thuong|lua so|nuoc so|co so|dien so|dat so)\b/.test(qNorm)) {
-      return buildTypeChartAnswer(qNorm, ctx);
+    // 3. Phát hiện lệnh so sánh 2 Pokémon ([A] vs [B] hoặc "so sánh A và B" hoặc "so với B")
+    const isCompare = /\b(vs|so sanh|so voi|hay hon|manh hon|dau voi)\b/.test(qExp);
+    const matchedMons = findFuzzyEntities(qRawNorm, ctx.quaiDb, 2);
+    if (isCompare) {
+      if (matchedMons.length >= 2) {
+        return buildCompareAnswer(matchedMons[0], matchedMons[1], ctx);
+      }
+      if (matchedMons.length === 1 && conversationState.lastPokemon && conversationState.lastPokemon.id !== matchedMons[0].id) {
+        return buildCompareAnswer(conversationState.lastPokemon, matchedMons[0], ctx);
+      }
     }
 
-    // 4. Phân tích & tư vấn đội hình thực tế
-    if (/\b(doi hinh|team|on chua|nen nang|nang con nao|tu van|mua do|trang bi|cua hang|shop|cam tay|nen dung con|manh chua|phan tich)\b/.test(qNorm)) {
+    // 4. Hỏi nối tiếp đa lượt bằng đại từ ("nó", "con đó", "hệ đó", "còn cách nào khác?")
+    const refersLastMon = /\b(no|con do|con nay|em no|em nay|con kia)\b/.test(qRawNorm);
+    const refersLastType = /\b(he do|he nay)\b/.test(qRawNorm);
+    if (refersLastMon && matchedMons.length === 0 && conversationState.lastPokemon) {
+      return buildPokemonAnswer(conversationState.lastPokemon, qExp, ctx);
+    }
+    if (refersLastType && conversationState.lastType) {
+      return buildTypeChartAnswer(qExp, ctx, conversationState.lastType);
+    }
+    if (/\b(con cach nao khac|them meo|cach khac)\b/.test(qRawNorm) && conversationState.lastTopic) {
+      const t = conversationState.lastTopic;
+      if (t === "resource") return buildResourceAnswer("vang bp tinh the", ctx);
+      if (t === "vehicle") return buildVehicleRaceAnswer("ky luc dua xe", ctx);
+      if (t === "shiny") return buildShinyAnswer(ctx);
+      if (t === "team" || t === "inventory") return buildInventoryOptimizerAnswer(ctx);
+      if (t === "house") return buildHouseAnswer(ctx);
+    }
+
+    // 5. Nếu câu hỏi nhắc tên Pokémon cụ thể (exact hoặc fuzzy lệch 1-2 ký tự)
+    if (matchedMons.length >= 1) {
+      // Nếu là câu hỏi "so sánh" vô tình khớp 1 con đã giống lastPokemon → trả chi tiết con đó
+      return buildPokemonAnswer(matchedMons[0], qExp, ctx);
+    }
+
+    // 6. Tra cứu Vật phẩm cụ thể (fuzzy trên DU_LIEU_VAT_PHAM — tránh khớp khi hỏi chung về túi đồ/cửa hàng)
+    const isGeneralBagOrTeam = /\b(tui do|toi uu|doi hinh|team|on chua|phan tich|cua hang)\b/.test(qExp);
+    if (!isGeneralBagOrTeam) {
+      const matchedItems = findFuzzyEntities(qRawNorm, ctx.vatPhamDb, 1);
+      if (matchedItems.length >= 1) {
+        return buildItemAnswer(matchedItems[0], ctx);
+      }
+    }
+
+    // 7. Soi Túi Đồ & Tối ưu trang bị tự động
+    if (/\b(tui do|soi tui|toi uu trang bi|do trong tui|trang bi nao)\b/.test(qExp)) {
+      return buildInventoryOptimizerAnswer(ctx);
+    }
+
+    // 8. Bảng khắc hệ / Hỏi riêng 1 hệ
+    if (/\b(khac he|bang he|so gi|so he|yeu gi|khac gi|he lua|he nuoc|he co|he dien|he dat|he thuong|lua so|nuoc so|co so|dien so|dat so)\b/.test(qExp)) {
+      return buildTypeChartAnswer(qExp, ctx, null);
+    }
+
+    // 9. Phân tích & tư vấn đội hình thực tế
+    if (/\b(doi hinh|team|on chua|nen nang|nang con nao|tu van|mua do|cua hang|shop|manh chua|phan tich)\b/.test(qExp)) {
       return buildTeamAnalysisAnswer(ctx);
     }
 
-    // 5. Lưu trữ / Mã Save / File JSON
-    if (/\b(save|luu game|ma save|xuat ma|nhap ma|json|chuyen may|sao luu|khoi phuc|mat du lieu)\b/.test(qNorm)) {
+    // 10. Mã Save / File JSON
+    if (/\b(save|luu game|ma save|xuat ma|nhap ma|json|chuyen may|sao luu|khoi phuc)\b/.test(qExp)) {
       return buildSaveAnswer();
     }
 
-    // 6. Hỗ trợ câu hỏi gộp nhiều chủ đề (Shiny / Nhà Của Tôi / P2P / Xe & Cầu Biển / Tài nguyên)
-    const matchedParts = [];
-    const matchedChips = [];
-    if (/\b(shiny|anh kim|bat quai|pokeball|bong|gacha|bao hiem|pity|bat pokemon)\b/.test(qNorm)) {
-      const r = buildShinyCatchAnswer(ctx); matchedParts.push(r.html); matchedChips.push(...(r.chips || []));
+    // 11. Chủ đề game cụ thể (tách bạch để trả lời thẳng trọng tâm)
+    if (/\b(pvp|trao doi|trade|p2p|lan|choi chung|thach dau|ban be)\b/.test(qExp)) {
+      return buildP2PAnswer();
     }
-    if (/\b(nha cua toi|nang cap nha|tuong|be tuong|tu cup|huy hieu|giuong|nghi ngoi|safe house)\b/.test(qNorm)) {
-      const r = buildHouseAnswer(ctx); matchedParts.push(r.html); matchedChips.push(...(r.chips || []));
+    if (/\b(xe hoi|o to|lai xe|showroom|gara|cau vuot bien|dua xe|cau bien|finish|ky luc dua|pha ky luc)\b/.test(qExp)) {
+      return buildVehicleRaceAnswer(qExp, ctx);
     }
-    if (/\b(pvp|trao doi|trade|p2p|lan|choi chung|thach dau|phong|ban be|multiplayer)\b/.test(qNorm)) {
-      const r = buildP2PAnswer(); matchedParts.push(r.html); matchedChips.push(...(r.chips || []));
+    if (/\b(nha cua toi|nang cap nha|tuong|be tuong|tu cup|huy hieu|giuong|nghi ngoi|safe house)\b/.test(qExp)) {
+      return buildHouseAnswer(ctx);
     }
-    if (/\b(xe hoi|o to|lai xe|showroom|gara|cau vuot bien|dua xe|cau bien|finish|ky luc dua|ve gacha)\b/.test(qNorm)) {
-      const r = buildVehicleRaceAnswer(ctx); matchedParts.push(r.html); matchedChips.push(...(r.chips || []));
+    if (/\b(shiny|anh kim|bat quai|pokeball|bong|gacha|bao hiem|pity|bat pokemon)\b/.test(qExp)) {
+      return buildShinyAnswer(ctx);
     }
-    if (/\b(vang|tien|bp|battle point|thap chien dau|tien hoa|tinh the|da tien hoa|thuc tinh|cay|farm|zombie|kiem)\b/.test(qNorm)) {
-      const r = buildResourceAnswer(ctx); matchedParts.push(r.html); matchedChips.push(...(r.chips || []));
-    }
-    if (matchedParts.length > 0) {
-      const uniqChips = [];
-      const seen = new Set();
-      matchedChips.forEach(c => { if (c && !seen.has(c.label)) { seen.add(c.label); uniqChips.push(c); } });
-      return { html: matchedParts.join("<br><br>"), chips: uniqChips.slice(0, 3) };
+    if (/\b(vang|tien|bp|battle point|thap chien dau|tien hoa|tinh the|da tien hoa|thuc tinh|manh linh hon|tinh thach|cay|farm|zombie|kiem)\b/.test(qExp)) {
+      return buildResourceAnswer(qExp, ctx);
     }
 
-    // 11. Fallback lịch sự + gợi ý chủ đề gần nhất (không bao giờ cụt hội thoại)
+    // 12. Chào hỏi ngắn gọn
+    if (/^(xin chao|chao|hello|hi|alo|hey)$/.test(qRawNorm)) {
+      const lead = (ctx.state && Array.isArray(ctx.state.doiHinh) && ctx.state.doiHinh[0]) ? ctx.state.doiHinh[0].ten : "Hồ Lửa";
+      return {
+        html: `🤖 Sẵn sàng hỗ trợ! Bạn có thể hỏi thẳng tên Pokémon (vd: <b>"${escHtml(lead)} sợ gì?"</b>), gõ <b>A vs B</b> để so kèo hoặc chọn nhanh bên dưới:`,
+        chips: buildDynamicQuickChips(ctx).slice(0, 4)
+      };
+    }
+
+    // 13. Fallback súc tích kèm 4 gợi ý liên quan nhất
     const sampleMon = (ctx.state && Array.isArray(ctx.state.doiHinh) && ctx.state.doiHinh[0]) ? ctx.state.doiHinh[0].ten : "Hồ Lửa";
     return {
-      html: `🤔 Tôi chưa nhận diện rõ câu hỏi <i>"${escHtml(rawText)}"</i>, nhưng bạn có thể hỏi tên bất kỳ Pokémon nào (ví dụ: <b>"Con ${escHtml(sampleMon)} hệ gì, sợ hệ nào?"</b>) hoặc chọn nhanh 1 chủ đề dưới đây nhé!`,
+      html: `🤔 Chưa khớp từ khóa <i>"${escHtml(rawText)}"</i>. Bạn có thể hỏi tên Pokémon, gõ <code>${escHtml(sampleMon)} vs Rùa Suối</code> hoặc bấm chủ đề gần nhất:`,
       chips: [
-        { label: `🔍 Hỏi về ${sampleMon}`, query: `Con ${sampleMon} hệ gì, sợ hệ nào?` },
-        ...FALLBACK_CHIPS.slice(0, 3)
+        { label: `🔍 ${sampleMon} sợ gì?`, query: `Con ${sampleMon} sợ hệ gì?` },
+        { label: "🎒 Soi túi đồ", query: "Soi túi đồ tối ưu trang bị" },
+        { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" },
+        { label: "🎯 Đố vui +50🪙", query: "Đố vui" }
       ]
     };
   }
 
-  // ---------- GIAO DIỆN GLASSMORPHISM & TƯƠNG TÁC ----------
+  // ---------- 6. QUICK CHIPS ĐỘNG THEO TÌNH HUỐNG THỜI GIAN THỰC ----------
+  function buildDynamicQuickChips(ctx) {
+    const c = ctx || getCtx();
+    const st = c.state || {};
+    const chips = [];
+
+    // Đang trong trận chiến (Wild/Boss/PvP) -> ưu tiên chip tư vấn chiêu!
+    if (getActiveBattleContext(c)) {
+      chips.push({ label: "⚔️ Đánh con này dùng chiêu gì?", query: "Đánh con này dùng chiêu gì?" });
+    }
+    // Đang có sự kiện Cơn Gió Ánh Kim -> ưu tiên chip săn Shiny!
+    const isShinyWind = Boolean(st.suKienNgauNhien && st.suKienNgauNhien.id === "gio_anh_kim" && Date.now() < (st.suKienNgauNhien.hetHan || 0));
+    if (isShinyWind) {
+      chips.push({ label: "✨ Cách săn Shiny nhanh nhất?", query: "Cách săn Shiny nhanh nhất?" });
+    }
+    // Đang ở gần Cầu Vượt Biển hoặc đang lái xe -> hiện chip Mẹo Đua Xe!
+    const driving = Boolean(st.xeHoi && st.xeHoi.dangLaiXe && st.xeHoi.activeCarId);
+    if (driving || (c.getNearBridge && c.getNearBridge())) {
+      chips.push({ label: "🏁 Mẹo phá kỷ lục Đua Xe?", query: "Mẹo phá kỷ lục Đua Xe Cầu Biển" });
+    }
+
+    // Luôn đảm bảo các chip chiến thuật cốt lõi & Đố vui kiếm Vàng
+    const defaults = [
+      { label: "🛡️ Đội hình tôi ổn chưa?", query: "Đội hình tôi ổn chưa?" },
+      { label: "🎒 Soi túi đồ tối ưu", query: "Soi túi đồ tối ưu trang bị" },
+      { label: "🔥 Bảng khắc hệ", query: "Bảng khắc hệ" },
+      { label: "💰 Cày Vàng & Tinh thể", query: "Cách cày Vàng, BP và Tinh thể?" },
+      { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" }
+    ];
+    defaults.forEach(d => {
+      if (chips.length < 5 && !chips.some(x => x.label === d.label)) chips.push(d);
+    });
+    // Đảm bảo nút Đố vui kiếm Vàng luôn có mặt trong thanh Quick Chips
+    if (!chips.some(x => x.query === "Đố vui")) {
+      chips[chips.length - 1] = { label: "🎯 Đố vui kiếm Vàng", query: "Đố vui" };
+    }
+    return chips;
+  }
+
+  function refreshDynamicQuickChips() {
+    const quickbar = document.getElementById("ai-guide-quickbar");
+    if (!quickbar) return;
+    const chips = buildDynamicQuickChips(getCtx());
+    quickbar.innerHTML = "";
+    chips.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ai-chip-btn" + (c.query === "Đố vui" ? " quiz-chip" : "");
+      btn.textContent = c.label;
+      btn.onclick = () => ask(c.query);
+      quickbar.appendChild(btn);
+    });
+  }
+
+  // ---------- 7. GIAO DIỆN GLASSMORPHISM & GẮN SỰ KIỆN ----------
   function injectStylesAndDom() {
     if (document.getElementById("ai-guide-drawer")) return;
 
     const style = document.createElement("style");
-    style.id = "ai-guide-style-v150";
+    style.id = "ai-guide-style-v151";
     style.textContent = `
       .nut-ai-hud-v150 {
         background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(124, 58, 237, 0.88)) !important;
@@ -566,35 +1204,28 @@
         color: #ffffff !important;
         box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
       }
-      .nut-ai-hud-v150:hover {
-        filter: brightness(1.1);
-        box-shadow: 0 6px 18px rgba(124, 58, 237, 0.48);
-      }
+      .nut-ai-hud-v150:hover { filter: brightness(1.1); box-shadow: 0 6px 18px rgba(124, 58, 237, 0.48); }
       #ai-guide-drawer {
         position: fixed;
         top: 66px;
         right: 12px;
         bottom: 16px;
-        width: min(378px, calc(100vw - 24px));
+        width: min(382px, calc(100vw - 24px));
         max-height: min(620px, calc(100dvh - 82px));
-        z-index: 140;
+        z-index: 160;
         display: flex;
         flex-direction: column;
         border-radius: 20px;
-        background: linear-gradient(160deg, rgba(15, 23, 42, 0.86), rgba(17, 24, 39, 0.90));
+        background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(17, 24, 39, 0.92));
         backdrop-filter: blur(16px) saturate(150%);
         -webkit-backdrop-filter: blur(16px) saturate(150%);
         border: 1.5px solid rgba(125, 211, 252, 0.45);
-        box-shadow: 0 18px 48px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        box-shadow: 0 18px 48px rgba(2, 6, 23, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         color: #f8fafc;
         overflow: hidden;
         pointer-events: auto;
-        transform-origin: top right;
-        transition: opacity 0.2s ease, transform 0.2s ease;
       }
-      #ai-guide-drawer.an {
-        display: none !important;
-      }
+      #ai-guide-drawer.an { display: none !important; }
       .ai-guide-header {
         flex-shrink: 0;
         display: flex;
@@ -602,162 +1233,92 @@
         justify-content: space-between;
         gap: 8px;
         padding: 11px 14px;
-        background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(124, 58, 237, 0.24));
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(124, 58, 237, 0.25));
         border-bottom: 1px solid rgba(148, 163, 184, 0.24);
       }
-      .ai-guide-title-wrap {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-      }
-      .ai-guide-title {
-        font-size: 14px;
-        font-weight: 900;
-        color: #e0f2fe;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .ai-guide-sub {
-        font-size: 10.5px;
-        color: #86efac;
-        font-weight: 700;
-      }
+      .ai-guide-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .ai-guide-title { font-size: 14px; font-weight: 900; color: #e0f2fe; display: flex; align-items: center; gap: 6px; }
+      .ai-guide-sub { font-size: 10.5px; color: #86efac; font-weight: 700; }
       .ai-guide-close {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
+        width: 32px; height: 32px; border-radius: 10px;
         border: 1px solid rgba(148, 163, 184, 0.35);
-        background: rgba(15, 23, 42, 0.65);
-        color: #e2e8f0;
-        font-size: 15px;
-        font-weight: 800;
-        cursor: pointer;
-        flex-shrink: 0;
+        background: rgba(15, 23, 42, 0.65); color: #e2e8f0;
+        font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
       }
-      .ai-guide-close:hover {
-        background: rgba(239, 68, 68, 0.35);
-        border-color: rgba(248, 113, 113, 0.7);
-      }
+      .ai-guide-close:hover { background: rgba(239, 68, 68, 0.35); border-color: rgba(248, 113, 113, 0.7); }
       .ai-guide-messages {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        padding: 11px 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        scroll-behavior: smooth;
+        flex: 1; min-height: 0; overflow-y: auto;
+        padding: 11px 12px; display: flex; flex-direction: column; gap: 9px; scroll-behavior: smooth;
       }
       .ai-msg {
-        max-width: 94%;
-        padding: 9px 11px;
-        border-radius: 14px;
-        font-size: 12.2px;
-        line-height: 1.48;
-        word-wrap: break-word;
+        max-width: 95%; padding: 9px 11px; border-radius: 14px;
+        font-size: 12.2px; line-height: 1.48; word-wrap: break-word;
       }
       .ai-msg.bot {
-        align-self: flex-start;
-        background: rgba(30, 41, 59, 0.82);
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        color: #f1f5f9;
-        border-bottom-left-radius: 4px;
+        align-self: flex-start; background: rgba(30, 41, 59, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.32); color: #f1f5f9; border-bottom-left-radius: 4px;
       }
       .ai-msg.user {
         align-self: flex-end;
         background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(109, 40, 217, 0.92));
-        border: 1px solid rgba(125, 211, 252, 0.5);
-        color: #ffffff;
-        font-weight: 700;
-        border-bottom-right-radius: 4px;
+        border: 1px solid rgba(125, 211, 252, 0.5); color: #ffffff; font-weight: 700; border-bottom-right-radius: 4px;
       }
       .ai-msg code {
-        background: rgba(15, 23, 42, 0.75);
-        padding: 1px 5px;
-        border-radius: 5px;
-        color: #fde047;
-        font-size: 11px;
+        background: rgba(15, 23, 42, 0.78); padding: 1px 5px; border-radius: 5px; color: #fde047; font-size: 11px;
       }
-      .ai-inline-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-top: 8px;
-      }
+      .ai-inline-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
       .ai-chip-btn {
-        padding: 5px 9px;
-        border-radius: 999px;
+        padding: 5px 9px; border-radius: 999px;
         border: 1px solid rgba(125, 211, 252, 0.45);
-        background: rgba(14, 165, 233, 0.16);
-        color: #bae6fd;
-        font-size: 11px;
-        font-weight: 800;
-        cursor: pointer;
+        background: rgba(14, 165, 233, 0.16); color: #bae6fd;
+        font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
         transition: background 0.15s ease, transform 0.12s ease;
-        white-space: nowrap;
       }
-      .ai-chip-btn:hover {
-        background: rgba(56, 189, 248, 0.3);
-        color: #ffffff;
+      .ai-chip-btn.quiz-chip {
+        border-color: rgba(250, 204, 21, 0.72);
+        background: rgba(234, 179, 8, 0.2);
+        color: #fef08a;
       }
-      .ai-chip-btn:active {
-        transform: scale(0.96);
+      .ai-chip-btn:hover { background: rgba(56, 189, 248, 0.3); color: #ffffff; }
+      .ai-chip-btn:active { transform: scale(0.96); }
+      .ai-quiz-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
       }
+      .ai-quiz-opt-btn {
+        padding: 7px 8px; border-radius: 10px;
+        border: 1.5px solid rgba(125, 211, 252, 0.45);
+        background: rgba(15, 23, 42, 0.85); color: #f8fafc;
+        font-size: 11.5px; font-weight: 800; cursor: pointer; text-align: center;
+      }
+      .ai-quiz-opt-btn:hover:not(:disabled) { border-color: #fde047; background: rgba(30, 41, 59, 0.95); }
+      .ai-quiz-opt-btn.correct { border-color: #4ade80; background: rgba(22, 163, 74, 0.38); color: #bbf7d0; }
+      .ai-quiz-opt-btn.wrong { border-color: #f87171; background: rgba(220, 38, 38, 0.36); color: #fecaca; }
+      .ai-quiz-opt-btn:disabled { cursor: default; opacity: 0.92; }
       .ai-guide-quickbar {
-        flex-shrink: 0;
-        display: flex;
-        gap: 5px;
-        overflow-x: auto;
-        padding: 7px 10px 6px;
-        border-top: 1px solid rgba(148, 163, 184, 0.18);
-        background: rgba(15, 23, 42, 0.48);
-        scrollbar-width: thin;
+        flex-shrink: 0; display: flex; gap: 5px; overflow-x: auto;
+        padding: 7px 10px 6px; border-top: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(15, 23, 42, 0.48); scrollbar-width: thin;
       }
       .ai-guide-input-row {
-        flex-shrink: 0;
-        display: flex;
-        gap: 7px;
-        padding: 9px 10px 10px;
-        background: rgba(2, 6, 23, 0.55);
-        border-top: 1px solid rgba(148, 163, 184, 0.2);
+        flex-shrink: 0; display: flex; gap: 7px; padding: 9px 10px 10px;
+        background: rgba(2, 6, 23, 0.55); border-top: 1px solid rgba(148, 163, 184, 0.2);
       }
       #ai-guide-input {
-        flex: 1;
-        min-width: 0;
-        padding: 9px 12px;
-        border-radius: 12px;
-        border: 1.5px solid rgba(56, 189, 248, 0.45);
-        background: rgba(15, 23, 42, 0.9);
-        color: #ffffff;
-        font-size: 12.5px;
-        outline: none;
+        flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px;
+        border: 1.5px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.9);
+        color: #ffffff; font-size: 12.5px; outline: none;
       }
-      #ai-guide-input:focus {
-        border-color: #38bdf8;
-        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
-      }
+      #ai-guide-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
       #ai-guide-send {
-        flex-shrink: 0;
-        padding: 0 15px;
-        border-radius: 12px;
-        border: none;
-        background: linear-gradient(135deg, #0284c7, #7c3aed);
-        color: #ffffff;
-        font-weight: 900;
-        font-size: 12.5px;
-        cursor: pointer;
+        flex-shrink: 0; padding: 0 15px; border-radius: 12px; border: none;
+        background: linear-gradient(135deg, #0284c7, #7c3aed); color: #ffffff;
+        font-weight: 900; font-size: 12.5px; cursor: pointer;
       }
       #ai-guide-send:hover { filter: brightness(1.1); }
       @media (max-width: 640px) {
         #ai-guide-drawer {
-          top: 58px;
-          right: 8px;
-          left: 8px;
-          width: auto;
-          bottom: 10px;
-          max-height: calc(100dvh - 68px);
+          top: 56px; right: 8px; left: 8px; width: auto; bottom: 10px;
+          max-height: calc(100dvh - 66px);
         }
       }
     `;
@@ -768,31 +1329,21 @@
         <div class="ai-guide-header">
           <div class="ai-guide-title-wrap">
             <div class="ai-guide-title">🤖 Giáo Sư AI (Trợ Lý Game)</div>
-            <div class="ai-guide-sub">⚡ Cục bộ 100% • Đọc dữ liệu đội hình thật • Phím H</div>
+            <div class="ai-guide-sub">⚡ Offline 100% • Nhớ ngữ cảnh • So kèo &amp; Đố vui</div>
           </div>
           <button type="button" id="ai-guide-close" class="ai-guide-close" aria-label="Đóng Trợ Lý AI">✕</button>
         </div>
         <div id="ai-guide-messages" class="ai-guide-messages" aria-live="polite"></div>
         <div id="ai-guide-quickbar" class="ai-guide-quickbar" aria-label="Câu hỏi gợi ý nhanh"></div>
         <form id="ai-guide-form" class="ai-guide-input-row" autocomplete="off">
-          <input type="text" id="ai-guide-input" maxlength="140" placeholder="Hỏi tên Pokémon, đội hình, khắc hệ..." aria-label="Nhập câu hỏi cho Giáo Sư AI" />
+          <input type="text" id="ai-guide-input" maxlength="140" placeholder="Hỏi tên quái, A vs B, soi túi đồ, đố vui..." aria-label="Nhập câu hỏi cho Giáo Sư AI" />
           <button type="submit" id="ai-guide-send">Gửi</button>
         </form>
       </aside>
     `;
     document.body.insertAdjacentHTML("beforeend", drawerHtml);
 
-    const quickbar = document.getElementById("ai-guide-quickbar");
-    if (quickbar) {
-      QUICK_CHIPS.forEach(c => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "ai-chip-btn";
-        btn.textContent = c.label;
-        btn.onclick = () => ask(c.query);
-        quickbar.appendChild(btn);
-      });
-    }
+    refreshDynamicQuickChips();
 
     const closeBtn = document.getElementById("ai-guide-close");
     if (closeBtn) closeBtn.onclick = () => close();
@@ -810,7 +1361,6 @@
       };
     }
 
-    // Chặn tuyệt đối phím WASD/Space/F/M/H lọt xuống game khi đang gõ trong ô chat AI
     if (inp) {
       const stopKeyLeak = (ev) => {
         if (ev.key === "Escape") {
@@ -830,19 +1380,36 @@
     }
   }
 
-  function appendMessage(role, htmlContent, chips) {
+  function appendMessage(role, htmlContent, chips, quizObj) {
     const box = document.getElementById("ai-guide-messages");
     if (!box) return;
     const msg = document.createElement("div");
     msg.className = "ai-msg " + (role === "user" ? "user" : "bot");
     msg.innerHTML = htmlContent;
+
+    if (quizObj && Array.isArray(quizObj.options)) {
+      const grid = document.createElement("div");
+      grid.className = "ai-quiz-grid";
+      quizObj.options.forEach((opt, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ai-quiz-opt-btn";
+        b.setAttribute("data-quiz-id", quizObj.id);
+        b.setAttribute("data-quiz-opt", String(idx));
+        b.textContent = opt.label;
+        b.onclick = () => handleQuizAnswer(quizObj.id, idx);
+        grid.appendChild(b);
+      });
+      msg.appendChild(grid);
+    }
+
     if (Array.isArray(chips) && chips.length) {
       const wrap = document.createElement("div");
       wrap.className = "ai-inline-chips";
       chips.forEach(ch => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "ai-chip-btn";
+        b.className = "ai-chip-btn" + (ch.query === "Đố vui" ? " quiz-chip" : "");
         b.textContent = ch.label;
         b.onclick = () => ask(ch.query);
         wrap.appendChild(b);
@@ -858,15 +1425,12 @@
     welcomed = true;
     const ctx = getCtx();
     const st = ctx.state || {};
-    const trainer = (st.nhanVat && st.nhanVat.ten) ? st.nhanVat.ten : "Huấn Luyện Viên";
-    const mapObj = (st.banDoHienTai && ctx.banDoDb[st.banDoHienTai]) ? ctx.banDoDb[st.banDoHienTai] : null;
     const partyCnt = Array.isArray(st.doiHinh) ? st.doiHinh.filter(q => q && !q.isEgg).length : 0;
     const leadName = (partyCnt > 0 && st.doiHinh[0]) ? st.doiHinh[0].ten : "Hồ Lửa";
     appendMessage(
       "bot",
-      `👋 Xin chào <b>${escHtml(trainer)}</b>! Tôi là <b>Giáo Sư AI</b> (chạy 100% cục bộ, không cần mạng).<br>` +
-      `📍 Bạn đang ở <b>${escHtml(mapObj ? mapObj.ten : "Đồng Cỏ Khởi Đầu")}</b> với <b>${partyCnt}/3 Pokémon</b> ra trận.<br>` +
-      `💡 Hãy bấm 1 nút gợi ý nhanh hoặc thử hỏi: <i>"Con ${escHtml(leadName)} hệ gì, sợ hệ nào?"</i>`
+      `🤖 <strong>Giáo Sư AI sẵn sàng</strong> (Đội hình <b>${partyCnt}/3</b> • <b>${(st.vang || 0).toLocaleString("vi-VN")} 🪙</b>).<br>` +
+      `• Gõ tên quái (kể cả không dấu), so kèo <code>${escHtml(leadName)} vs Rùa Suối</code>, hỏi nối tiếp bằng <i>"nó"</i> hoặc bấm <b>🎯 Đố vui kiếm Vàng</b>!`
     );
   }
 
@@ -876,13 +1440,15 @@
     safeSfx("bam_nut");
     appendMessage("user", escHtml(text));
     const res = answerQuestion(text);
-    appendMessage("bot", res.html, res.chips);
+    appendMessage("bot", res.html, res.chips, res.quiz || null);
+    refreshDynamicQuickChips();
     return res;
   }
 
   function open() {
     injectStylesAndDom();
     ensureWelcome();
+    refreshDynamicQuickChips();
     isOpen = true;
     const drawer = document.getElementById("ai-guide-drawer");
     if (drawer) drawer.classList.remove("an");
@@ -911,9 +1477,9 @@
     initialized = true;
     injectStylesAndDom();
     const hudBtn = document.getElementById("nut-hoi-ai-hud");
-    if (hudBtn) {
-      hudBtn.onclick = () => toggle();
-    }
+    if (hudBtn) hudBtn.onclick = () => toggle();
+    const battleBtn = document.getElementById("nut-hoi-ai-tran");
+    if (battleBtn) battleBtn.onclick = () => toggle();
   }
 
   window.AIGuide = {
@@ -923,7 +1489,9 @@
     toggle,
     ask,
     isOpen: () => isOpen,
-    answerQuestion
+    answerQuestion,
+    getConversationState: () => ({ ...conversationState }),
+    refreshDynamicQuickChips
   };
 
   if (document.readyState === "loading") {
