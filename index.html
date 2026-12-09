@@ -10961,11 +10961,37 @@
     function taoVatLieuLP(mau, tc = {}) {
       // Tối ưu GPU di động: dùng MeshLambertMaterial (nhẹ hơn MeshStandardMaterial ~60% pixel shader)
       return new THREE.MeshLambertMaterial({
-        color: mau, flatShading: true,
+        color: mau, flatShading: tc.flatShading !== undefined ? Boolean(tc.flatShading) : true,
+        side: tc.side !== undefined ? tc.side : THREE.FrontSide,
         emissive: tc.emissive || 0x000000, emissiveIntensity: tc.emissiveIntensity || 0,
         transparent: Boolean(tc.transparent), opacity: tc.opacity !== undefined ? tc.opacity : 1,
         vertexColors: Boolean(tc.vertexColors)
       });
+    }
+
+    // Tạo hình học núi tự nhiên có đỉnh phủ tuyết/đá & pháp tuyến chuẩn (tránh đen kịt mọi góc chiếu)
+    function taoGeoNuiTuNhienV120(radialSegs, baseHex, rockHex, peakHex) {
+      const geo = new THREE.ConeGeometry(1, 1, radialSegs || 7, 3, false);
+      geo.computeVertexNormals();
+      const pos = geo.attributes.position;
+      const cBase = new THREE.Color(baseHex !== undefined ? baseHex : 0x4a6b48);
+      const cRock = new THREE.Color(rockHex !== undefined ? rockHex : 0x6e7781);
+      const cPeak = new THREE.Color(peakHex !== undefined ? peakHex : 0xe2e8f0);
+      const cTmp = new THREE.Color();
+      const cols = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const yNorm = Math.max(0, Math.min(1, pos.getY(i) + 0.5)); // 0 ở chân núi -> 1 ở đỉnh
+        if (yNorm < 0.52) {
+          cTmp.copy(cBase).lerp(cRock, yNorm / 0.52);
+        } else {
+          cTmp.copy(cRock).lerp(cPeak, Math.min(1, (yNorm - 0.52) / 0.42));
+        }
+        cols[i * 3] = cTmp.r;
+        cols[i * 3 + 1] = cTmp.g;
+        cols[i * 3 + 2] = cTmp.b;
+      }
+      geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+      return geo;
     }
 
     let _timerCanhBaoBossV87 = null;
@@ -13744,9 +13770,12 @@
       TG3D.autoThrottleLevel = 0;
       TG3D._mocShadowCuoi = 0;
       try {
-        const scene = new THREE.Scene(), fog = new THREE.FogExp2(0xffe7c2, laUltra ? 0.0064 : 0.0078); scene.fog = fog;
+        const scene = new THREE.Scene(), fog = new THREE.FogExp2(0xffe7c2, laUltra ? 0.0046 : 0.0052);
+        scene.fog = fog;
+        scene.background = new THREE.Color(0xffe7c2);
         const w = elKhung3D.clientWidth || Math.min(window.innerWidth, isPCMode ? window.innerWidth : 480), h = elKhung3D.clientHeight || window.innerHeight;
-        const farPlane = q === "thap" ? 240 : q === "trung_binh" ? 320 : laUltra ? 500 : 400;
+        // Đảm bảo camera.far >= 650 (tối đa 800) để không bao giờ cắt vòm trời (r=360) hay dãy núi chân trời thành mảng đen
+        const farPlane = q === "thap" ? 650 : q === "trung_binh" ? 700 : laUltra ? 800 : 750;
         const camera = new THREE.PerspectiveCamera(56, w / h, 0.4, farPlane);
         const renderer = new THREE.WebGLRenderer({
           antialias: laUltra || (q === "cao" && !laMobile),
@@ -13776,8 +13805,9 @@
         }, false);
         elKhung3D.innerHTML = ""; elKhung3D.appendChild(renderer.domElement);
 
-        // Ánh sáng tối ưu theo 4 mức đồ họa (Low / Medium / High / Ultra)
-        const anhSangTroi = new THREE.HemisphereLight(0x93c5fd, 0x92623a, laUltra ? 0.92 : 0.85);
+        // Ánh sáng tối ưu theo 4 mức đồ họa (Low / Medium / High / Ultra) + AmbientLight chống tối đen mặt khuất núi xa
+        const anhSangMoiTruong = new THREE.AmbientLight(0xdbeafe, 0.48);
+        const anhSangTroi = new THREE.HemisphereLight(0x93c5fd, 0x7c8a6b, laUltra ? 0.92 : 0.85);
         const anhSangMatTroi = new THREE.DirectionalLight(0xffe4b5, laUltra ? 1.42 : 1.35); anhSangMatTroi.position.set(26, 14.5, 18);
         let anhSangVien = null;
         if (laCaoTroLen) {
@@ -13786,6 +13816,7 @@
           scene.add(anhSangVien);
         }
         TG3D.anhSangVien = anhSangVien;
+        TG3D.anhSangMoiTruong = anhSangMoiTruong;
         if (batBong) {
           const shadowRes = laUltra ? 1024 : 512;
           anhSangMatTroi.castShadow = true;
@@ -13794,7 +13825,7 @@
           anhSangMatTroi.shadow.camera.near = 2; anhSangMatTroi.shadow.camera.far = laUltra ? 95 : 75;
           const b = laUltra ? 36 : 26; anhSangMatTroi.shadow.camera.left = -b; anhSangMatTroi.shadow.camera.right = b; anhSangMatTroi.shadow.camera.top = b; anhSangMatTroi.shadow.camera.bottom = -b;
         }
-        scene.add(anhSangTroi, anhSangMatTroi, anhSangMatTroi.target);
+        scene.add(anhSangMoiTruong, anhSangTroi, anhSangMatTroi, anhSangMatTroi.target);
         TG3D.nhomNhanVat = taoNhomNhanVat3D(); TG3D.nhomNhanVat.scale.set(1.20, 1.20, 1.20); scene.add(TG3D.nhomNhanVat);
         TG3D.scene = scene; TG3D.camera = camera; TG3D.renderer = renderer;
         TG3D.anhSangTroi = anhSangTroi; TG3D.anhSangMatTroi = anhSangMatTroi; TG3D.suongMu = fog;
@@ -14028,10 +14059,12 @@
       const troiGiua = bd.id === "nui_lua_ruc" ? 0xea580c : (bd.id === "rung_suong" ? 0x6366f1 : 0x60a5fa);
       const chanTroi = bd.id === "nui_lua_ruc" ? 0xfdba74 : (bd.id === "rung_suong" ? 0xe9d5ff : 0xfde68a);
       const mauSuongAm = bd.id === "nui_lua_ruc" ? 0xfed7aa : (bd.id === "rung_suong" ? 0xddd6fe : 0xffe8c2);
-      const bauTroi = new THREE.Mesh(new THREE.SphereGeometry(360, 22, 16), taoShaderBauTroi(troiTren, troiGiua, chanTroi));
+      const bauTroi = new THREE.Mesh(new THREE.SphereGeometry(420, 22, 16), taoShaderBauTroi(troiTren, troiGiua, chanTroi));
+      bauTroi.frustumCulled = false;
       nhom.add(bauTroi); TG3D.bauTroiMesh = bauTroi;
-      TG3D.fogDensityGocV111 = bd.id === "rung_suong" ? 0.0105 : 0.0074;
+      TG3D.fogDensityGocV111 = bd.id === "rung_suong" ? 0.0072 : 0.0046;
       if (TG3D.suongMu) { TG3D.suongMu.color.setHex(mauSuongAm); if (TG3D.suongMu.density !== undefined) TG3D.suongMu.density = TG3D.fogDensityGocV111; }
+      if (TG3D.scene) TG3D.scene.background = new THREE.Color(mauSuongAm);
       // Mặt trời nắng chiều rực rỡ gần đường chân trời
       const matTroi = new THREE.Mesh(new THREE.SphereGeometry(6.2, 14, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a, fog: false }));
       matTroi.position.set(88, 28, -138); nhom.add(matTroi); TG3D.matTroi3D = matTroi;
@@ -14126,7 +14159,7 @@
         colors.push(cTam.r, cTam.g, cTam.b);
       }
       geoDat.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3)); geoDat.computeVertexNormals();
-      const meshDat = new THREE.Mesh(geoDat, new THREE.MeshLambertMaterial({ color: 0xffffff, map: layTextureDat3D(), vertexColors: true, flatShading: false }));
+      const meshDat = new THREE.Mesh(geoDat, new THREE.MeshLambertMaterial({ color: 0xffffff, map: layTextureDat3D(), vertexColors: true, flatShading: false, side: THREE.DoubleSide }));
       meshDat.receiveShadow = true; nhom.add(meshDat);
 
       // Nước / Dung nham phát sáng / Băng bóng (Đỉnh Tuyết)
@@ -14205,20 +14238,38 @@
         }
       });
 
-      // Phong cảnh xa nhiều lớp — V100: Gom dãy núi & rừng đồi xa vào InstancedMesh (-30 Draw Calls & -30 Geometries!)
-      const matNui = taoVatLieuLP(cd.mauNui, { roughness: 0.95 });
-      const matNuiXa = taoVatLieuLP(new THREE.Color(cd.mauNui).lerp(new THREE.Color(cd.mauSuong), 0.38), { roughness: 0.98 });
-      const matThanhXa = taoVatLieuLP(0x64748b, { roughness: 0.92 });
-      const matRungXa = taoVatLieuLP(new THREE.Color(cq.mauTan).lerp(new THREE.Color(cd.mauSuong), 0.32), { roughness: 0.95 });
+      // Phong cảnh xa nhiều lớp — V120 Fix: pháp tuyến chuẩn + DoubleSide + màu núi tự nhiên (xanh rêu #4a6b48 / xám đá #6e7781 / đỉnh tuyết #e2e8f0)
+      const bangMauNuiV120 = {
+        dong_co:      [0x4a6b48, 0x6e7781, 0xe2e8f0],
+        nui_lua_ruc:  [0x5c3a2e, 0x7c5347, 0xd97706],
+        rung_suong:   [0x3b5e4c, 0x64748b, 0xcbd5e1],
+        dinh_tuyet:   [0x64748b, 0x94a3b8, 0xf8fafc],
+        sa_mac_lua:   [0xb45309, 0xd97706, 0xfde68a],
+        dinh_may:     [0x6d5b97, 0x94a3b8, 0xfef3c7]
+      };
+      const [mauChanNui, mauDaNui, mauDinhNui] = bangMauNuiV120[bd.id] || [0x4a6b48, 0x6e7781, 0xe2e8f0];
+      const geoNuiChuan = taoGeoNuiTuNhienV120(cq.canhXa === "sa_mac" ? 4 : 7, mauChanNui, mauDaNui, mauDinhNui);
+      const matNui = new THREE.MeshLambertMaterial({
+        color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, flatShading: false,
+        emissive: mauChanNui, emissiveIntensity: 0.14
+      });
+      const matThanhXa = taoVatLieuLP(0x6e7781, { side: THREE.DoubleSide, flatShading: false, emissive: 0x334155, emissiveIntensity: 0.12 });
+      const geoRungXa = taoGeoNuiTuNhienV120(6, mauChanNui, new THREE.Color(cq.mauTan).lerp(new THREE.Color(0x4a6b48), 0.35).getHex(), 0x7c9a6d);
+      const matRungXa = new THREE.MeshLambertMaterial({
+        color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, flatShading: false,
+        emissive: 0x2d4a2d, emissiveIntensity: 0.12
+      });
       const dXaV100 = TG3D.dummyObj || new THREE.Object3D();
-      const instNuiXa = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, cq.canhXa === "sa_mac" ? 4 : 5), matNui, 16);
+      const instNuiXa = new THREE.InstancedMesh(geoNuiChuan, matNui, 16);
+      instNuiXa.frustumCulled = false;
       const useInstRung = cq.canhXa !== "thanh_co" && cq.canhXa !== "dinh_may";
-      const instRungXa = useInstRung ? new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 5), matRungXa, 16) : null;
+      const instRungXa = useInstRung ? new THREE.InstancedMesh(geoRungXa, matRungXa, 16) : null;
+      if (instRungXa) instRungXa.frustumCulled = false;
       const geoThapXa = cq.canhXa === "thanh_co" ? new THREE.BoxGeometry(5.5, 1, 5.5) : null;
       const geoDaoMay = cq.canhXa === "dinh_may" ? new THREE.IcosahedronGeometry(1, 1) : null;
-      const matDaoMay = cq.canhXa === "dinh_may" ? taoVatLieuLP(0xfef3c7, { transparent: true, opacity: 0.85 }) : null;
+      const matDaoMay = cq.canhXa === "dinh_may" ? taoVatLieuLP(0xfef3c7, { transparent: true, opacity: 0.85, side: THREE.DoubleSide, emissive: 0xfde68a, emissiveIntensity: 0.15 }) : null;
       const geoMiengNui = cq.canhXa === "nui_lua" ? new THREE.ConeGeometry(3.2, 2.2, 6) : null;
-      const matMiengNui = cq.canhXa === "nui_lua" ? new THREE.MeshBasicMaterial({ color: 0xf97316 }) : null;
+      const matMiengNui = cq.canhXa === "nui_lua" ? new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide }) : null;
       const dsCongXaV115 = bd.congDichChuyen || [];
       const coCauBacXaV115 = dsCongXaV115.some(c => c.huong === "bac" || c.z < 0);
       const coCauNamXaV115 = dsCongXaV115.some(c => c.huong === "nam" || c.z > 0);
@@ -14243,9 +14294,9 @@
           }
         } else if (instRungXa) {
           if (anLop1) {
-            dXaV100.position.set(0, -100, 0);
+            dXaV100.position.set(0, -500, 0);
             dXaV100.rotation.set(0, 0, 0);
-            dXaV100.scale.set(0, 0, 0);
+            dXaV100.scale.set(0.0001, 0.0001, 0.0001);
           } else {
             const rc = 5.2 + (i % 3) * 1.5, hc = 9 + (i % 3) * 3;
             dXaV100.position.set(x1, 4, z1);
@@ -14257,9 +14308,9 @@
         }
         const hN = 16 + (i % 4) * 7, rN = 13 + (i % 3) * 4;
         if (anLop2) {
-          dXaV100.position.set(0, -100, 0);
+          dXaV100.position.set(0, -500, 0);
           dXaV100.rotation.set(0, 0, 0);
-          dXaV100.scale.set(0, 0, 0);
+          dXaV100.scale.set(0.0001, 0.0001, 0.0001);
         } else {
           dXaV100.position.set(x2, hN * 0.42 - 1, z2);
           dXaV100.rotation.set(0, g, 0);
@@ -14274,7 +14325,6 @@
       }
       instNuiXa.instanceMatrix.needsUpdate = true; nhom.add(instNuiXa);
       if (instRungXa) { instRungXa.instanceMatrix.needsUpdate = true; nhom.add(instRungXa); }
-      matNuiXa.dispose();
 
       const t = bd.tramHoiSuc, nhaT = taoNhaChiTiet3D("tram"); nhaT.scale.set(0.72, 0.72, 0.72); nhaT.position.set(t.x, layDoCaoDiaHinh(t.x, t.z), t.z); nhom.add(nhaT);
       TG3D.vatCanTron.push({ x: t.x, z: t.z, r: t.banKinh }); TG3D.vatCanChanTamNhin.push({ x: t.x, z: t.z, r: t.banKinh });
@@ -14476,16 +14526,20 @@
         }
 
         // Hình bóng Đảo Đích ở phía cuối chân trời mang đúng màu sắc chủ đề của Map đích!
-        const mauDaoDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauCo) ? bdDich.chuDe.mauCo : 0x22c55e;
-        const mauNuiDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauDa) ? bdDich.chuDe.mauDa : 0x475569;
+        const mauDaoDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauCo) ? bdDich.chuDe.mauCo : 0x4a6b48;
+        const mauNuiDich = (bdDich && bdDich.chuDe && bdDich.chuDe.mauDa) ? bdDich.chuDe.mauDa : 0x6e7781;
         const daoDichGroup = new THREE.Group();
-        const nenDaoDich = new THREE.Mesh(new THREE.CylinderGeometry(42, 54, 4.4, 12), taoVatLieuLP(mauDaoDich));
+        const nenDaoDich = new THREE.Mesh(new THREE.CylinderGeometry(42, 54, 4.4, 12), taoVatLieuLP(mauDaoDich, { side: THREE.DoubleSide, flatShading: false, emissive: mauDaoDich, emissiveIntensity: 0.12 }));
         nenDaoDich.position.set(0, -1.6, 0);
-        const boCatDich = new THREE.Mesh(new THREE.CylinderGeometry(46, 56, 1.4, 12), taoVatLieuLP(0xfde68a));
+        const boCatDich = new THREE.Mesh(new THREE.CylinderGeometry(46, 56, 1.4, 12), taoVatLieuLP(0xfde68a, { side: THREE.DoubleSide, flatShading: false }));
         boCatDich.position.set(0, -2.15, 0);
-        const nuiTraiD = new THREE.Mesh(new THREE.ConeGeometry(18, 22, 7), taoVatLieuLP(mauNuiDich));
+        const geoNuiDich = taoGeoNuiTuNhienV120(8, mauDaoDich, mauNuiDich, 0xe2e8f0);
+        const matNuiDich = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide, flatShading: false, emissive: mauDaoDich, emissiveIntensity: 0.14 });
+        const nuiTraiD = new THREE.Mesh(geoNuiDich, matNuiDich);
+        nuiTraiD.scale.set(18, 22, 18);
         nuiTraiD.position.set(-22, 10, chieuRa * 10);
-        const nuiPhaiD = new THREE.Mesh(new THREE.ConeGeometry(22, 26, 7), taoVatLieuLP(mauNuiDich));
+        const nuiPhaiD = new THREE.Mesh(geoNuiDich, matNuiDich);
+        nuiPhaiD.scale.set(22, 26, 22);
         nuiPhaiD.position.set(24, 12, chieuRa * 14);
         daoDichGroup.add(nenDaoDich, boCatDich, nuiTraiD, nuiPhaiD);
         daoDichGroup.position.set(0, 0, chieuRa * 146);
@@ -15076,9 +15130,13 @@
         thapNuoc.rotation.z = 0.04;
         nhom.add(thapNuoc);
 
-        // Đồi thoai thoải & rặng cây xa vòng quanh chân trời — V100: Gom vào 1 InstancedMesh (-9 Draw Calls!)
-        const matDoiXa = taoVatLieuToon(bd.id === "nui_lua_ruc" ? 0xb45309 : (bd.id === "rung_suong" ? 0x1e3a5f : 0x4ade80));
-        const instDoiXa = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), matDoiXa, 10);
+        // Đồi thoai thoải & rặng cây xa vòng quanh chân trời — V120: MeshLambertMaterial + DoubleSide + computeVertexNormals chống tối đen
+        const mauDoiChinh = bd.id === "nui_lua_ruc" ? 0x9a4b26 : (bd.id === "rung_suong" ? 0x3b6e5c : (bd.id === "dinh_tuyet" ? 0xb8d4e8 : (bd.id === "sa_mac_lua" ? 0xd4943a : 0x4a6b48)));
+        const matDoiXa = new THREE.MeshLambertMaterial({ color: mauDoiChinh, side: THREE.DoubleSide, flatShading: false, emissive: mauDoiChinh, emissiveIntensity: 0.14 });
+        const geoDoiXa = new THREE.SphereGeometry(1, 12, 8);
+        geoDoiXa.computeVertexNormals();
+        const instDoiXa = new THREE.InstancedMesh(geoDoiXa, matDoiXa, 10);
+        instDoiXa.frustumCulled = false;
         const dDoiV100 = TG3D.dummyObj || new THREE.Object3D();
         const dsCongDoiV115 = bd.congDichChuyen || [];
         const coCauBacDoi = dsCongDoiV115.some(c => c.huong === "bac" || c.z < 0);
@@ -15090,9 +15148,9 @@
           const dxD = Math.cos(ang) * dist, dzD = Math.sin(ang) * dist;
           const chanTamNhinBien = (coCauBacDoi && dzD < -38 && Math.abs(dxD) < 108) || (coCauNamDoi && dzD > 38 && Math.abs(dxD) < 108);
           if (chanTamNhinBien) {
-            dDoiV100.position.set(0, -100, 0);
+            dDoiV100.position.set(0, -500, 0);
             dDoiV100.rotation.set(0, 0, 0);
-            dDoiV100.scale.set(0, 0, 0);
+            dDoiV100.scale.set(0.0001, 0.0001, 0.0001);
           } else {
             dDoiV100.position.set(dxD, -2.5, dzD);
             dDoiV100.rotation.set(0, 0, 0);
@@ -15800,11 +15858,18 @@
         doDem = Math.max(0, (t - 0.35) / 0.65); cMT = 1.1 - t * 0.76; cT = 0.55 - t * 0.27;
       }
       if (uSky) { uSky.uTop.value.copy(T.outT); uSky.uMid.value.copy(T.outM); uSky.uBot.value.copy(T.outB); }
-      // Sương mù trùng màu chân trời nhưng đậm hơn 16%, tầm xa rõ nét (38–140, màn sương 32–108)
-      TG3D.suongMu.color.copy(T.outB).multiplyScalar(0.84);
+      // Đồng bộ tuyệt đối màu sương mù & nền trời (scene.background) với chân trời để núi xa mờ dần tự nhiên, không bao giờ đen kịt
+      TG3D.suongMu.color.copy(T.outB);
+      if (TG3D.scene && TG3D.scene.background && TG3D.scene.background.copy) {
+        TG3D.scene.background.copy(T.outB);
+      }
       const laManSuong = bd.thoiTiet === "suong_mu";
-      TG3D.suongMu.near = laManSuong ? 36 : 48;
-      TG3D.suongMu.far = laManSuong ? 115 : 158;
+      if (TG3D.suongMu.density !== undefined) {
+        TG3D.fogDensityGocV111 = laManSuong ? 0.0072 : 0.0046;
+      } else {
+        TG3D.suongMu.near = laManSuong ? 45 : 65;
+        TG3D.suongMu.far = laManSuong ? 160 : 240;
+      }
       for (let i = 0; i < TG3D.dsNuocShader.length; i++) {
         const mat = TG3D.dsNuocShader[i];
         if (mat.uniforms && mat.uniforms.uSky) mat.uniforms.uSky.value.copy(T.outM);
@@ -15820,7 +15885,8 @@
         const m = TG3D.denDemMeshes[i];
         if (m.material) m.material.emissiveIntensity = 0.12 + doDem * 1.3;
       }
-      TG3D.anhSangMatTroi.intensity = cMT; TG3D.anhSangTroi.intensity = cT;
+      TG3D.anhSangMatTroi.intensity = cMT; TG3D.anhSangTroi.intensity = Math.max(0.45, cT + 0.25);
+      if (TG3D.anhSangMoiTruong) TG3D.anhSangMoiTruong.intensity = 0.28 + (1 - doDem) * 0.24;
       TG3D.anhSangMatTroi.color.copy(doDem > 0.5 ? T.cSunDem : (gio < 8 || gio > 16.5) ? T.cSunHH : T.cSunNgay);
       // V101: Tự động chuyển tông nhạc Overworld ban ngày <-> ban đêm bí ẩn (19:00–05:00)
       if (TRANG_THAI.manHienTai === "ban_do" && DA_CHAM_LAN_DAU) {
@@ -16681,7 +16747,7 @@
         TG3D.suongMu.density += (mucFog - TG3D.suongMu.density) * Math.min(1, dt * 3.2);
       }
       if (TG3D.bauTroiMesh) {
-        TG3D.bauTroiMesh.position.set(TRANG_THAI.viTri3D.x * 0.65, 0, TRANG_THAI.viTri3D.z * 0.65);
+        TG3D.bauTroiMesh.position.set(TRANG_THAI.viTri3D.x, 0, TRANG_THAI.viTri3D.z);
       }
 
       // V72: Hỗ trợ 2 chế độ Camera ('third_person' 360° <-> 'top_down' 58° cổ điển) với lerp 0.4s
