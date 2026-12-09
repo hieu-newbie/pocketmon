@@ -12862,10 +12862,12 @@
       const cfg = chuanHoaNhanVat(cfgTuyChon || (typeof TRANG_THAI !== "undefined" && TRANG_THAI.nhanVat));
       const laNu = cfg.gioiTinh === "nu";
       const nhom = new THREE.Group();
-      nhom.add(taoBongMem3D(0.72));
+      const bongChanNv = taoBongMem3D(0.72);
+      nhom.add(bongChanNv);
+      let vongSangNv = null;
       if (!choXemTruoc) {
-        const vongSang = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.75, 22), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.34, depthWrite: false }));
-        vongSang.rotation.x = -Math.PI / 2; vongSang.position.y = 0.04; nhom.add(vongSang);
+        vongSangNv = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.75, 22), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.34, depthWrite: false }));
+        vongSangNv.rotation.x = -Math.PI / 2; vongSangNv.position.y = 0.04; nhom.add(vongSangNv);
       }
       const coThe = new THREE.Group();
       // Một biến màu da duy nhất áp cho mặt, cổ, tay, chân; màu đậm nhẹ tạo chiều sâu
@@ -13079,7 +13081,7 @@
         dauG.add(chopCap, luoiTrai, nutDinh);
       }
       coThe.add(cT, cP, than, aoTrong, khoa, coAo, co, balo, napBalo, tT, tP, dauG); nhom.add(coThe, dauGM);
-      nhom.userData = { coThe: coThe, dauG: dauG, dauMesh: dau, texThuong: texThuong, texNham: texNham, texVui: texVui, texGiat: texGiat };
+      nhom.userData = { coThe: coThe, dauG: dauG, dauMesh: dau, texThuong: texThuong, texNham: texNham, texVui: texVui, texGiat: texGiat, vongChan: [bongChanNv, vongSangNv].filter(Boolean) };
       if (!choXemTruoc) {
         TG3D.coTheNhanVat = coThe; TG3D.dauNhanVat = dauG; TG3D.dauGiatMinhNv = dauGM;
         TG3D.khopTayTrai = tT; TG3D.khopTayPhai = tP; TG3D.khopChanTrai = cT; TG3D.khopChanPhai = cP;
@@ -15017,7 +15019,7 @@
         const srBien = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.72, 0.14), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture("🚘 SHOWROOM XE", "#0369a1", "#fef08a", "#ffffff") }));
         srBien.position.set(0, 3.95, 2.4);
         const xeTrungBay = taoMoHinhXe3D("xe_rolls_royce", { laTrungBay: true });
-        if (xeTrungBay) { xeTrungBay.scale.set(0.85, 0.85, 0.85); xeTrungBay.position.set(0, 0.3, 0); xeTrungBay.rotation.y = 0.45; srG.add(xeTrungBay); }
+        if (xeTrungBay) { xeTrungBay.scale.set(0.66, 0.66, 0.66); xeTrungBay.position.set(0, 0.3, 0); xeTrungBay.rotation.y = 0.45; srG.add(xeTrungBay); }
         srG.add(srNen, srMai, srBien);
         srG.position.set(srX, srY, srZ); nhom.add(srG);
         TG3D.vatCanTron.push({ x: srX, z: srZ, r: 3.1 });
@@ -16753,13 +16755,17 @@
         _chenhLaiXeV99 = chenh;
         TRANG_THAI.viTri3D.goc += chenh * Math.min(1, dt * 11);
 
-        const ts = dangRonRen ? 5.2 : (dangChay ? 14 : 9.5);
-        const nhip = Math.sin(TG3D.thoiGianChay * ts) * (dangRonRen ? 0.30 : (dangChay ? 0.8 : 0.55)) * cuongDo;
-        TG3D.khopTayTrai.rotation.x = nhip; TG3D.khopTayPhai.rotation.x = -nhip;
-        TG3D.khopChanTrai.rotation.x = -nhip; TG3D.khopChanPhai.rotation.x = nhip;
-        TG3D.coTheNhanVat.position.y = dangRonRen ? (-0.18 + Math.abs(Math.cos(TG3D.thoiGianChay * ts)) * 0.025) : (Math.abs(Math.cos(TG3D.thoiGianChay * ts)) * (dangChay ? 0.15 : 0.09));
-        TG3D.coTheNhanVat.rotation.x = dangRonRen ? 0.34 : (dangChay ? 0.18 : 0.06);
-        if (TG3D.dauNhanVat) TG3D.dauNhanVat.rotation.y *= 0.85;
+        const dangLaiXeAnimV126 = Boolean(TG3D.xeDangLai3D && TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+        if (!dangLaiXeAnimV126) {
+          const ts = dangRonRen ? 5.2 : (dangChay ? 14 : 9.5);
+          const nhip = Math.sin(TG3D.thoiGianChay * ts) * (dangRonRen ? 0.30 : (dangChay ? 0.8 : 0.55)) * cuongDo;
+          TG3D.khopTayTrai.rotation.x = nhip; TG3D.khopTayPhai.rotation.x = -nhip;
+          TG3D.khopTayTrai.rotation.z = 0; TG3D.khopTayPhai.rotation.z = 0;
+          TG3D.khopChanTrai.rotation.x = -nhip; TG3D.khopChanPhai.rotation.x = nhip;
+          TG3D.coTheNhanVat.position.set(0, dangRonRen ? (-0.18 + Math.abs(Math.cos(TG3D.thoiGianChay * ts)) * 0.025) : (Math.abs(Math.cos(TG3D.thoiGianChay * ts)) * (dangChay ? 0.15 : 0.09)), 0);
+          TG3D.coTheNhanVat.rotation.set(dangRonRen ? 0.34 : (dangChay ? 0.18 : 0.06), 0, 0);
+          if (TG3D.dauNhanVat) TG3D.dauNhanVat.rotation.y *= 0.85;
+        }
 
         // Tầm nhìn HLV được kiểm tra riêng mỗi 100ms để tối ưu hiệu năng
 
@@ -16781,10 +16787,15 @@
         } else TG3D.demThoiGianCo = 0;
       } else {
         TG3D.thoiGianDungYen += dt;
-        TG3D.khopTayTrai.rotation.x *= 0.82; TG3D.khopTayPhai.rotation.x *= 0.82;
-        TG3D.khopChanTrai.rotation.x *= 0.82; TG3D.khopChanPhai.rotation.x *= 0.82;
-        TG3D.coTheNhanVat.rotation.x *= 0.82; TG3D.coTheNhanVat.position.y = Math.sin(TG3D.thoiGianChay * 3.0) * 0.04;
-        if (TG3D.thoiGianDungYen > 0.9 && TG3D.dauNhanVat) TG3D.dauNhanVat.rotation.y = Math.sin((TG3D.thoiGianDungYen - 2.5) * 1.1) * 0.4;
+        const dangLaiXeIdleV126 = Boolean(TG3D.xeDangLai3D && TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+        if (!dangLaiXeIdleV126) {
+          TG3D.khopTayTrai.rotation.x *= 0.82; TG3D.khopTayPhai.rotation.x *= 0.82;
+          TG3D.khopTayTrai.rotation.z = 0; TG3D.khopTayPhai.rotation.z = 0;
+          TG3D.khopChanTrai.rotation.x *= 0.82; TG3D.khopChanPhai.rotation.x *= 0.82;
+          TG3D.coTheNhanVat.rotation.set(TG3D.coTheNhanVat.rotation.x * 0.82, 0, 0);
+          TG3D.coTheNhanVat.position.set(0, Math.sin(TG3D.thoiGianChay * 3.0) * 0.04, 0);
+          if (TG3D.thoiGianDungYen > 0.9 && TG3D.dauNhanVat) TG3D.dauNhanVat.rotation.y = Math.sin((TG3D.thoiGianDungYen - 2.5) * 1.1) * 0.4;
+        }
       }
 
       let nhayY = 0;
@@ -16808,16 +16819,18 @@
 
       if (TG3D.nhomQuaiDiTheo) {
         const pxF = TRANG_THAI.viTri3D.x, pzF = TRANG_THAI.viTri3D.z, gF = TRANG_THAI.viTri3D.goc || 0;
-        const kcMucTieu = 2.05;
+        const dangLaiXeFollowV126 = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+        const kcMucTieu = dangLaiXeFollowV126 ? 4.35 : 2.05;
+        const kcMinAnToan = dangLaiXeFollowV126 ? 3.75 : 1.5;
         let kx = pxF - Math.sin(gF) * kcMucTieu;
         let kz = pzF - Math.cos(gF) * kcMucTieu;
-        // Tránh kẹt xuyên vật thể / tường nhà: nếu điểm phía sau bị chắn, tìm vị trí mở gần nhất cách nhân vật >= 1.75m
+        // Tránh kẹt xuyên vật thể / tường nhà: nếu điểm phía sau bị chắn, tìm vị trí mở gần nhất cách nhân vật >= kcMinAnToan
         if (kiemTraVaCham3D(kx, kz, { imLang: true })) {
           const gocThu = [0.75, -0.75, 1.45, -1.45, 2.25, -2.25, Math.PI];
           for (let ai = 0; ai < gocThu.length; ai++) {
             const ang = gF + Math.PI + gocThu[ai];
-            const tx = pxF + Math.sin(ang) * 1.85;
-            const tz = pzF + Math.cos(ang) * 1.85;
+            const tx = pxF + Math.sin(ang) * (kcMinAnToan + 0.35);
+            const tz = pzF + Math.cos(ang) * (kcMinAnToan + 0.35);
             if (!kiemTraVaCham3D(tx, tz, { imLang: true })) { kx = tx; kz = tz; break; }
           }
         }
@@ -16830,13 +16843,13 @@
           TG3D.viTriQuaiDiTheo.x = kx;
           TG3D.viTriQuaiDiTheo.z = kz;
         }
-        // Giữ khoảng cách lùi tối thiểu 1.5m phía sau nhân vật để không bị dính/cắt xuyên mô hình
+        // Giữ khoảng cách lùi tối thiểu phía sau nhân vật/đuôi xe để không bị cắt xuyên vào khoang ghế sau
         const dxFP = TG3D.viTriQuaiDiTheo.x - pxF, dzFP = TG3D.viTriQuaiDiTheo.z - pzF;
         const distFP = Math.hypot(dxFP, dzFP);
-        if (distFP < 1.5) {
+        if (distFP < kcMinAnToan) {
           const dirX = distFP > 0.05 ? (dxFP / distFP) : -Math.sin(gF);
           const dirZ = distFP > 0.05 ? (dzFP / distFP) : -Math.cos(gF);
-          const pxOut = pxF + dirX * 1.55, pzOut = pzF + dirZ * 1.55;
+          const pxOut = pxF + dirX * (kcMinAnToan + 0.15), pzOut = pzF + dirZ * (kcMinAnToan + 0.15);
           if (!kiemTraVaCham3D(pxOut, pzOut, { imLang: true })) {
             TG3D.viTriQuaiDiTheo.x = pxOut;
             TG3D.viTriQuaiDiTheo.z = pzOut;
@@ -16872,9 +16885,10 @@
       const yaw = laTopDownCam ? 0 : (TG3D.cameraYaw || 0);
       TG3D.gocCamera = yaw;
       const pitch = laTopDownCam ? ((58 * Math.PI) / 180) : Math.max(P_MIN, Math.min(P_MAX, TG3D.cameraPitch || 0.36));
-      const heightOffset = laTopDownCam ? 0.8 : (dangLaiTrenCauV111 ? 1.85 : 1.55);
+      const dangLaiXeCamV126 = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+      const heightOffset = laTopDownCam ? 0.8 : (dangLaiTrenCauV111 ? 2.05 : (dangLaiXeCamV126 ? 1.85 : 1.55));
       const zoomScale = Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5)) / 7.5;
-      let dist = laTopDownCam ? (25.5 * zoomScale) : (Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5)) + (dangLaiTrenCauV111 ? 1.55 : 0));
+      let dist = laTopDownCam ? (25.5 * zoomScale) : (Math.max(4, Math.min(12, TG3D.cameraDistance || 7.5)) + (dangLaiTrenCauV111 ? 2.4 : (dangLaiXeCamV126 ? 1.65 : 0)));
 
       const sinYaw = Math.sin(yaw), cosYaw = Math.cos(yaw);
       const cosPitch = Math.cos(pitch), sinPitch = Math.sin(pitch);
@@ -25207,26 +25221,35 @@
                         // ===== V86: HỆ THỐNG 4 CẤP ĐỘ XE HƠI 3D, SHOWROOM, GARA, HAO MÒN & PHÁ HOẠI THEO NGÀY =====
     const DU_LIEU_XE_HOI = {
       xe_skibidi: {
-        id: "xe_skibidi", cap: 1, ten: "Xe Skibidi", emoji: "🛻", hang: "Cấp 1 • Cùi nhất",
+        id: "xe_skibidi", cap: 1, ten: "Xe Skibidi", emoji: "🛻", hang: "Cấp 1 • Jeep Mui Trần Tự Chế",
         giaVang: 800, giaBp: 0, heSoTocDo: 1.4, doBenToiDa: 100, phiSuaMoiDiem: 1.0,
-        moTa: "Xe chế tự chế màu xám gỉ hơi méo mó, ống xả phụt khói đen lạch bạch. Giá rẻ nhưng rất nhanh hỏng!"
+        moTa: "Jeep mui trần 4 chỗ tự chế màu xám gỉ cá tính, khung chống lật sau, lốp dự phòng & ống xả phụt khói hài hước."
       },
       xe_thong_dung: {
-        id: "xe_thong_dung", cap: 2, ten: "Ô Tô Thông Dụng", emoji: "🚙", hang: "Cấp 2 • Phổ thông",
+        id: "xe_thong_dung", cap: 2, ten: "Ô Tô Thông Dụng", emoji: "🚙", hang: "Cấp 2 • Mui Trần 4 Chỗ Phổ Thông",
         giaVang: 3500, giaBp: 0, heSoTocDo: 1.8, doBenToiDa: 250, phiSuaMoiDiem: 1.75,
-        moTa: "Xe sedan 4 chỗ gọn gàng màu xanh dương, kính chắn gió & 4 bánh cân đối. Chạy êm và bền bỉ."
+        moTa: "Xe mui trần 4 chỗ rộng rãi màu xanh dương, ghế da kem, kính chắn gió trong suốt & 4 bánh cân đối êm ái."
       },
       xe_cao_cap: {
-        id: "xe_cao_cap", cap: 3, ten: "Ô Tô Cao Cấp", emoji: "🏎️", hang: "Cấp 3 • Thể thao sang trọng",
+        id: "xe_cao_cap", cap: 3, ten: "Ô Tô Cao Cấp", emoji: "🏎️", hang: "Cấp 3 • Mui Trần Thể Thao 4 Chỗ",
         giaVang: 12000, giaBp: 0, heSoTocDo: 2.3, doBenToiDa: 500, phiSuaMoiDiem: 3.0,
-        moTa: "Coupe thể thao khí động học sơn đỏ ánh kim, cánh gió sau, mâm đúc lớn và đèn LED xanh nổi bật."
+        moTa: "Xe thể thao mui trần 4 chỗ sơn đỏ ánh kim, ghế đua thể thao, cánh gió sau, mâm đúc lớn và đèn LED xanh nổi bật."
       },
       xe_rolls_royce: {
-        id: "xe_rolls_royce", cap: 4, ten: "Siêu Xe Rolls-Royce", emoji: "👑", hang: "Cấp 4 • Đỉnh cao Siêu Sang",
+        id: "xe_rolls_royce", cap: 4, ten: "Siêu Xe Rolls-Royce", emoji: "👑", hang: "Cấp 4 • Mui Trần Siêu Sang 4 Chỗ",
         giaVang: 35000, giaBp: 0, heSoTocDo: 3.0, doBenToiDa: 1200, phiSuaMoiDiem: 3.65,
-        moTa: "Sedan siêu sang trường dài màu nâu trầm/đen bóng, lưới tản nhiệt nan dọc mạ bạc, biểu tượng mũi xe vàng kim & ánh sáng sang trọng."
+        moTa: "Siêu xe mui trần 4 chỗ hạng sang dài trường màu nâu trầm/đen bóng, nội thất da kem, lưới tản nhiệt bạc & biểu tượng vàng kim."
       }
     };
+
+    // V126: Tọa độ chuẩn 4 ghế ngồi cho toàn bộ xe mui trần 4 chỗ (Chibi ngồi thoáng, không kẹt đầu/thân)
+    const CAR_SEAT_OFFSETS_V126 = [
+      { x: -0.75, y: 0.65, z:  0.45 }, // Ghế 0: Tài xế (Trước Trái)
+      { x:  0.75, y: 0.65, z:  0.45 }, // Ghế 1: Phụ lái (Trước Phải)
+      { x: -0.75, y: 0.65, z: -1.15 }, // Ghế 2: Sau Trái
+      { x:  0.75, y: 0.65, z: -1.15 }  // Ghế 3: Sau Phải
+    ];
+    window.CAR_SEAT_OFFSETS = CAR_SEAT_OFFSETS_V126;
 
     function damBaoXeHoiState() {
       if (!TRANG_THAI.xeHoi || typeof TRANG_THAI.xeHoi !== "object") {
@@ -25381,36 +25404,84 @@
       const thanXe = new THREE.Group(); // Nhóm thân xe có giảm xóc, nghiêng Pitch/Roll riêng với 4 bánh!
       g.add(thanXe);
 
-      const matBanh = taoVatLieuToon(0x111827);
-      const matMam = taoVatLieuToon(idXe === "xe_rolls_royce" ? 0xfef08a : (idXe === "xe_cao_cap" ? 0x38bdf8 : 0xcbd5e1));
-      const matNan = taoVatLieuToon(0xf8fafc);
-      const matKinh = new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.78 });
+      // V126: Cấu hình thông số 4 dòng Xe Mui Trần 4 Chỗ Rộng Rãi (width 2.86–3.16, length 4.66–5.20, khoang hở Open-Top)
+      const cauHinhXe = {
+        xe_skibidi: {
+          w: 2.86, l: 4.66, wheelR: 0.43,
+          bodyColor: 0x78716c, trimColor: 0x3f3f46, floorColor: 0x27272a,
+          seatColor: 0x92400e, seatTrim: 0x78350f, rimColor: 0xd6d3d1,
+          headColor: 0xfef08a, style: "jeep"
+        },
+        xe_thong_dung: {
+          w: 2.94, l: 4.82, wheelR: 0.42,
+          bodyColor: 0x2563eb, trimColor: 0xe2e8f0, floorColor: 0x1e293b,
+          seatColor: 0xfef3c7, seatTrim: 0xd97706, rimColor: 0xe2e8f0,
+          headColor: 0xfef9c3, style: "convertible"
+        },
+        xe_cao_cap: {
+          w: 3.06, l: 5.02, wheelR: 0.44,
+          bodyColor: 0xdc2626, trimColor: 0x1e293b, floorColor: 0x0f172a,
+          seatColor: 0x1e293b, seatTrim: 0xef4444, rimColor: 0x38bdf8,
+          headColor: 0x38bdf8, style: "sport"
+        },
+        xe_rolls_royce: {
+          w: 3.16, l: 5.20, wheelR: 0.46,
+          bodyColor: 0x2c1810, trimColor: 0xe2e8f0, floorColor: 0x1c1917,
+          seatColor: 0xf5d0a9, seatTrim: 0xd4a373, rimColor: 0xfef08a,
+          headColor: 0xfef08a, style: "luxury"
+        }
+      }[idXe] || {
+        w: 2.94, l: 4.82, wheelR: 0.42,
+        bodyColor: 0x2563eb, trimColor: 0xe2e8f0, floorColor: 0x1e293b,
+        seatColor: 0xfef3c7, seatTrim: 0xd97706, rimColor: 0xe2e8f0,
+        headColor: 0xfef9c3, style: "convertible"
+      };
+
+      const carW = cauHinhXe.w;
+      const carL = cauHinhXe.l;
+      const halfWCar = carW * 0.5;
+      const halfLCar = carL * 0.5;
+
+      // Vật liệu màu trơn sắc nét (MeshLambertMaterial, flatShading: false — chống sọc Z-fighting & tiết kiệm GPU)
+      const matBody = taoVatLieuLP(cauHinhXe.bodyColor, { flatShading: false });
+      const matTrim = taoVatLieuLP(cauHinhXe.trimColor, { flatShading: false });
+      const matFloor = taoVatLieuLP(cauHinhXe.floorColor, { flatShading: false });
+      const matSeat = taoVatLieuLP(cauHinhXe.seatColor, { flatShading: false });
+      const matSeatTrim = taoVatLieuLP(cauHinhXe.seatTrim, { flatShading: false });
+      const matDash = taoVatLieuLP(0x1e293b, { flatShading: false });
+      const matBanh = taoVatLieuLP(0x111827, { flatShading: false });
+      const matMam = taoVatLieuLP(cauHinhXe.rimColor, { flatShading: false });
+      const matNan = taoVatLieuLP(0xf8fafc, { flatShading: false });
+      const matKinh = new THREE.MeshLambertMaterial({
+        color: 0xbae6fd,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
 
       const banhTruocPivots = [];
       const banhSpinList = [];
-      let wheelRearOffsets = [[-0.9, -1.0], [0.9, -1.0]];
-      let exhaustOffsets = [[0.45, 0.42, -1.35]];
-      let hoodPos = [0, 0.92, 1.0];
-      let frontZ = 1.58, rearZ = -1.58, halfW = 0.75, lightY = 0.72, headColor = 0xfef08a;
+      const wheelRx = halfWCar + 0.04;
+      const wheelRz = halfLCar - 0.88;
+      const wheelRearOffsets = [[-wheelRx, -wheelRz], [wheelRx, -wheelRz]];
 
       function them4Banh(rx, rz, rL, rR) {
-        wheelRearOffsets = [[-rx, -rz], [rx, -rz]];
         const dsBanh = [
-          { x: -rx, z: rz, r: rL, truoc: true },
-          { x: rx,  z: rz, r: rR, truoc: true },
+          { x: -rx, z:  rz, r: rL, truoc: true },
+          { x:  rx, z:  rz, r: rR, truoc: true },
           { x: -rx, z: -rz, r: rR, truoc: false },
-          { x: rx,  z: -rz, r: rL, truoc: false }
+          { x:  rx, z: -rz, r: rL, truoc: false }
         ];
         dsBanh.forEach(item => {
           const pivot = new THREE.Group();
           pivot.position.set(item.x, item.r, item.z);
           const spin = new THREE.Group();
-          const b = new THREE.Mesh(new THREE.CylinderGeometry(item.r, item.r, 0.25, 12), matBanh);
+          const b = new THREE.Mesh(new THREE.CylinderGeometry(item.r, item.r, 0.32, 14), matBanh);
           b.rotation.z = Math.PI / 2; b.castShadow = true;
-          const m = new THREE.Mesh(new THREE.CylinderGeometry(item.r * 0.56, item.r * 0.56, 0.27, 8), matMam);
+          const m = new THREE.Mesh(new THREE.CylinderGeometry(item.r * 0.58, item.r * 0.58, 0.35, 10), matMam);
           m.rotation.z = Math.PI / 2;
-          // Nan bánh xe để nhìn rõ độ xoay thực tế theo tốc độ
-          const nan = new THREE.Mesh(new THREE.BoxGeometry(0.28, item.r * 1.1, 0.07), matNan);
+          const nan = new THREE.Mesh(new THREE.BoxGeometry(0.37, item.r * 1.12, 0.08), matNan);
           spin.add(b, m, nan);
           pivot.add(spin);
           g.add(pivot);
@@ -25418,77 +25489,179 @@
           banhSpinList.push({ mesh: spin, r: item.r });
         });
       }
+      them4Banh(wheelRx, wheelRz, cauHinhXe.wheelR, cauHinhXe.wheelR);
 
-      if (idXe === "xe_skibidi") {
-        // Xe Skibidi: xám gỉ, hơi méo mó, bánh không đều, ống xả phụt khói cầu vồng/hài hước
-        const than = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 2.35), taoVatLieuToon(0x78716c));
-        than.position.y = 0.62; than.rotation.z = 0.05; than.castShadow = true;
-        const mui = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.52, 1.15), taoVatLieuToon(0x57534e));
-        mui.position.set(0, 1.16, -0.15); mui.rotation.z = -0.06;
-        const ongXa = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.55, 6), taoVatLieuToon(0x27272a));
-        ongXa.rotation.x = Math.PI / 2; ongXa.position.set(0.45, 0.42, -1.35);
-        [-0.48, 0.48].forEach(dx => {
-          const den = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.08), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          den.position.set(dx, 0.68, 1.19); thanXe.add(den);
+      // 1) SÀN XE THẤP (top = y 0.45) + GẦM DƯỚI (tách rõ mặt không chồng Z-fighting)
+      const sanXe = new THREE.Mesh(new THREE.BoxGeometry(carW - 0.14, 0.18, carL - 0.10), matFloor);
+      sanXe.position.set(0, 0.36, 0); // top = 0.36 + 0.09 = 0.45
+      sanXe.castShadow = true; sanXe.receiveShadow = true;
+      const gamXe = new THREE.Mesh(new THREE.BoxGeometry(carW - 0.36, 0.10, carL - 0.36), matDash);
+      gamXe.position.set(0, 0.21, 0); // top = 0.26 < 0.27 (không chồng mặt đáy sàn)
+      thanXe.add(sanXe, gamXe);
+
+      // 2) NẮP CAPO PHÍA TRƯỚC (z: +1.28 .. +halfLCar, y: 0.45 .. 1.00 — cao 0.55)
+      const cabinFrontZ = 1.28;
+      const cabinRearZ = -1.68;
+      const hoodLen = Math.max(0.95, halfLCar - cabinFrontZ);
+      const napCapo = new THREE.Mesh(new THREE.BoxGeometry(carW, 0.55, hoodLen), matBody);
+      napCapo.position.set(0, 0.725, cabinFrontZ + hoodLen * 0.5);
+      napCapo.castShadow = true; napCapo.receiveShadow = true;
+      thanXe.add(napCapo);
+
+      // 3) CỐP SAU (z: -halfLCar .. -1.68, y: 0.45 .. 1.00 — cao 0.55)
+      const trunkLen = Math.max(0.62, halfLCar + cabinRearZ);
+      const copSau = new THREE.Mesh(new THREE.BoxGeometry(carW, 0.55, trunkLen), matBody);
+      copSau.position.set(0, 0.725, -halfLCar + trunkLen * 0.5);
+      copSau.castShadow = true; copSau.receiveShadow = true;
+      thanXe.add(copSau);
+
+      // 4) THÀNH CỬA HAI BÊN THẤP NGANG HÔNG NHÂN VẬT (cao 0.55: y = 0.45 .. 1.00, tạo KHOANG HỞ HOÀN TOÀN ở giữa!)
+      const doorT = 0.16;
+      const cabinLen = (cabinFrontZ - cabinRearZ) - 0.02; // tách 0.01 mỗi đầu tránh Z-fighting với capo & cốp
+      const cabinCenterZ = (cabinFrontZ + cabinRearZ) * 0.5;
+      [-1, 1].forEach(sideSign => {
+        const doorX = sideSign * (halfWCar - doorT * 0.5);
+        const thanhCua = new THREE.Mesh(new THREE.BoxGeometry(doorT, 0.55, cabinLen), matBody);
+        thanhCua.position.set(doorX, 0.725, cabinCenterZ);
+        thanhCua.castShadow = true; thanhCua.receiveShadow = true;
+        // Nẹp trang trí hông xe tách ngoài +0.025 (tuyệt đối không Z-fighting)
+        const nepHong = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, carL - 0.48), matTrim);
+        nepHong.position.set(sideSign * (halfWCar + 0.025), 0.72, 0);
+        // Gương chiếu hậu hai bên ở góc kính chắn gió
+        const guong = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.14), matTrim);
+        guong.position.set(sideSign * (halfWCar + 0.10), 1.08, cabinFrontZ - 0.12);
+        thanXe.add(thanhCua, nepHong, guong);
+      });
+
+      // 5) BẢNG TÁP-LÔ & KÍNH CHẮN GIÓ TRONG SUỐT (opacity: 0.35) + KHUNG CHỮ A (KHÔNG CÓ MUI KÍN!)
+      const tapLo = new THREE.Mesh(new THREE.BoxGeometry(carW - doorT * 2 - 0.04, 0.46, 0.24), matDash);
+      tapLo.position.set(0, 0.68, cabinFrontZ - 0.14);
+      thanXe.add(tapLo);
+
+      const glassW = carW - 0.36;
+      const kinhChanGio = new THREE.Mesh(new THREE.BoxGeometry(glassW, 0.70, 0.05), matKinh);
+      kinhChanGio.position.set(0, 1.32, cabinFrontZ - 0.06);
+      kinhChanGio.rotation.x = -0.34;
+      thanXe.add(kinhChanGio);
+
+      [-1, 1].forEach(s => {
+        const cotA = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.74, 0.09), matTrim);
+        cotA.position.set(s * (halfWCar - 0.14), 1.33, cabinFrontZ - 0.06);
+        cotA.rotation.x = -0.34;
+        thanXe.add(cotA);
+      });
+      const thanhTrenKinh = new THREE.Mesh(new THREE.BoxGeometry(carW - 0.20, 0.07, 0.09), matTrim);
+      thanhTrenKinh.position.set(0, 1.66, cabinFrontZ - 0.19);
+      thanXe.add(thanhTrenKinh);
+
+      // 6) VÔ-LĂNG TRƯỚC GHẾ TÀI XẾ (Ghế 0: x = -0.75) — xoay động khi đánh lái!
+      const cotLai = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.36, 8), matDash);
+      cotLai.position.set(-0.75, 0.96, 1.04);
+      cotLai.rotation.x = Math.PI / 2 - 0.45;
+      thanXe.add(cotLai);
+
+      const voLangGroup = new THREE.Group();
+      voLangGroup.position.set(-0.75, 1.06, 0.90);
+      voLangGroup.rotation.x = -0.45;
+      const vanhVoLang = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.038, 8, 16), matDash);
+      const tamVoLang = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 10), matTrim);
+      tamVoLang.rotation.x = Math.PI / 2;
+      const nanVoLang = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.045, 0.035), matTrim);
+      voLangGroup.add(vanhVoLang, tamVoLang, nanVoLang);
+      thanXe.add(voLangGroup);
+
+      // 7) 4 GHẾ NGỒI RỜI RÕ RÀNG (2 TRƯỚC, 2 SAU) KHỚP CHÍNH XÁC CAR_SEAT_OFFSETS_V126 (đệm trên y = 0.65)
+      CAR_SEAT_OFFSETS_V126.forEach(seat => {
+        // Mặt đệm ghế (bottom y = 0.45, top y = 0.65)
+        const demGhe = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.20, 0.70), matSeat);
+        demGhe.position.set(seat.x, 0.55, seat.z);
+        demGhe.castShadow = true; demGhe.receiveShadow = true;
+        // Tựa lưng ghế hơi ngả sau
+        const tuaLung = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.62, 0.14), matSeat);
+        tuaLung.position.set(seat.x, 0.87, seat.z - 0.33);
+        tuaLung.rotation.x = -0.14;
+        tuaLung.castShadow = true;
+        // Tựa đầu & viền thể thao (tách +0.02 chống Z-fighting)
+        const tuaDau = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.18, 0.12), matSeatTrim);
+        tuaDau.position.set(seat.x, 1.25, seat.z - 0.39);
+        thanXe.add(demGhe, tuaLung, tuaDau);
+      });
+
+      // 8) CẢN TRƯỚC / CẢN SAU & CHI TIẾT ĐẶC TRƯNG RIÊNG TỪNG DÒNG XE (tách >= 0.03 chống Z-fighting!)
+      const frontZ = halfLCar + 0.04;
+      const rearZ = -halfLCar - 0.04;
+      const halfWLight = halfWCar - 0.46;
+      const lightY = 0.78;
+      const headColor = cauHinhXe.headColor;
+
+      const canTruoc = new THREE.Mesh(new THREE.BoxGeometry(carW + 0.06, 0.20, 0.14), matTrim);
+      canTruoc.position.set(0, 0.48, halfLCar + 0.06);
+      const canSau = new THREE.Mesh(new THREE.BoxGeometry(carW + 0.06, 0.20, 0.14), matTrim);
+      canSau.position.set(0, 0.48, -halfLCar - 0.06);
+      thanXe.add(canTruoc, canSau);
+
+      // Đèn pha trước tách hẳn khỏi mặt capo (+0.04)
+      [-halfWLight, halfWLight].forEach(dx => {
+        const denT = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.08), new THREE.MeshBasicMaterial({ color: headColor }));
+        denT.position.set(dx, lightY, frontZ);
+        thanXe.add(denT);
+      });
+
+      let exhaustOffsets = [[-0.65, 0.40, rearZ - 0.10], [0.65, 0.40, rearZ - 0.10]];
+      if (cauHinhXe.style === "jeep") {
+        // Jeep Skibidi: khung chống lật sau hàng ghế 2 + lốp dự phòng gắn đuôi xe + ống xả nổi
+        [-halfWCar + 0.14, halfWCar - 0.14].forEach(rx => {
+          const cotRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.80, 8), matTrim);
+          cotRoll.position.set(rx, 1.40, cabinRearZ - 0.06);
+          thanXe.add(cotRoll);
         });
-        thanXe.add(than, mui, ongXa);
-        them4Banh(0.82, 0.76, 0.34, 0.27);
-        frontZ = 1.20; rearZ = -1.20; halfW = 0.54; lightY = 0.68; headColor = 0xfef08a;
-        exhaustOffsets = [[0.45, 0.42, -1.45]];
-        hoodPos = [0, 0.92, 0.85];
-      } else if (idXe === "xe_thong_dung") {
-        const than = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.66, 3.15), taoVatLieuToon(0x2563eb));
-        than.position.y = 0.66; than.castShadow = true;
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.58, 1.65), taoVatLieuToon(0xe0f2fe));
-        cabin.position.set(0, 1.24, -0.12);
-        const kinhT = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.44, 0.1), matKinh); kinhT.position.set(0, 1.22, 0.72); kinhT.rotation.x = -0.25;
-        [-0.56, 0.56].forEach(dx => {
-          const den = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.1), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-          den.position.set(dx, 0.72, 1.58); thanXe.add(den);
+        const thanhRoll = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, carW - 0.26, 8), matTrim);
+        thanhRoll.rotation.z = Math.PI / 2;
+        thanhRoll.position.set(0, 1.80, cabinRearZ - 0.06);
+        const lopDuPhong = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.22, 12), matBanh);
+        lopDuPhong.rotation.x = Math.PI / 2;
+        lopDuPhong.position.set(0, 0.78, rearZ - 0.12);
+        const ongXa = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.48, 8), matDash);
+        ongXa.rotation.x = Math.PI / 2;
+        ongXa.position.set(0.75, 0.40, rearZ - 0.16);
+        thanXe.add(thanhRoll, lopDuPhong, ongXa);
+        exhaustOffsets = [[0.75, 0.40, rearZ - 0.38]];
+      } else if (cauHinhXe.style === "sport") {
+        // Ô Tô Cao Cấp: cánh gió thể thao phía sau cốp + khe hút gió đen trên capo (nâng +0.025 chống Z-fighting)
+        [-0.85, 0.85].forEach(sx => {
+          const chanCanh = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.34, 0.22), matTrim);
+          chanCanh.position.set(sx, 1.17, -halfLCar + 0.22);
+          thanXe.add(chanCanh);
         });
-        thanXe.add(than, cabin, kinhT);
-        them4Banh(0.92, 1.02, 0.36, 0.36);
-        frontZ = 1.60; rearZ = -1.60; halfW = 0.58; lightY = 0.72; headColor = 0xfef9c3;
-        exhaustOffsets = [[-0.46, 0.40, -1.62], [0.46, 0.40, -1.62]];
-        hoodPos = [0, 0.96, 1.15];
-      } else if (idXe === "xe_cao_cap") {
-        const than = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.56, 3.75), taoVatLieuToon(0xdc2626));
-        than.position.y = 0.62; than.castShadow = true;
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.48, 1.72), taoVatLieuToon(0x1e293b));
-        cabin.position.set(0, 1.12, -0.22);
-        const canhGio = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.10, 0.36), taoVatLieuToon(0x0f172a));
-        canhGio.position.set(0, 1.16, -1.72);
-        [-0.64, 0.64].forEach(dx => {
-          const led = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.1), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          led.position.set(dx, 0.68, 1.88); thanXe.add(led);
-        });
-        thanXe.add(than, cabin, canhGio);
-        them4Banh(1.0, 1.22, 0.40, 0.40);
-        frontZ = 1.90; rearZ = -1.90; halfW = 0.66; lightY = 0.68; headColor = 0xbae6fd;
-        exhaustOffsets = [[-0.55, 0.38, -1.92], [0.55, 0.38, -1.92]];
-        hoodPos = [0, 0.90, 1.38];
-      } else {
-        const than = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.76, 4.55), taoVatLieuToon(0x2c1810));
-        than.position.y = 0.78; than.castShadow = true;
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.64, 2.25), taoVatLieuToon(0x140c08));
-        cabin.position.set(0, 1.44, -0.28);
-        const luoiBac = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.62, 0.14), taoVatLieuToon(0xe2e8f0));
-        luoiBac.position.set(0, 0.80, 2.28);
+        const canhGio = new THREE.Mesh(new THREE.BoxGeometry(carW + 0.08, 0.09, 0.36), matTrim);
+        canhGio.position.set(0, 1.36, -halfLCar + 0.16);
+        const kheGio = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.05, 0.56), matTrim);
+        kheGio.position.set(0, 1.025, cabinFrontZ + hoodLen * 0.52);
+        thanXe.add(canhGio, kheGio);
+      } else if (cauHinhXe.style === "luxury") {
+        // Siêu Xe Rolls-Royce: lưới tản nhiệt bạc mạ crom, biểu tượng vàng kim & hào quang sang trọng
+        const luoiBac = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.48, 0.08), matTrim);
+        luoiBac.position.set(0, 0.74, frontZ);
         const bieuTuong = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.28, 6), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
-        bieuTuong.position.set(0, 1.28, 2.20);
-        [-0.72, 0.72].forEach(dx => {
-          const pha = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.20, 0.10), new THREE.MeshBasicMaterial({ color: 0xfef9c3 }));
-          pha.position.set(dx, 0.86, 2.28); thanXe.add(pha);
-        });
-        const haoQuang = new THREE.Mesh(new THREE.RingGeometry(2.2, 2.65, 24), new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending }));
+        bieuTuong.position.set(0, 1.15, halfLCar - 0.12);
+        const napBac = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.03, hoodLen - 0.16), matTrim);
+        napBac.position.set(0, 1.015, cabinFrontZ + hoodLen * 0.5);
+        const haoQuang = new THREE.Mesh(
+          new THREE.RingGeometry(2.75, 3.20, 28),
+          new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: 0.38, depthWrite: false, blending: THREE.AdditiveBlending })
+        );
         haoQuang.rotation.x = -Math.PI / 2; haoQuang.position.y = 0.08;
-        thanXe.add(than, cabin, luoiBac, bieuTuong);
+        thanXe.add(luoiBac, bieuTuong, napBac);
         g.add(haoQuang);
-        them4Banh(1.08, 1.52, 0.44, 0.44);
-        frontZ = 2.30; rearZ = -2.30; halfW = 0.74; lightY = 0.86; headColor = 0xfef08a;
-        exhaustOffsets = [[-0.62, 0.42, -2.32], [0.62, 0.42, -2.32]];
-        hoodPos = [0, 1.12, 1.65];
+      } else {
+        // Ô Tô Thông Dụng: lưới tản nhiệt ngang gọn gàng phía trước
+        const luoiNgang = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.24, 0.06), matDash);
+        luoiNgang.position.set(0, 0.72, frontZ);
+        thanXe.add(luoiNgang);
       }
+
+      const hoodPos = [0, 1.06, cabinFrontZ + hoodLen * 0.55];
+      const halfW = halfWLight;
 
       // Đèn hậu màu đỏ (rực sáng khi phanh gấp hoặc lùi xe) — bỏ qua hiệu ứng đèn động cho xe trưng bày Showroom
       const denHauMats = [];
@@ -25557,20 +25730,27 @@
         thanXe.add(denPhaGroup);
       }
 
-      // Bóng tròn mềm giả lập (Blob Shadow) dưới gầm xe hơi — đẹp tự nhiên, nhẹ gấp 10x shadow map
+      // Bóng tròn mềm giả lập (Blob Shadow) dưới gầm xe hơi 4 chỗ rộng rãi — nhẹ gấp 10x shadow map
       if (typeof taoBongMem3D === "function") {
-        const bongXe = taoBongMem3D(1.35);
-        bongXe.scale.set(1.25, idXe === "xe_rolls_royce" ? 1.95 : (idXe === "xe_skibidi" ? 1.35 : 1.65), 1);
+        const bongXe = taoBongMem3D(1.95);
+        bongXe.scale.set(carW / 2.75, carL / 3.45, 1);
         bongXe.position.y = 0.04;
         g.add(bongXe);
       }
 
       if (typeof gopMeshTinhToanBanDoV116 === "function") {
-        gopMeshTinhToanBanDoV116(thanXe, [denPhaGroup, ...denHauGlows], { minCount: 2, skipGlobal: true, skipMats: denHauMats });
+        gopMeshTinhToanBanDoV116(thanXe, [denPhaGroup, voLangGroup, ...denHauGlows], { minCount: 2, skipGlobal: true, skipMats: denHauMats });
       }
+      // V126: Tắt self-shadowing (receiveShadow=false) trên thân xe để triệt tiêu hoàn toàn vân kẻ sọc shadow-acne ở mọi góc nắng
+      thanXe.traverse(obj => {
+        if (obj && obj.isMesh) obj.receiveShadow = false;
+      });
       g.userData = {
         carId: idXe,
         thanXe: thanXe,
+        voLangGroup: voLangGroup,
+        seatOffsets: CAR_SEAT_OFFSETS_V126,
+        carDimensions: { width: carW, length: carL },
         banhTruocPivots: banhTruocPivots,
         banhSpinList: banhSpinList,
         denPhaGroup: denPhaGroup,
@@ -25717,11 +25897,31 @@
 
       if (ud.thanXe) {
         const rungGiamXoc = info.dangDi
-          ? Math.sin(TG3D.thoiGianChay * (ud.carId === "xe_skibidi" ? 26 : 18)) * (ud.carId === "xe_skibidi" ? 0.038 : 0.016) * tiLeTocDo
-          : Math.sin(TG3D.thoiGianChay * 14) * 0.006; // Rung nhẹ động cơ chạy không tải
+          ? Math.sin(TG3D.thoiGianChay * (ud.carId === "xe_skibidi" ? 26 : 18)) * (ud.carId === "xe_skibidi" ? 0.032 : 0.014) * tiLeTocDo
+          : Math.sin(TG3D.thoiGianChay * 14) * 0.005; // Rung nhẹ động cơ chạy không tải
         ud.thanXe.position.y = rungGiamXoc;
         ud.thanXe.rotation.x = vl.pitch;
         ud.thanXe.rotation.z = vl.roll;
+        // V126: Giữ tài xế Chibi ngồi chuẩn trên Ghế 0 (Trước Trái) đồng bộ nhịp giảm xóc & đánh lái vô-lăng
+        const seat0 = (ud.seatOffsets && ud.seatOffsets[0]) || CAR_SEAT_OFFSETS_V126[0];
+        if (TG3D.coTheNhanVat) {
+          TG3D.coTheNhanVat.position.set(seat0.x, seat0.y - 0.36 + rungGiamXoc, seat0.z);
+          TG3D.coTheNhanVat.scale.set(0.85, 0.85, 0.85);
+          TG3D.coTheNhanVat.rotation.set(0, 0, 0);
+        }
+        if (TG3D.khopChanTrai && TG3D.khopChanPhai) {
+          TG3D.khopChanTrai.rotation.x = -1.35;
+          TG3D.khopChanPhai.rotation.x = -1.35;
+        }
+        if (TG3D.khopTayTrai && TG3D.khopTayPhai) {
+          TG3D.khopTayTrai.rotation.x = -1.05;
+          TG3D.khopTayPhai.rotation.x = -1.05;
+          TG3D.khopTayTrai.rotation.z = 0.14;
+          TG3D.khopTayPhai.rotation.z = -0.14;
+        }
+        if (ud.voLangGroup) {
+          ud.voLangGroup.rotation.z = vl.steer * 1.45;
+        }
       }
 
       // 3) Đánh lái 2 bánh trước & xoay 4 bánh theo đúng vận tốc di chuyển
@@ -25885,6 +26085,48 @@
       }
     }
 
+    function capNhatTuTheNgoiXeV126(dangLai, meshXe) {
+      if (typeof TG3D === "undefined" || !TG3D.nhomNhanVat) return;
+      const udNv = TG3D.nhomNhanVat.userData || {};
+      const vongChan = udNv.vongChan || [];
+      if (dangLai) {
+        const seat0 = (meshXe && meshXe.userData && meshXe.userData.seatOffsets && meshXe.userData.seatOffsets[0]) || CAR_SEAT_OFFSETS_V126[0];
+        if (TG3D.coTheNhanVat) {
+          TG3D.coTheNhanVat.position.set(seat0.x, seat0.y - 0.36, seat0.z);
+          TG3D.coTheNhanVat.scale.set(0.85, 0.85, 0.85);
+          TG3D.coTheNhanVat.rotation.set(0, 0, 0);
+        }
+        if (TG3D.khopChanTrai && TG3D.khopChanPhai) {
+          TG3D.khopChanTrai.rotation.x = -1.35;
+          TG3D.khopChanPhai.rotation.x = -1.35;
+        }
+        if (TG3D.khopTayTrai && TG3D.khopTayPhai) {
+          TG3D.khopTayTrai.rotation.x = -1.05;
+          TG3D.khopTayPhai.rotation.x = -1.05;
+          TG3D.khopTayTrai.rotation.z = 0.14;
+          TG3D.khopTayPhai.rotation.z = -0.14;
+        }
+        vongChan.forEach(o => { if (o) o.visible = false; });
+      } else {
+        if (TG3D.coTheNhanVat) {
+          TG3D.coTheNhanVat.position.set(0, 0, 0);
+          TG3D.coTheNhanVat.scale.set(1, 1, 1);
+          TG3D.coTheNhanVat.rotation.set(0, 0, 0);
+        }
+        if (TG3D.khopChanTrai && TG3D.khopChanPhai) {
+          TG3D.khopChanTrai.rotation.x = 0;
+          TG3D.khopChanPhai.rotation.x = 0;
+        }
+        if (TG3D.khopTayTrai && TG3D.khopTayPhai) {
+          TG3D.khopTayTrai.rotation.x = 0;
+          TG3D.khopTayPhai.rotation.x = 0;
+          TG3D.khopTayTrai.rotation.z = 0;
+          TG3D.khopTayPhai.rotation.z = 0;
+        }
+        vongChan.forEach(o => { if (o) o.visible = true; });
+      }
+    }
+
     function capNhatMoHinhXeDangLai3D() {
       if (typeof TG3D === "undefined" || !TG3D.nhomNhanVat) return;
       const xh = damBaoXeHoiState();
@@ -25898,8 +26140,10 @@
         if (meshXe) {
           TG3D.nhomNhanVat.add(meshXe);
           TG3D.xeDangLai3D = meshXe;
+          capNhatTuTheNgoiXeV126(true, meshXe);
         }
       } else {
+        capNhatTuTheNgoiXeV126(false, null);
         donSachPoolHatXe3DV99();
       }
     }
