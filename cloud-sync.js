@@ -177,6 +177,33 @@
     return false;
   }
 
+  function inspectBundleMetrics(bundle, fallbackUpdatedAtIso) {
+    const out = { hasSave: false, updatedAt: 0, score: 0, isBlank: true };
+    if (!bundle || typeof bundle !== "object") return out;
+    const candidates = [];
+    if (typeof bundle.autosave === "string" && bundle.autosave.length > 10) candidates.push(bundle.autosave);
+    if (bundle.slots && typeof bundle.slots === "object") {
+      ["1", "2", "3"].forEach(k => {
+        if (typeof bundle.slots[k] === "string" && bundle.slots[k].length > 10) candidates.push(bundle.slots[k]);
+      });
+    }
+    for (let i = 0; i < candidates.length; i++) {
+      const info = (typeof StorageManager !== "undefined" && typeof StorageManager.inspectRawSave === "function")
+        ? StorageManager.inspectRawSave(candidates[i])
+        : null;
+      if (info) {
+        out.hasSave = true;
+        if (info.updatedAt > out.updatedAt) out.updatedAt = info.updatedAt;
+        if (info.score > out.score) out.score = info.score;
+        if (!info.isBlank) out.isBlank = false;
+      }
+    }
+    const expTs = Number(bundle.exportedAt) || 0;
+    const isoTs = fallbackUpdatedAtIso ? (new Date(fallbackUpdatedAtIso).getTime() || 0) : 0;
+    if (!out.updatedAt) out.updatedAt = Math.max(expTs, isoTs);
+    return out;
+  }
+
   function applyBundleToActiveNamespace(bundle) {
     if (!bundle || typeof bundle !== "object" || typeof StorageManager === "undefined") return false;
     state.isApplyingCloud = true;
@@ -374,8 +401,23 @@
         return;
       }
 
-      // Trường hợp 2: Tài khoản Gmail ĐÃ TỪNG CHƠI trước đó -> tự động tải & khôi phục toàn bộ!
+      // Trường hợp 2: Tài khoản Gmail ĐÃ TỪNG CHƠI trước đó -> so sánh updatedAt & tiến độ cục bộ vs Cloud!
+      const localAfterHydrate = captureCurrentAccountBundle();
+      const localM = inspectBundleMetrics(localAfterHydrate, null);
+      const cloudM = inspectBundleMetrics(cloudData, data && data.updated_at);
+
       if (cloudHasSave) {
+        // Khi tự khôi phục phiên (reload), nếu bản cục bộ MỚI HƠN hoặc TIẾN ĐỘ CAO HƠN (vd: chơi offline/thoát gấp trước khi cloud kịp đẩy) -> giữ bản cục bộ & đẩy ngược lên Cloud!
+        const localIsStrictlyBetter = !opts.fromLogin && localM.hasSave && (
+          (!localM.isBlank && cloudM.isBlank && localM.score >= cloudM.score + 40) ||
+          (localM.updatedAt > cloudM.updatedAt + 1500 && !(localM.isBlank && !cloudM.isBlank)) ||
+          (Math.abs(localM.updatedAt - cloudM.updatedAt) <= 1500 && localM.score > cloudM.score + 20)
+        );
+        if (localIsStrictlyBetter) {
+          await pushToCloudNow(localAfterHydrate);
+          renderAllCloudUi();
+          return;
+        }
         applyBundleToActiveNamespace(cloudData);
         state.syncStatus = "synced";
         state.lastSyncedAt = data.updated_at ? new Date(data.updated_at).getTime() : Date.now();
@@ -394,8 +436,8 @@
         return;
       }
 
-      // Trường hợp 3: Tài khoản Gmail MỚI TINH -> tự động tạo bản ghi khởi tạo trên Supabase
-      const initBundle = captureCurrentAccountBundle() || {
+      // Trường hợp 3: Tài khoản Gmail chưa có bản ghi Cloud -> chỉ đẩy bản cục bộ nếu có, tuyệt đối không đẩy bản rỗng đè
+      const initBundle = localM.hasSave ? localAfterHydrate : {
         schemaVersion: 1,
         exportedAt: Date.now(),
         lastSlot: 1,
@@ -1121,6 +1163,11 @@
     ensureCloudModals();
     setupMobileKeyboardGuard();
 
+    // Boot Lock: Chờ StorageManager hoàn tất đọc kiểm tra IndexedDB + localStorage trước khi đồng bộ Cloud
+    if (typeof window.StorageManager !== "undefined" && typeof window.StorageManager.ready === "function") {
+      try { await window.StorageManager.ready(); } catch (_) {}
+    }
+
     // Khôi phục trạng thái thu gọn Khách nếu người chơi đã chọn Chơi Khách trong tab này
     try {
       if (sessionStorage.getItem(GUEST_PREF_KEY) === "1") state.authTab = "guest";
@@ -1142,11 +1189,15 @@
       }
     });
 
-    // Nối vào StorageManager.save() nếu chưa có
-    if (typeof window.StorageManager !== "undefined") {
-      window.StorageManager.save = function (lyDo) {
-        const ok = (typeof autoSaveGame === "function") ? autoSaveGame(lyDo || "cloud_save") : false;
-        scheduleCloudSave();
+    // Giữ nguyên toàn bộ tính năng Atomic Save của StorageManager.save() và nối thêm scheduleCloudSave()
+    if (typeof window.StorageManager !== "undefined" && !window.StorageManager._cloudWrapped) {
+      const origSave = typeof window.StorageManager.save === "function" ? window.StorageManager.save : null;
+      window.StorageManager._cloudWrapped = true;
+      window.StorageManager.save = function (lyDo, opts) {
+        const ok = origSave
+          ? origSave.call(window.StorageManager, lyDo, opts)
+          : ((typeof autoSaveGame === "function") ? autoSaveGame(lyDo || "cloud_save") : false);
+        if (!(opts && opts.skipCloud)) scheduleCloudSave();
         return ok;
       };
     }

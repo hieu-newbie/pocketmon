@@ -12,8 +12,8 @@
   <title>Quái Vật Thế Giới 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script id="peerjs-cdn-script" src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" async></script>
-  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.1" />
-  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.1" />
+  <link rel="stylesheet" href="./lan-multiplayer.css?v=1.1.6" />
+  <link rel="stylesheet" href="./cloud-sync.css?v=1.1.6" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0b1120; color: #f8fafc; min-height: 100dvh; display: flex; justify-content: center; overflow-x: hidden; }
@@ -402,8 +402,11 @@
     .canh-bao-luu { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: #451a03; border-bottom: 2px solid #f59e0b; color: #fef3c7; font-size: 12px; font-weight: 800; text-align: center; padding: 7px 10px; z-index: 45; }
     .nut-xuat-nhanh { border: none; border-radius: 999px; background: #facc15; color: #0f172a; font-size: 11px; font-weight: 900; padding: 4px 10px; cursor: pointer; min-height: 28px; }
 
-    .bieu-tuong-luu { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px); z-index: 98; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px); border: 1px solid rgba(125, 211, 252, 0.55); color: #e0f2fe; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28); }
-    .bieu-tuong-luu.dang-luu { opacity: 1; }
+    .bieu-tuong-luu { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translate(-50%, -8px); z-index: 11500; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1.5px solid rgba(56, 189, 248, 0.65); color: #e0f2fe; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; pointer-events: none; opacity: 0; transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease, color 0.2s ease; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); white-space: nowrap; }
+    .bieu-tuong-luu.dang-luu { opacity: 1; transform: translate(-50%, 0); }
+    .bieu-tuong-luu.trang-thai-saving { border-color: rgba(250, 204, 21, 0.78); color: #fef08a; }
+    .bieu-tuong-luu.trang-thai-done { border-color: rgba(74, 222, 128, 0.82); color: #bbf7d0; }
+    body.ep-xoay-90 > .bieu-tuong-luu { top: 50% !important; left: auto !important; right: 12px !important; transform: translate(42%, -50%) rotate(90deg) !important; transform-origin: center center !important; }
 
     .man-tai-ban-do { position: fixed; inset: 0; z-index: 110; background: #0b1120; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
     .man-tai-ban-do h2 { font-size: 22px; font-weight: 900; color: #fde047; }
@@ -4046,7 +4049,7 @@
       transform: translateX(-50%);
       z-index: 16;
       pointer-events: none;
-      width: min(84vw, 310px);
+      width: min(92vw, 390px);
       padding: 7px 12px 8px;
       border-radius: 14px;
       background: linear-gradient(145deg, rgba(8, 47, 73, 0.88), rgba(15, 23, 42, 0.90));
@@ -4100,12 +4103,137 @@
     }
     body.huong-ngang .hud-tien-do-cau-bien-v111 {
       top: calc(env(safe-area-inset-top, 0px) + 54px);
-      width: min(46vw, 290px);
+      width: min(58vw, 380px);
       padding: 5px 10px 6px;
     }
     body.huong-ngang.ep-xoay-90 .hud-tien-do-cau-bien-v111 {
       top: 56px !important;
-      width: min(44%, 275px) !important;
+      width: min(56%, 360px) !important;
+    }
+    /* === V115: THANH XUẤT / NHẬP MÃ SAVE TỐI GIẢN 1 HÀNG (SINGLE-ROW COMPACT BAR) === */
+    .khung-save-compact-v115 {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .dau-khung-save-v115 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .nut-nap-file-nho-v115 {
+      appearance: none;
+      border: 1px solid rgba(192, 132, 252, 0.48);
+      background: rgba(88, 28, 135, 0.28);
+      color: #e9d5ff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .nut-nap-file-nho-v115:hover { background: rgba(126, 34, 206, 0.44); }
+    .nut-nap-file-nho-v115:active { transform: scale(0.95); }
+    .thanh-save-v115 {
+      display: flex;
+      align-items: stretch;
+      flex-wrap: nowrap;
+      gap: 5px;
+      width: 100%;
+    }
+    .o-nhap-save-v115 {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      background: rgba(2, 6, 23, 0.82);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .o-nhap-save-v115::placeholder {
+      color: #94a3b8;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+    }
+    .o-nhap-save-v115:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    .o-nhap-save-v115.ok-v115 {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.22);
+    }
+    .o-nhap-save-v115.loi-v115 {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+    }
+    .nut-save-bar-v115 {
+      appearance: none;
+      flex: 0 0 auto;
+      height: 38px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .nut-save-bar-v115:hover { filter: brightness(1.08); }
+    .nut-save-bar-v115:active { transform: scale(0.95); }
+    .nut-save-bar-v115.xuat {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: rgba(125, 211, 252, 0.75);
+      color: #ffffff;
+    }
+    .nut-save-bar-v115.nhap {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(110, 231, 183, 0.75);
+      color: #ffffff;
+    }
+    .nut-save-bar-v115.file {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(250, 204, 21, 0.58);
+      color: #fef08a;
+      padding: 0 7px;
+      font-size: 10.5px;
+    }
+    .thong-bao-save-v115 {
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.38;
+      padding: 2px 2px 0;
+      margin: 0;
+    }
+    .thong-bao-save-v115.an { display: none !important; }
+    .thong-bao-save-v115.thanh-cong { color: #4ade80; }
+    .thong-bao-save-v115.loi { color: #f87171; }
+    .chu-thich-save-v116 {
+      font-size: 10.8px;
+      font-weight: 600;
+      color: #94a3b8;
+      line-height: 1.38;
+      margin: 0;
+    }
+    @media (max-width: 375px) {
+      .thanh-save-v115 { gap: 4px; }
+      .nut-save-bar-v115 { padding: 0 7px; font-size: 10.5px; }
+      .nut-save-bar-v115.file { padding: 0 6px; font-size: 10px; }
+      .o-nhap-save-v115 { padding: 0 8px; font-size: 11px; }
     }
     @keyframes quayGioTocDoV99 {
       0% { transform: scale(1.04) rotate(0deg); }
@@ -4608,6 +4736,20 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><rect x="8" y="4" width="6" height="5"/><rect x="7" y="13" width="10" height="7"/></svg>
           <span>Chọn ô lưu (Slot 1–3)</span>
         </button>
+        <div id="khung-ql-save-start" class="nhom-cai-dat khung-save-compact-v115" style="margin:2px 0;padding:10px 11px;border-radius:16px;background:rgba(15,23,42,0.84);border:1.5px solid rgba(56,189,248,0.45);backdrop-filter:blur(8px);">
+          <div class="dau-khung-save-v115">
+            <span style="font-size:12px;font-weight:900;color:#7dd3fc;">💾 Quản lý Dữ liệu Save</span>
+            <button type="button" id="btn-start-load-json" class="nut-nap-file-nho-v115" title="Khôi phục tiến trình từ file .json">📂 Nạp .json</button>
+          </div>
+          <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
+          <div class="thanh-save-v115">
+            <input type="text" id="input-save-code-start" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
+            <button type="button" id="btn-start-copy-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+            <button type="button" id="btn-start-paste-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+            <button type="button" id="btn-start-dl-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+          </div>
+          <div id="status-save-bar-start" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
+        </div>
         <div class="luoi-nut-menu-phu">
           <button type="button" id="nut-cam-nang-chinh" class="nut-menu-svg" style="--tre:170ms;border-color:rgba(56,189,248,0.65);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 5h8a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-8a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h9z"/></svg><span>📖 Hướng dẫn</span></button>
           <button type="button" id="nut-so-quai-chinh" class="nut-menu-svg" style="--tre:190ms;">
@@ -4939,6 +5081,7 @@
   <div id="modal-hoc-chieu" class="lop-phu-modal an" role="dialog" aria-modal="true">
     <div class="hop-modal">
       <h2 id="tieu-de-hoc-chieu">✨ Học chiêu mới!</h2>
+      <div id="goi-y-sm-pp-v116" style="font-size:11.5px;font-weight:800;color:#fde68a;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.42);border-radius:10px;padding:6px 10px;line-height:1.4;">💡 SM = Sức mạnh đòn đánh | PP = Số lượt dùng tối đa</div>
       <p id="mo-ta-hoc-chieu"></p>
       <div id="danh-sach-thay-chieu" class="danh-sach-doi-hinh"></div>
       <button type="button" id="nut-bo-qua-hoc-chieu" class="nut-phu-lon">Bỏ qua không học</button>
@@ -5174,19 +5317,24 @@
         <div class="dong-cai-dat"><span>Tắt rung màn hình</span><button type="button" id="cd-tat-rung-mh" class="nut-chon-cd">Không</button></div>
         <div class="dong-cai-dat"><span>Cỡ chữ</span><button type="button" id="cd-co-chu" class="nut-chon-cd bat">Vừa</button></div>
       </div>
-      <div class="nhom-cai-dat">
-        <div class="tieu-de-nhom-cd">Dữ liệu lưu</div>
-        <div class="hang-hai-nut">
-          <button type="button" id="cd-xuat-ma" class="nut-chinh">Xuất mã lưu</button>
-          <button type="button" id="cd-nhap-ma" class="nut-phu-lon">Nhập mã lưu</button>
+      <div class="nhom-cai-dat khung-save-compact-v115">
+        <div class="dau-khung-save-v115">
+          <div class="tieu-de-nhom-cd" style="margin:0;">💾 Quản lý Dữ liệu Save</div>
+          <button type="button" id="nut-nap-file-save-cd" class="nut-nap-file-nho-v115" title="Khôi phục tiến trình từ file .json">📂 Nạp .json</button>
         </div>
+        <div id="cd-last-save-time" style="font-size:11.5px;color:#86efac;font-weight:700;">🛡️ Chế độ chống mất dữ liệu (IndexedDB + Backup kép)</div>
+        <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
+        <button type="button" id="nut-luu-game-ngay-cd" class="nut-chinh" style="min-height:42px;background:linear-gradient(135deg,#059669,#0284c7);">💾 Lưu Game Ngay</button>
+        <div class="thanh-save-v115">
+          <input type="text" id="input-save-code-cd" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
+          <button type="button" id="nut-xuat-save-cd" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+          <button type="button" id="nut-nhap-save-cd" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+          <button type="button" id="nut-tai-file-save-cd" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+        </div>
+        <div id="status-save-bar-cd" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
         <button type="button" id="cd-xoa-tat-ca" class="nut-nguy-hiem">Xóa toàn bộ dữ liệu</button>
       </div>
       <button type="button" id="nut-cai-dat-pwa-settings" class="nut-chinh an" style="min-height:46px;">📲 Cài đặt game về màn hình chính</button>
-      <div class="hang-hai-nut" style="margin-top:4px;">
-        <button type="button" id="nut-xuat-save-cd" class="nut-phu-lon" style="border-color:rgba(56,189,248,0.6);color:#bae6fd;">📤 Xuất mã Save</button>
-        <button type="button" id="nut-nhap-save-cd" class="nut-phu-lon" style="border-color:rgba(74,222,128,0.6);color:#bbf7d0;">📥 Nhập mã Save</button>
-      </div>
       <button type="button" id="nut-choi-lai-tu-dau" class="nut-phu-lon" style="border-color:rgba(248,113,113,0.55);color:#fca5a5;">🔄 Chơi lại từ đầu (Xóa dữ liệu máy này)</button>
       <button type="button" id="nut-dong-cai-dat" class="nut-phu-lon">Đóng</button>
     </div>
@@ -5438,7 +5586,9 @@
       <h2 id="td-ma-save-backup" style="color:#7dd3fc;">📥 Khôi phục Mã Save</h2>
       <p id="mt-ma-save-backup" style="font-size:12px;color:#cbd5e1;margin:0;">Dán chuỗi mã Save (PKM1:... hoặc QV11:...) vào ô bên dưới để khôi phục tiến trình:</p>
       <textarea id="o-dan-ma-save-backup" class="o-nhap-ma-luu" rows="4" placeholder="Dán mã lưu trữ tại đây..."></textarea>
+      <input type="file" id="input-nap-file-save-json" accept=".json,application/json" class="an" aria-label="Chọn file save JSON" />
       <div class="hang-hai-nut">
+        <button type="button" id="nut-copy-lai-ma-save" class="nut-chinh an">📋 Sao chép mã</button>
         <button type="button" id="nut-xac-nhan-nhap-save" class="nut-chinh">Khôi phục ngay</button>
         <button type="button" id="nut-dong-nhap-save" class="nut-phu-lon">Đóng</button>
       </div>
@@ -9448,11 +9598,13 @@
     function gioiHanHatCanvas() {
       const mobile = typeof laThietBiDiDong === "function" && laThietBiDiDong();
       const q = TRANG_THAI.chatLuongDoHoa;
+      // V116 Strict Particle Budget: tối đa 120 hạt trên Mobile, 250 hạt trên PC
+      const maxHard = mobile ? 120 : 250;
       const base = mobile
-        ? (q === "thap" ? 30 : q === "trung_binh" ? 75 : 110)
-        : (q === "thap" ? 45 : q === "trung_binh" ? 110 : 150);
+        ? (q === "thap" ? 40 : q === "trung_binh" ? 80 : 120)
+        : (q === "thap" ? 80 : q === "trung_binh" ? 160 : 250);
       const scale = (typeof TG3D !== "undefined" && TG3D.autoParticleScale) ? TG3D.autoParticleScale : 1;
-      return Math.max(16, Math.round(base * scale));
+      return Math.min(maxHard, Math.max(16, Math.round(base * scale)));
     }
     function banHatCanvas(loai, tx, ty, soLuong, opts) {
       if (dangGiamChuyenDong() || !elCanvasHatTran || (typeof CAI_DAT !== "undefined" && !CAI_DAT.hieuUngHat)) return;
@@ -10151,9 +10303,9 @@
       }, 2000);
     }
 
-    // ===== V111: CẦU VƯỢT BIỂN 3D DÀI 128M — LÁI XE CAO TỐC XUYÊN ĐẠI DƯƠNG =====
-    const CAU_BIEN_DAI_V111 = 128;
-    const CAU_BIEN_DICH_V111 = 114;
+    // ===== V111 + V115: CẦU VƯỢT BIỂN 3D DÀI 120M — LÁI XE CAO TỐC XUYÊN ĐẠI DƯƠNG 2 CHIỀU =====
+    const CAU_BIEN_DAI_V111 = 120;
+    const CAU_BIEN_DICH_V111 = 108;
     const CAU_BIEN_NUA_RONG_V111 = 4.25;
 
     function kiemTraTrenCauVuotBienV111(x, z, bd) {
@@ -10177,18 +10329,31 @@
     function capNhatHudTienDoCauBienV111(info) {
       const box = document.getElementById("hud-tien-do-cau-bien-v111");
       if (!box) return;
+      const btnXeHud = document.getElementById("nut-len-xuong-xe");
       if (!info || info.distTuDauCau < 1.5 || TRANG_THAI.manHienTai !== "ban_do" || TRANG_THAI.dangChuyenCanh) {
         box.classList.add("an");
+        if (btnXeHud && btnXeHud.dataset.khoaTrenCauV115 === "1") {
+          btnXeHud.dataset.khoaTrenCauV115 = "";
+          btnXeHud.style.opacity = "";
+          if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+        }
         return;
       }
       box.classList.remove("an");
+      if (btnXeHud && btnXeHud.dataset.khoaTrenCauV115 !== "1") {
+        btnXeHud.dataset.khoaTrenCauV115 = "1";
+        btnXeHud.style.opacity = "0.65";
+        btnXeHud.textContent = "🔒 Đang trên cầu";
+      }
+      const bdNow = layBanDoHienTai();
       const dichId = info.cau.denBanDo || info.cau.dich;
       const bdDich = DU_LIEU_BAN_DO[dichId];
-      const tenDich = bdDich ? bdDich.ten : (info.cau.ten || "Map tiếp theo");
+      const soMapNow = (bdNow && bdNow.soThuTu) ? bdNow.soThuTu : 1;
+      const soMapDich = (bdDich && bdDich.soThuTu) ? bdDich.soThuTu : (soMapNow + (info.laBac ? 1 : -1));
       const elTen = document.getElementById("ten-td-cau-v111");
       const elMet = document.getElementById("met-td-cau-v111");
       const elRuot = document.getElementById("ruot-td-cau-v111");
-      if (elTen) elTen.textContent = "🌉 Cầu Vượt Biển ➔ " + tenDich;
+      if (elTen) elTen.textContent = `🌉 Đang qua Cầu Vượt Biển Map ${soMapNow} → Map ${soMapDich}`;
       if (elMet) elMet.textContent = info.conLai <= 4 ? "🏁 Đang cập bến!" : (info.conLai + "m");
       if (elRuot) elRuot.style.width = Math.round(info.tienDo * 100) + "%";
     }
@@ -10199,27 +10364,30 @@
       const bd = layBanDoHienTai();
       const dichId = c.denBanDo || c.dich;
       if (!dichId || !DU_LIEU_BAN_DO[dichId]) return { hopLe: false, lyDo: "khong_co_dich" };
+      const soMapNow = (bd && bd.soThuTu) ? bd.soThuTu : 1;
       const dangLaiXe = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+      const canBossId = c.canHaThuLinh || (c.laChieuTien ? bd.id : null);
+      const daHaBoss = !canBossId || TRANG_THAI.thuLinhDaHa.includes(canBossId);
 
-      // 1) Bắt buộc phải lái xe hơi để đi lên đường vượt biển
+      // 1) Kiểm tra đồng thời điều kiện Boss Map hiện tại & đang lái xe ô tô
+      if (!daHaBoss) {
+        if (!tuDongLaiQua || now - _mocThongBaoBossV87 > 2050) {
+          _mocThongBaoBossV87 = now;
+          phatAmThanh("bat_that_bai");
+          hienThongBaoNoi(`🚧 Cần đánh bại Boss Map ${soMapNow} và lái xe ô tô để qua cầu vượt biển!`, "canh_bao");
+          hienCanhBaoChuaDuLeverV87();
+        }
+        return { hopLe: false, lyDo: "chua_ha_boss" };
+      }
       if (!dangLaiXe) {
         if (!tuDongLaiQua || now - _mocThongBaoXeV87 > 1800) {
           _mocThongBaoXeV87 = now;
           phatAmThanh("bat_that_bai");
-          hienThongBaoNoi("🚗 Bạn cần lái xe hơi để đi qua đường vượt biển sang map tiếp theo! Hãy mua xe tại Showroom Xe Hơi ở thị trấn.");
+          hienThongBaoNoi(c.laChieuTien
+            ? `🚧 Cần đánh bại Boss Map ${soMapNow} và lái xe ô tô để qua cầu vượt biển!`
+            : "🚧 Cần lái xe ô tô để chạy qua cầu vượt biển quay về Map trước!", "canh_bao");
         }
         return { hopLe: false, lyDo: "can_xe" };
-      }
-
-      // 2) Kiểm tra điều kiện đánh bại Boss của map hiện tại khi đi sang map tiếp theo
-      const canBossId = c.canHaThuLinh || (c.laChieuTien ? bd.id : null);
-      if (canBossId && !TRANG_THAI.thuLinhDaHa.includes(canBossId)) {
-        if (!tuDongLaiQua || now - _mocThongBaoBossV87 > 2050) {
-          _mocThongBaoBossV87 = now;
-          phatAmThanh("bat_that_bai");
-          hienCanhBaoChuaDuLeverV87();
-        }
-        return { hopLe: false, lyDo: "chua_ha_boss" };
       }
       return { hopLe: true, dichId: dichId };
     }
@@ -10236,20 +10404,28 @@
         return false;
       }
 
-      // 3) Đã mở khóa & đang lái xe: nếu mới bấm Tương tác ở đầu cầu thì mở đường cho người chơi tự lái xe xuyên cầu 120m!
+      // 3) Đã mở khóa & đang lái xe: tuyệt đối KHÔNG teleport ở đầu cầu — người chơi tự lái xe xuyên 120m cầu vượt biển!
       if (!denCuoiCau) {
         const bdDich = DU_LIEU_BAN_DO[kq.dichId];
         phatAmThanh("bam_nut");
-        hienThongBaoNoi("🌉 Cầu vượt biển dài 120m đã mở! Hãy nhấn ga lái xe ngắm biển sang " + (bdDich ? bdDich.ten : "map tiếp theo") + "!");
+        hienThongBaoNoi("🌉 Rào chắn đã mở! Hãy tự lái xe chạy dọc Cầu Vượt Biển (120m) sang " + (bdDich ? bdDich.ten : "Map tiếp theo") + "!");
         return true;
       }
 
-      // 4) Xe đã chạy tới cổng cuối cầu vượt biển (114m) -> Chuyển cảnh mượt sang Map đích (vẫn giữ trạng thái đang lái xe!)
+      // 4) Xe đã chạy hết chiều dài cây cầu và chạm Cổng Chào bờ bên kia -> Fade transition 0.4s giữ nguyên xe & vận tốc!
       capNhatHudTienDoCauBienV111(null);
       if (typeof AudioEngine !== "undefined" && AudioEngine.stopBridgeAmbience) AudioEngine.stopBridgeAmbience();
-      phatAmThanh("bam_nut");
-      chuyenSangBanDo3D(kq.dichId, c.viTriDen || { x: 0, z: laBac ? 50 : -50, goc: laBac ? Math.PI : 0 });
-      if (typeof autoSaveGame === "function") autoSaveGame("chuyen_map");
+      phatAmThanh("len_cap");
+      const spawnDich = laBac
+        ? { x: 0, z: 52, goc: Math.PI }
+        : { x: 0, z: -52, goc: 0 };
+      chuyenSangBanDo3D(kq.dichId, spawnDich, {
+        tuCauBien: true,
+        huongDiTiep: laBac ? -1 : 1,
+        giuXe: true
+      });
+      if (typeof StorageManager !== "undefined" && StorageManager.save) StorageManager.save("chuyen_map");
+      else if (typeof autoSaveGame === "function") autoSaveGame("chuyen_map");
       return true;
     }
 
@@ -10607,6 +10783,7 @@
       meshNha.position.set(TOA_DO_NHA_CUA_TOI.x, yNha, TOA_DO_NHA_CUA_TOI.z);
       TG3D.nhomNhaCuaToi = meshNha;
       TG3D.nhomBanDo.add(meshNha);
+      if (typeof gopMeshTinhToanBanDoV116 === "function") gopMeshTinhToanBanDoV116(meshNha);
     }
 
     function chuyenTabNhaCuaToi(tabMucTieu) {
@@ -10668,6 +10845,9 @@
           stNha.cap >= 5 ? "🪙 +20% Vàng & EXP bảo vệ nhà" : null
         ].filter(Boolean).map(b => `<span class="safe-zone-buff-pill-v88">${b}</span>`).join("");
 
+        const lastSaveStr = (typeof StorageManager !== "undefined" && StorageManager.getStorageStats().lastSavedAt)
+          ? ("Lưu gần nhất: " + new Date(StorageManager.getStorageStats().lastSavedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }))
+          : "Sẵn sàng sao lưu";
         boxSafe.innerHTML = `
           <div class="safe-zone-banner-v88">
             <div style="font-size:15px;font-weight:800;color:#6ee7b7;margin-bottom:4px;">${curCfg.bieuTuong} ${curCfg.ten} (Cấp ${stNha.cap}/5)</div>
@@ -10679,6 +10859,22 @@
             <button type="button" id="btn-nha-hoi-phuc" class="nut-chinh-lon" style="background:linear-gradient(135deg,#059669,#10b981);">💚 Hồi phục 100% HP &amp; PP</button>
             <button type="button" id="btn-nha-nghi-dem" class="nut-chinh-lon" style="background:linear-gradient(135deg,#4f46e5,#0284c7);">🛏️ Nghỉ ngơi qua đêm (Tua tới 06:00 sáng)</button>
             <button type="button" id="btn-nha-mo-nang-cap" class="nut-phu-lon" style="border-color:rgba(250,204,21,0.85);color:#fef08a;">🔨 Mở Bảng Nâng Cấp Nhà (${stNha.cap < 5 ? "Cấp tiếp: " + DU_LIEU_NHA_CUA_TOI[stNha.cap + 1].gia.toLocaleString("vi-VN") + " vàng" : "Đã đạt Tối Thượng Cấp 5"})</button>
+          </div>
+          <div class="khung-save-compact-v115" style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(56,189,248,0.38);">
+            <div class="dau-khung-save-v115">
+              <strong style="font-size:12px;color:#7dd3fc;">💾 Quản lý Dữ liệu Save</strong>
+              <button type="button" id="btn-nha-nap-json" class="nut-nap-file-nho-v115" title="Khôi phục từ file .json">📂 Nạp .json</button>
+            </div>
+            <div id="nha-save-status" style="font-size:10.5px;color:#86efac;font-weight:700;">${lastSaveStr}</div>
+            <p class="chu-thich-save-v116">Chơi 1 máy game tự lưu ngầm. Chỉ cần Xuất Mã khi chuyển sang máy khác hoặc cất dự phòng.</p>
+            <button type="button" id="btn-nha-luu-ngay" class="nut-chinh" style="min-height:38px;background:linear-gradient(135deg,#059669,#0284c7);font-size:12.5px;">💾 Lưu Game Ngay</button>
+            <div class="thanh-save-v115">
+              <input type="text" id="input-save-code-nha" class="o-nhap-save-v115" autocomplete="off" spellcheck="false" placeholder='Dán "chuỗi từ" vào đây rồi bấm Nhập Mã, hoặc bấm "Xuất Mã"...' aria-label="Ô nhập hoặc xuất mã Save" />
+              <button type="button" id="btn-nha-xuat-save" class="nut-save-bar-v115 xuat">📋 Xuất Mã</button>
+              <button type="button" id="btn-nha-nhap-save" class="nut-save-bar-v115 nhap">📥 Nhập Mã</button>
+              <button type="button" id="btn-nha-tai-json" class="nut-save-bar-v115 file" title="Tải file Save (.json) về máy">📥 File .json</button>
+            </div>
+            <div id="status-save-bar-nha" class="thong-bao-save-v115 an" role="status" aria-live="polite"></div>
           </div>
         `;
         const bHoi = document.getElementById("btn-nha-hoi-phuc");
@@ -10693,6 +10889,19 @@
         if (bNghi) bNghi.onclick = nghiNgoiQuaDemTaiNhaV88;
         const bMoUp = document.getElementById("btn-nha-mo-nang-cap");
         if (bMoUp) bMoUp.onclick = function () { phatAmThanh("bam_nut"); chuyenTabNhaCuaToi("nangcap"); };
+        const bNhaLuu = document.getElementById("btn-nha-luu-ngay");
+        if (bNhaLuu) bNhaLuu.onclick = function () { if (typeof luuGameThuCongV112 === "function") luuGameThuCongV112(); };
+        const inpNhaSave = document.getElementById("input-save-code-nha");
+        const stNhaSave = document.getElementById("status-save-bar-nha");
+        const bNhaXuat = document.getElementById("btn-nha-xuat-save");
+        if (bNhaXuat) bNhaXuat.onclick = function () { if (typeof xuLyXuatMaSaveBarV115 === "function") xuLyXuatMaSaveBarV115(inpNhaSave, stNhaSave); };
+        const bNhaTaiJson = document.getElementById("btn-nha-tai-json");
+        if (bNhaTaiJson) bNhaTaiJson.onclick = function () { if (typeof taiFileSaveJsonV114 === "function") taiFileSaveJsonV114(stNhaSave); };
+        const bNhaNhap = document.getElementById("btn-nha-nhap-save");
+        if (bNhaNhap) bNhaNhap.onclick = function () { if (typeof xuLyNhapMaSaveBarV115 === "function") xuLyNhapMaSaveBarV115(inpNhaSave, stNhaSave); };
+        if (inpNhaSave) inpNhaSave.onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); if (typeof xuLyNhapMaSaveBarV115 === "function") xuLyNhapMaSaveBarV115(inpNhaSave, stNhaSave); } };
+        const bNhaNapJson = document.getElementById("btn-nha-nap-json");
+        if (bNhaNapJson) bNhaNapJson.onclick = function () { if (typeof moChonFileSaveJsonV114 === "function") moChonFileSaveJsonV114(inpNhaSave, stNhaSave); };
       }
 
       const boxUp = document.getElementById("noi-dung-nha-nangcap");
@@ -11531,7 +11740,8 @@
       return new THREE.MeshToonMaterial(Object.assign({ color: mau, gradientMap: layToonGradientMap() }, opts || {}));
     }
     function themVienDen(mesh, tyLe = 1.075) {
-      if (!mesh || TRANG_THAI.chatLuongDoHoa === "thap") return mesh;
+      // V116: Chỉ bật viền BackSide trên Desktop mức Cao để không nhân đôi Draw Calls trên Mobile/Cân bằng
+      if (!mesh || TRANG_THAI.chatLuongDoHoa !== "cao" || (typeof laThietBiDiDong === "function" && laThietBiDiDong())) return mesh;
       const vien = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x0f172a, side: THREE.BackSide }));
       vien.scale.set(tyLe, tyLe, tyLe);
       mesh.add(vien);
@@ -12380,6 +12590,10 @@
         dauG.add(gong, trL, trR);
       }
       g.add(coThe, taoVongTuongTac3D(0.95 * ty, 1.25 * ty, loai === "boss" ? 0xef4444 : 0x38bdf8, 0));
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(dauG, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(coThe, [dauG, tT, tP], { minCount: 2, skipGlobal: true });
+      }
       g.userData = { coThe: coThe, dauG: dauG, tT: tT, tP: tP, kieuCho: dang, pha: Math.random() * 6.28 };
       TG3D.dsNpcMesh.push(g);
       return g;
@@ -12439,6 +12653,13 @@
       dauTich.position.set(0, 2.7, 0); dauTich.visible = daThang; nhom.add(dauTich);
 
       nhom.userData = { coThe: coThe, dauG: dauG, cT: cT, cP: cP, tT: tT, tP: tP, quatTamNhin: quatTamNhin, dauChamThan: dauChamThan, dauTich: dauTich, kieuDang: h.kieuDang, pha: Math.random() * 6.28 };
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(dauG, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(cT, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(cP, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(tT, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(tP, null, { minCount: 2, skipGlobal: true });
+      }
       return nhom;
     }
 
@@ -12493,6 +12714,9 @@
       themThamCoHoaQuanhChan(g, 3.4, 3.4);
       const vongTT = taoVongTuongTac3D(2.8, 3.25, mau, 0);
       g.add(vongMaPhap, cotSang, tinhThe, bien, hatDen, dauTT, vongTT);
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(g, [vongMaPhap, cotSang, tinhThe, bien, hatDen, dauTT, vongTT], { minCount: 2, skipGlobal: true });
+      }
       g.userData = { vongMaPhap: vongMaPhap, tinhThe: tinhThe, cotSang: cotSang, hatDen: hatDen, dauTT: dauTT, den: den };
       return g;
     }
@@ -12513,6 +12737,10 @@
       const vongTT = taoVongTuongTac3D(0.95, 1.25, 0xfacc15, 0);
       vongTT.visible = !daMo;
       g.add(than, vienT, vienD, daiL, daiR, khoa, banLe, vongTT);
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(banLe, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(g, [banLe, vongTT], { minCount: 2, skipGlobal: true });
+      }
       g.userData = { banLe: banLe, gocMucTieu: daMo ? -1.25 : 0, vongTT: vongTT }; return g;
     }
 
@@ -12558,6 +12786,10 @@
         h.position.set(Math.cos(a) * 0.52, 0.15 * i - 0.1, Math.sin(a) * 0.52); hatG.add(h);
       }
       boc.add(hatG);
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(hatG, null, { minCount: 2, skipGlobal: true });
+        gopMeshTinhToanBanDoV116(boc, [hatG], { minCount: 2, skipGlobal: true });
+      }
       const vong = taoVongTuongTac3D(0.46, 0.72, mauVong, 0);
       g.add(boc, vong); g.userData = { boc: boc, hatG: hatG }; return g;
     }
@@ -12676,6 +12908,9 @@
       if (TG3D.coCaoInstanced && typeof TG3D.coCaoInstanced.dispose === "function") {
         try { TG3D.coCaoInstanced.dispose(); } catch (_) {}
       }
+      if (TG3D.renderer && TG3D.renderer.renderLists && typeof TG3D.renderer.renderLists.dispose === "function") {
+        try { TG3D.renderer.renderLists.dispose(); } catch (_) {}
+      }
       TG3D.idBanDoDangHienThi = null;
       TG3D.mayInstancedV100 = null; TG3D.mayDataV100 = [];
       TG3D.nhomBanDo = null; TG3D.nhomNhaCuaToi = null; TG3D.tramGachaHienTai = null; TG3D.dsZombieDem = []; TG3D.dsCongMesh = []; TG3D.vatTheCheCam = []; TG3D.vatCanTron = []; TG3D.cayQuaMong3D = []; TG3D.dsQuaiAnNap = []; TG3D.mayTroi3D = []; TG3D.hatMoiTruong3D = null; TG3D.dsBuiTimKiem3D = []; TG3D.matHoSong3D = []; TG3D.canhCoiXay3D = null; TG3D.buomChim3D = []; TG3D.cuaSoPhatSang3D = []; if (typeof dungVongCauCa === 'function') dungVongCauCa(); if (typeof tatAutoBattle === 'function') tatAutoBattle(); donSachVfxTranChien();
@@ -12783,6 +13018,183 @@
       AudioEngine.playBgm(laDem ? "overworld_night" : "overworld");
     }
 
+    // === V116: STATIC GEOMETRY BATCHER — GOM HÀNG TRĂM MESH TĨNH THÀNH 1–2 DRAW CALLS DUY NHẤT (< 80 CALLS, 60FPS!) ===
+    function gopMeshTinhToanBanDoV116(rootGroup, extraSkips = null, opts = null) {
+      if (typeof THREE === "undefined" || !rootGroup) return 0;
+      const minCount = (opts && opts.minCount) ? opts.minCount : 4;
+      const skipGlobal = Boolean(opts && opts.skipGlobal);
+      const extraSkipMats = (opts && Array.isArray(opts.skipMats)) ? opts.skipMats : null;
+      rootGroup.updateMatrixWorld(true);
+      const skipObjs = new Set();
+      const skipMats = new Set();
+      const addSkip = (o) => { if (o) skipObjs.add(o); };
+      if (Array.isArray(extraSkips)) extraSkips.forEach(addSkip);
+      if (extraSkipMats) extraSkipMats.forEach(m => { if (m) skipMats.add(m); });
+      if (!skipGlobal && typeof TG3D !== "undefined") {
+        addSkip(TG3D.bauTroiMesh);
+        addSkip(TG3D.matTroi3D);
+        addSkip(TG3D.denThucTinhMesh);
+        addSkip(TG3D.canhCoiXay3D);
+        addSkip(TG3D.bieuTuongNpcNv);
+        addSkip(TG3D.muiTenChiDuong3D);
+        addSkip(TG3D.cotMocNv3D);
+        addSkip(TG3D.nhomNhaCuaToi);
+        if (Array.isArray(TG3D.dsNpcMesh)) TG3D.dsNpcMesh.forEach(addSkip);
+        if (TG3D.dsHlvMesh) Object.values(TG3D.dsHlvMesh).forEach(addSkip);
+        if (TG3D.dsRuongMesh) Object.values(TG3D.dsRuongMesh).forEach(addSkip);
+        if (TG3D.dsVatPhamMesh) Object.values(TG3D.dsVatPhamMesh).forEach(addSkip);
+        if (Array.isArray(TG3D.dsQuaiAnNap)) TG3D.dsQuaiAnNap.forEach(x => x && addSkip(x.mesh));
+        if (Array.isArray(TG3D.dsBuiTimKiem3D)) TG3D.dsBuiTimKiem3D.forEach(x => x && addSkip(x.mesh));
+        if (Array.isArray(TG3D.cayQuaMong3D)) TG3D.cayQuaMong3D.forEach(x => x && addSkip(x.nhomQua));
+        if (Array.isArray(TG3D.dsDenNhay)) TG3D.dsDenNhay.forEach(addSkip);
+        if (Array.isArray(TG3D.denDemMeshes)) TG3D.denDemMeshes.forEach(addSkip);
+        if (Array.isArray(TG3D.dsVongTuongTac)) TG3D.dsVongTuongTac.forEach(addSkip);
+        if (Array.isArray(TG3D.vatTheCheCam)) TG3D.vatTheCheCam.forEach(addSkip);
+        if (Array.isArray(TG3D.dsKhoiOngKhoi)) TG3D.dsKhoiOngKhoi.forEach(addSkip);
+        if (Array.isArray(TG3D.dsHoaSung)) TG3D.dsHoaSung.forEach(addSkip);
+        if (Array.isArray(TG3D.dsCaBoi)) TG3D.dsCaBoi.forEach(addSkip);
+        if (Array.isArray(TG3D.buomChim3D)) TG3D.buomChim3D.forEach(addSkip);
+        if (Array.isArray(TG3D.nhomMay)) TG3D.nhomMay.forEach(addSkip);
+        if (Array.isArray(TG3D.mayTroi3D)) TG3D.mayTroi3D.forEach(addSkip);
+        if (Array.isArray(TG3D.matHoSong3D)) TG3D.matHoSong3D.forEach(addSkip);
+        if (Array.isArray(TG3D.dsZombieDem)) TG3D.dsZombieDem.forEach(x => x && addSkip(x.mesh));
+        if (Array.isArray(TG3D.cuaSoPhatSang3D)) TG3D.cuaSoPhatSang3D.forEach(m => { if (m) skipMats.add(m); });
+        if (Array.isArray(TG3D.dsCongMesh)) {
+          TG3D.dsCongMesh.forEach(gC => {
+            const u = gC && gC.userData;
+            if (!u) return;
+            addSkip(u.thanhChan); addSkip(u.raoNangLuong); addSkip(u.vong);
+            addSkip(u.bienMesh); addSkip(u.daiPhanChieuBien);
+            if (Array.isArray(u.dsThuyenBien)) u.dsThuyenBien.forEach(addSkip);
+            if (Array.isArray(u.dsHaiAu)) u.dsHaiAu.forEach(addSkip);
+          });
+        }
+      }
+      function biBoQua(obj) {
+        let cur = obj;
+        while (cur && cur !== rootGroup) {
+          if (skipObjs.has(cur)) return true;
+          cur = cur.parent;
+        }
+        return false;
+      }
+      const litCands = [];
+      const basicCands = [];
+      rootGroup.traverse(obj => {
+        if (!obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh) return;
+        if (!obj.visible || biBoQua(obj)) return;
+        const g = obj.geometry, m = obj.material;
+        if (!g || !g.attributes || !g.attributes.position || g.attributes.color) return;
+        if (!m || Array.isArray(m) || skipMats.has(m)) return;
+        if (m.map || m.alphaMap || m.emissiveMap || m.transparent || (m.opacity !== undefined && m.opacity < 0.99)) return;
+        if (m.side === THREE.BackSide) return;
+        if (obj.userData && (obj.userData.pha !== undefined || obj.userData.banLe || obj.userData.gocMucTieu !== undefined || obj.userData.opGoc !== undefined)) return;
+        if (m.isMeshBasicMaterial) {
+          basicCands.push(obj);
+          return;
+        }
+        if (!(m.isMeshLambertMaterial || m.isMeshToonMaterial || m.isMeshStandardMaterial)) return;
+        if (m.emissive && m.emissive.getHex() !== 0 && (m.emissiveIntensity === undefined || m.emissiveIntensity > 0.01)) return;
+        litCands.push(obj);
+      });
+
+      const invRoot = new THREE.Matrix4().copy(rootGroup.matrixWorld).invert();
+      const relMat = new THREE.Matrix4();
+      const normMat = new THREE.Matrix3();
+      const vPos = new THREE.Vector3();
+      const vNor = new THREE.Vector3();
+      let totalMerged = 0;
+
+      function runBatch(cands, isBasic) {
+        if (cands.length < minCount) return 0;
+        const prepared = [];
+        let totalVerts = 0;
+        for (let i = 0; i < cands.length; i++) {
+          const mesh = cands[i];
+          const srcGeo = mesh.geometry;
+          const nonIdx = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo;
+          const posAttr = nonIdx.attributes.position;
+          if (!posAttr || posAttr.count <= 0) {
+            if (nonIdx !== srcGeo) nonIdx.dispose();
+            continue;
+          }
+          if (!isBasic && !nonIdx.attributes.normal) nonIdx.computeVertexNormals();
+          relMat.multiplyMatrices(invRoot, mesh.matrixWorld);
+          if (relMat.determinant() < 0) {
+            if (nonIdx !== srcGeo) nonIdx.dispose();
+            continue;
+          }
+          prepared.push({ mesh, nonIdx, ownsNonIdx: nonIdx !== srcGeo, count: posAttr.count, matCopy: relMat.clone(), color: mesh.material.color });
+          totalVerts += posAttr.count;
+        }
+        if (prepared.length < minCount || totalVerts === 0) {
+          prepared.forEach(p => { if (p.ownsNonIdx) p.nonIdx.dispose(); });
+          return 0;
+        }
+        const posOut = new Float32Array(totalVerts * 3);
+        const norOut = isBasic ? null : new Float32Array(totalVerts * 3);
+        const colOut = new Float32Array(totalVerts * 3);
+        let vOffset = 0;
+        const usedGeos = new Set();
+        const usedMats = new Set();
+
+        for (let i = 0; i < prepared.length; i++) {
+          const p = prepared[i];
+          const posAttr = p.nonIdx.attributes.position;
+          const norAttr = isBasic ? null : p.nonIdx.attributes.normal;
+          if (!isBasic) normMat.getNormalMatrix(p.matCopy);
+          const cr = p.color ? p.color.r : 1, cg = p.color ? p.color.g : 1, cb = p.color ? p.color.b : 1;
+          for (let k = 0; k < p.count; k++) {
+            vPos.fromBufferAttribute(posAttr, k).applyMatrix4(p.matCopy);
+            const idx3 = (vOffset + k) * 3;
+            posOut[idx3] = vPos.x; posOut[idx3 + 1] = vPos.y; posOut[idx3 + 2] = vPos.z;
+            if (!isBasic && norAttr) {
+              vNor.fromBufferAttribute(norAttr, k).applyMatrix3(normMat).normalize();
+              norOut[idx3] = vNor.x; norOut[idx3 + 1] = vNor.y; norOut[idx3 + 2] = vNor.z;
+            }
+            colOut[idx3] = cr; colOut[idx3 + 1] = cg; colOut[idx3 + 2] = cb;
+          }
+          vOffset += p.count;
+          if (p.ownsNonIdx) p.nonIdx.dispose();
+          usedGeos.add(p.mesh.geometry);
+          usedMats.add(p.mesh.material);
+          if (p.mesh.parent) p.mesh.parent.remove(p.mesh);
+        }
+
+        const survivingGeos = new Set();
+        const survivingMats = new Set();
+        rootGroup.traverse(o => {
+          if (o.geometry) survivingGeos.add(o.geometry);
+          if (o.material) {
+            if (Array.isArray(o.material)) o.material.forEach(mm => survivingMats.add(mm));
+            else survivingMats.add(o.material);
+          }
+        });
+        usedGeos.forEach(g => { if (!survivingGeos.has(g) && g.dispose) try { g.dispose(); } catch (_) {} });
+        usedMats.forEach(m => { if (!survivingMats.has(m) && m.dispose) try { m.dispose(); } catch (_) {} });
+
+        const mergedGeo = new THREE.BufferGeometry();
+        mergedGeo.setAttribute("position", new THREE.BufferAttribute(posOut, 3));
+        if (!isBasic && norOut) mergedGeo.setAttribute("normal", new THREE.BufferAttribute(norOut, 3));
+        mergedGeo.setAttribute("color", new THREE.BufferAttribute(colOut, 3));
+        mergedGeo.computeBoundingSphere();
+
+        const mergedMat = isBasic
+          ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true })
+          : new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
+        const mergedMesh = new THREE.Mesh(mergedGeo, mergedMat);
+        mergedMesh.receiveShadow = !isBasic;
+        mergedMesh.castShadow = !isBasic && (TRANG_THAI.chatLuongDoHoa === "cao");
+        mergedMesh.name = isBasic ? "static_basic_batch_v116" : "static_batch_v116";
+        rootGroup.add(mergedMesh);
+        return prepared.length;
+      }
+
+      totalMerged += runBatch(litCands, false);
+      totalMerged += runBatch(basicCands, true);
+      return totalMerged;
+    }
+
     function dungBanDo3D(idBanDo) {
       if (!khoiTaoEngine3D()) return;
       xoaBanDoCu3D();
@@ -12847,8 +13259,19 @@
       const cChinh = new THREE.Color(cd.mauCo), cDam = new THREE.Color(cd.mauCoDam), cSang = new THREE.Color(cd.mauCoSang);
       const cDuong = new THREE.Color(cd.mauDuong), cCoCao = new THREE.Color(cd.mauCoCao), cDa = new THREE.Color(cq.mauDa);
       const cReu = new THREE.Color(0x3f6212), cCat = new THREE.Color(0xfde68a), cBoNuoc = new THREE.Color(cd.laDungNham ? 0x44403c : 0xd6c39c), cTam = new THREE.Color();
+      const dsCauDatV115 = bd.congDichChuyen || [];
       for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), z = pos.getZ(i), yH = layDoCaoDiaHinh(x, z);
+        const x = pos.getX(i), z = pos.getZ(i);
+        let yH = layDoCaoDiaHinh(x, z);
+        // V115: Hạ hoàn toàn mặt đất xanh xuống đáy biển dưới gầm cầu (dCau > 2.0m) để không bao giờ z-fighting với mặt nhựa Cầu Vượt Biển!
+        for (let ci = 0; ci < dsCauDatV115.length; ci++) {
+          const cDat = dsCauDatV115[ci];
+          const chieuRaDat = (cDat.huong === "bac" || cDat.z < 0) ? -1 : 1;
+          const dCauDat = (z - cDat.z) * chieuRaDat;
+          if (dCauDat > 1.5) {
+            yH = Math.min(yH, -2.75 * _smoothstep(1.5, 9.5, dCauDat));
+          }
+        }
         pos.setY(i, yH);
         const n1 = fbmNoise2D(x * 0.08, z * 0.08, seedM + 5.1) * 0.5 + 0.5;
         const n2 = fbmNoise2D(x * 0.22, z * 0.22, seedM + 19.3) * 0.5 + 0.5;
@@ -12974,33 +13397,57 @@
       const matDaoMay = cq.canhXa === "dinh_may" ? taoVatLieuLP(0xfef3c7, { transparent: true, opacity: 0.85 }) : null;
       const geoMiengNui = cq.canhXa === "nui_lua" ? new THREE.ConeGeometry(3.2, 2.2, 6) : null;
       const matMiengNui = cq.canhXa === "nui_lua" ? new THREE.MeshBasicMaterial({ color: 0xf97316 }) : null;
+      const dsCongXaV115 = bd.congDichChuyen || [];
+      const coCauBacXaV115 = dsCongXaV115.some(c => c.huong === "bac" || c.z < 0);
+      const coCauNamXaV115 = dsCongXaV115.some(c => c.huong === "nam" || c.z > 0);
+      const thuocHanhLangBienV115 = (px, pz) => (coCauBacXaV115 && pz < -48 && Math.abs(px) < 88) || (coCauNamXaV115 && pz > 48 && Math.abs(px) < 88);
       for (let i = 0; i < 16; i++) {
         const g = (i / 16) * Math.PI * 2, r1 = 88 + (i % 3) * 8, r2 = 116 + (i % 4) * 9;
+        const x1 = Math.cos(g) * r1, z1 = Math.sin(g) * r1;
+        const x2 = Math.cos(g + 0.2) * r2, z2 = Math.sin(g + 0.2) * r2;
+        const anLop1 = thuocHanhLangBienV115(x1, z1);
+        const anLop2 = thuocHanhLangBienV115(x2, z2);
         if (cq.canhXa === "thanh_co" && i % 2 === 0) {
-          const thap = new THREE.Mesh(geoThapXa, matThanhXa);
-          thap.scale.y = 13 + (i % 3) * 4;
-          thap.position.set(Math.cos(g) * r1, 6, Math.sin(g) * r1); thap.rotation.y = g; nhom.add(thap);
+          if (!anLop1) {
+            const thap = new THREE.Mesh(geoThapXa, matThanhXa);
+            thap.scale.y = 13 + (i % 3) * 4;
+            thap.position.set(x1, 6, z1); thap.rotation.y = g; nhom.add(thap);
+          }
         } else if (cq.canhXa === "dinh_may") {
-          const dao = new THREE.Mesh(geoDaoMay, matDaoMay);
-          const sDao = 6.5 + (i % 3) * 2;
-          dao.scale.set(sDao * 1.5, sDao * 0.55, sDao * 1.2); dao.position.set(Math.cos(g) * r1, 5 + (i % 4) * 3.5, Math.sin(g) * r1); nhom.add(dao);
+          if (!anLop1) {
+            const dao = new THREE.Mesh(geoDaoMay, matDaoMay);
+            const sDao = 6.5 + (i % 3) * 2;
+            dao.scale.set(sDao * 1.5, sDao * 0.55, sDao * 1.2); dao.position.set(x1, 5 + (i % 4) * 3.5, z1); nhom.add(dao);
+          }
         } else if (instRungXa) {
-          const rc = 5.2 + (i % 3) * 1.5, hc = 9 + (i % 3) * 3;
-          dXaV100.position.set(Math.cos(g) * r1, 4, Math.sin(g) * r1);
-          dXaV100.rotation.set(0, g, 0);
-          dXaV100.scale.set(rc, hc, rc);
+          if (anLop1) {
+            dXaV100.position.set(0, -100, 0);
+            dXaV100.rotation.set(0, 0, 0);
+            dXaV100.scale.set(0, 0, 0);
+          } else {
+            const rc = 5.2 + (i % 3) * 1.5, hc = 9 + (i % 3) * 3;
+            dXaV100.position.set(x1, 4, z1);
+            dXaV100.rotation.set(0, g, 0);
+            dXaV100.scale.set(rc, hc, rc);
+          }
           dXaV100.updateMatrix();
           instRungXa.setMatrixAt(i, dXaV100.matrix);
         }
         const hN = 16 + (i % 4) * 7, rN = 13 + (i % 3) * 4;
-        dXaV100.position.set(Math.cos(g + 0.2) * r2, hN * 0.42 - 1, Math.sin(g + 0.2) * r2);
-        dXaV100.rotation.set(0, g, 0);
-        dXaV100.scale.set(rN, hN, rN);
+        if (anLop2) {
+          dXaV100.position.set(0, -100, 0);
+          dXaV100.rotation.set(0, 0, 0);
+          dXaV100.scale.set(0, 0, 0);
+        } else {
+          dXaV100.position.set(x2, hN * 0.42 - 1, z2);
+          dXaV100.rotation.set(0, g, 0);
+          dXaV100.scale.set(rN, hN, rN);
+        }
         dXaV100.updateMatrix();
         instNuiXa.setMatrixAt(i, dXaV100.matrix);
-        if (geoMiengNui && i % 4 === 0) {
+        if (geoMiengNui && i % 4 === 0 && !anLop2) {
           const mieng = new THREE.Mesh(geoMiengNui, matMiengNui);
-          mieng.position.set(Math.cos(g + 0.2) * r2, hN * 0.86 - 1, Math.sin(g + 0.2) * r2); nhom.add(mieng);
+          mieng.position.set(x2, hN * 0.86 - 1, z2); nhom.add(mieng);
         }
       }
       instNuiXa.instanceMatrix.needsUpdate = true; nhom.add(instNuiXa);
@@ -13084,25 +13531,34 @@
         bienMesh.receiveShadow = true;
         gC.add(bienMesh);
 
-        const songMeshes = [];
-        const songGeo = new THREE.PlaneGeometry(176, 0.92);
-        const songMat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.56, side: THREE.DoubleSide });
-        for (let s = 0; s < 14; s++) {
-          const song = new THREE.Mesh(songGeo, songMat);
-          song.rotation.x = -Math.PI / 2;
-          song.position.set(0, -2.14, chieuRa * (12 + s * 10.8));
-          song.userData = { zGoc: song.position.z, pha: s * 0.95 };
-          gC.add(song);
-          songMeshes.push(song);
+        // V116: Gom 14 dải sóng trắng vào 1 InstancedMesh duy nhất (-13 Draw Calls/cầu!)
+        const soSongBien = 14;
+        const dsDuLieuSongBien = [];
+        const instSongBien = new THREE.InstancedMesh(
+          new THREE.PlaneGeometry(176, 0.92),
+          new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.56, side: THREE.DoubleSide }),
+          soSongBien
+        );
+        for (let s = 0; s < soSongBien; s++) {
+          const zGocS = chieuRa * (12 + s * 10.8);
+          dsDuLieuSongBien.push({ zGoc: zGocS, pha: s * 0.95 });
+          dCau.position.set(0, -2.14, zGocS);
+          dCau.rotation.set(-Math.PI / 2, 0, 0);
+          dCau.scale.set(1, 1, 1);
+          dCau.updateMatrix();
+          instSongBien.setMatrixAt(s, dCau.matrix);
         }
+        instSongBien.instanceMatrix.needsUpdate = true;
+        gC.add(instSongBien);
 
-        // 2) Các hòn đảo nhỏ nhiệt đới & phao tín hiệu hai bên biển tạo chiều sâu tốc độ (InstancedMesh: chỉ 3 Draw Calls!)
+        // 2) Các hòn đảo đá & đảo xanh nhiệt đới hai bên biển tạo chiều sâu tốc độ (InstancedMesh: siêu nhẹ!)
         const toaDoDaoBien = [
-          [-44, 34, 6.2], [48, 42, 7.5], [-56, 74, 8.2],
-          [52, 82, 6.8], [-38, 108, 7.0], [42, 114, 7.8]
+          [-44, 32, 6.2], [48, 40, 7.5], [-54, 70, 8.2],
+          [50, 78, 6.8], [-38, 102, 7.0], [42, 106, 7.8]
         ];
         const instDaoCat = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.0, 1.45, 1.4, 8), taoVatLieuLP(0xfde68a), toaDoDaoBien.length);
         const instDaoCo = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1.0, 0), taoVatLieuLP(0x16a34a), toaDoDaoBien.length);
+        const instDaoDa = new THREE.InstancedMesh(new THREE.ConeGeometry(1.0, 2.3, 6), taoVatLieuLP(0x475569), toaDoDaoBien.length);
         toaDoDaoBien.forEach(function (d, idx) {
           dCau.position.set(d[0], -1.85, chieuRa * d[1]);
           dCau.rotation.set(0, idx * 0.9, 0);
@@ -13113,10 +13569,57 @@
           dCau.scale.set(d[2] * 0.72, d[2] * 0.52, d[2] * 0.65);
           dCau.updateMatrix();
           instDaoCo.setMatrixAt(idx, dCau.matrix);
+          dCau.position.set(d[0] + (idx % 2 === 0 ? 4.2 : -4.2), -0.65, chieuRa * (d[1] + 5));
+          dCau.scale.set(d[2] * 0.48, d[2] * 0.78, d[2] * 0.44);
+          dCau.updateMatrix();
+          instDaoDa.setMatrixAt(idx, dCau.matrix);
         });
         instDaoCat.instanceMatrix.needsUpdate = true;
         instDaoCo.instanceMatrix.needsUpdate = true;
-        gC.add(instDaoCat, instDaoCo);
+        instDaoDa.instanceMatrix.needsUpdate = true;
+        gC.add(instDaoCat, instDaoCo, instDaoDa);
+
+        // Vệt phản chiếu ánh nắng ban ngày / ánh trăng & đèn cầu lung linh trên mặt biển (siêu nhẹ, tự đổi màu theo ngày/đêm!)
+        const daiPhanChieuBien = new THREE.Mesh(
+          new THREE.PlaneGeometry(16, chieuDaiCau + 18),
+          new THREE.MeshBasicMaterial({ color: 0xfef9c3, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        daiPhanChieuBien.rotation.x = -Math.PI / 2;
+        daiPhanChieuBien.position.set(0, -2.18, chieuRa * (chieuDaiCau * 0.52));
+        gC.add(daiPhanChieuBien);
+
+        // Thuyền buồm / tàu đánh cá lướt nhẹ từ xa hai bên mặt biển
+        const dsThuyenBien = [];
+        const matThanThuyen = taoVatLieuLP(0x92400e);
+        const matBuom = taoVatLieuLP(0xf8fafc, { emissive: 0x38bdf8, emissiveIntensity: 0.12 });
+        const matCabin = taoVatLieuLP(0xef4444);
+        const cauHinhThuyen = q === "thap"
+          ? [[-28, 48, 0.9, 1], [30, 84, 0.85, -1]]
+          : [[-26, 36, 1.0, 1], [32, 62, 0.95, -1], [-34, 88, 0.85, 1], [28, 98, 1.05, -1]];
+        cauHinhThuyen.forEach(function (tb, idxT) {
+          const thG = new THREE.Group();
+          const than = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 5.2), matThanThuyen);
+          than.position.y = 0.2;
+          const mui = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.8, 4), matThanThuyen);
+          mui.rotation.x = Math.PI / 2;
+          mui.rotation.y = Math.PI / 4;
+          mui.position.set(0, 0.28, 3.2);
+          const cotBuom = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 5), taoVatLieuLP(0x78350f));
+          cotBuom.position.set(0, 2.4, 0.2);
+          const buom = new THREE.Mesh(new THREE.ConeGeometry(1.8, 3.6, 3), matBuom);
+          buom.position.set(0.1, 2.7, 0.4);
+          buom.rotation.y = Math.PI / 6;
+          const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.9, 1.4), matCabin);
+          cabin.position.set(0, 0.95, -1.1);
+          thG.add(than, mui, cotBuom, buom, cabin);
+          gopMeshTinhToanBanDoV116(thG, null, { minCount: 2, skipGlobal: true });
+          thG.scale.setScalar(tb[2]);
+          thG.position.set(tb[0], -2.02, chieuRa * tb[1]);
+          thG.rotation.y = tb[3] > 0 ? 0.35 : -Math.PI + 0.35;
+          thG.userData = { xGoc: tb[0], zGoc: chieuRa * tb[1], huong: tb[3], pha: idxT * 1.7 + 0.4 };
+          gC.add(thG);
+          dsThuyenBien.push(thG);
+        });
 
         // Phao đèn hàng hải nhấp nháy ở 2 bên cầu giữa biển
         [-19, 19].forEach(function (xPhao, idxP) {
@@ -13176,17 +13679,23 @@
         matCau.castShadow = true;
         gC.add(matCau);
 
-        // Lề bê tông nổi & vạch kẻ trắng liên tục 2 bên mép đường cao tốc
-        const matLe = taoVatLieuLP(0x94a3b8);
-        const matVachTrang = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-        [-rongCau * 0.5 + 0.35, rongCau * 0.5 - 0.35].forEach(function (xLe) {
-          const le = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.32, chieuDaiCau), matLe);
-          le.position.set(xLe, 0.44, chieuRa * (chieuDaiCau * 0.5 - 3));
-          gC.add(le);
-          const vachBien = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, chieuDaiCau - 4), matVachTrang);
-          vachBien.position.set(xLe > 0 ? xLe - 0.55 : xLe + 0.55, 0.435, chieuRa * (chieuDaiCau * 0.5 - 3));
-          gC.add(vachBien);
+        // Lề bê tông nổi & vạch kẻ trắng liên tục 2 bên mép đường cao tốc (V116 InstancedMesh)
+        const zGiuaCau = chieuRa * (chieuDaiCau * 0.5 - 3);
+        const instLeCau = new THREE.InstancedMesh(new THREE.BoxGeometry(0.7, 0.32, chieuDaiCau), taoVatLieuLP(0x94a3b8), 2);
+        const instVachBien = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.03, chieuDaiCau - 4), new THREE.MeshBasicMaterial({ color: 0xf8fafc }), 2);
+        [-rongCau * 0.5 + 0.35, rongCau * 0.5 - 0.35].forEach(function (xLe, idxLe) {
+          dCau.position.set(xLe, 0.44, zGiuaCau);
+          dCau.rotation.set(0, 0, 0);
+          dCau.scale.set(1, 1, 1);
+          dCau.updateMatrix();
+          instLeCau.setMatrixAt(idxLe, dCau.matrix);
+          dCau.position.set(xLe > 0 ? xLe - 0.55 : xLe + 0.55, 0.435, zGiuaCau);
+          dCau.updateMatrix();
+          instVachBien.setMatrixAt(idxLe, dCau.matrix);
         });
+        instLeCau.instanceMatrix.needsUpdate = true;
+        instVachBien.instanceMatrix.needsUpdate = true;
+        gC.add(instLeCau, instVachBien);
 
         // Vạch kẻ đường vàng nét đứt giữa 2 làn (28 vạch InstancedMesh)
         const soVach = 28;
@@ -13201,27 +13710,40 @@
         instVach.instanceMatrix.needsUpdate = true;
         gC.add(instVach);
 
-        // Lan can bảo vệ sọc đỏ-trắng + Trụ bê tông cắm xuống biển + Cột đèn đường cao tốc (tự sáng ban đêm!)
+        // Lan can bảo vệ sọc đỏ-trắng + Trụ bê tông cắm xuống biển + Bọt sóng trắng vỗ quanh chân trụ + Cột đèn đường cao tốc (tự sáng ban đêm!)
         const soKhoang = 15;
         const instCotLanCan = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 1.35, 0.28), taoVatLieuLP(0xffffff), soKhoang * 2);
         const instTruBien = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.68, 0.92, 4.8, 8), taoVatLieuLP(0x64748b), (soKhoang - 1) * 2);
+        const instBotSongTru = new THREE.InstancedMesh(
+          new THREE.RingGeometry(0.88, 1.85, 14),
+          new THREE.MeshBasicMaterial({ color: 0xf0f9ff, transparent: true, opacity: 0.68, side: THREE.DoubleSide }),
+          (soKhoang - 1) * 2
+        );
+        const dsToaDoBotTru = [];
         const soCotDenMoiBen = 10;
         const instCotDen = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.14, 4.8, 6), taoVatLieuLP(0x475569), soCotDenMoiBen * 2);
         const instTayDen = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 0.12, 0.12), taoVatLieuLP(0x475569), soCotDenMoiBen * 2);
         const cDoV111 = new THREE.Color(0xef4444), cTrV111 = new THREE.Color(0xf8fafc);
-        const matBongDenCau = new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.45 });
-        const geoBongDenCau = new THREE.SphereGeometry(0.26, 7, 7);
-        let iCotC = 0, iTruB = 0, iDenC = 0;
-        const matThanhNgang = taoVatLieuLP(0xf8fafc);
+        const instBongDenCau = new THREE.InstancedMesh(
+          new THREE.SphereGeometry(0.26, 7, 7),
+          new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.45 }),
+          soCotDenMoiBen * 2
+        );
+        const instThanhLanCan = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, chieuDaiCau), taoVatLieuLP(0xf8fafc), 4);
+        let iCotC = 0, iTruB = 0, iDenC = 0, iLanC = 0;
         [-rongCau * 0.5 + 0.18, rongCau * 0.5 - 0.18].forEach(function (xCan) {
-          const thanhNgangTren = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, chieuDaiCau), matThanhNgang);
-          thanhNgangTren.position.set(xCan, 1.32, chieuRa * (chieuDaiCau * 0.5 - 3));
-          const thanhNgangDuoi = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.18, chieuDaiCau), matThanhNgang);
-          thanhNgangDuoi.position.set(xCan, 0.85, chieuRa * (chieuDaiCau * 0.5 - 3));
-          gC.add(thanhNgangTren, thanhNgangDuoi);
+          dCau.position.set(xCan, 1.32, zGiuaCau);
+          dCau.rotation.set(0, 0, 0);
+          dCau.scale.set(0.24, 0.24, 1);
+          dCau.updateMatrix();
+          instThanhLanCan.setMatrixAt(iLanC++, dCau.matrix);
+          dCau.position.set(xCan, 0.85, zGiuaCau);
+          dCau.scale.set(0.20, 0.18, 1);
+          dCau.updateMatrix();
+          instThanhLanCan.setMatrixAt(iLanC++, dCau.matrix);
 
           for (let k = 0; k < soKhoang; k++) {
-            const zTru = chieuRa * (k * 8.6);
+            const zTru = chieuRa * (k * 8.1);
             dCau.position.set(xCan, 0.86, zTru);
             dCau.rotation.set(0, 0, 0);
             dCau.scale.set(1, 1, 1);
@@ -13231,14 +13753,24 @@
             iCotC++;
 
             if (k >= 1) {
-              dCau.position.set(xCan * 0.80, -2.05, zTru);
+              const xTru = xCan * 0.80;
+              dCau.position.set(xTru, -2.05, zTru);
+              dCau.rotation.set(0, 0, 0);
+              dCau.scale.set(1, 1, 1);
               dCau.updateMatrix();
-              instTruBien.setMatrixAt(iTruB++, dCau.matrix);
+              instTruBien.setMatrixAt(iTruB, dCau.matrix);
+              dCau.position.set(xTru, -2.12, zTru);
+              dCau.rotation.set(-Math.PI / 2, 0, 0);
+              dCau.scale.set(1, 1, 1);
+              dCau.updateMatrix();
+              instBotSongTru.setMatrixAt(iTruB, dCau.matrix);
+              dsToaDoBotTru.push({ x: xTru, z: zTru, pha: iTruB * 0.7 });
+              iTruB++;
             }
           }
-          // Cột đèn đường dọc 2 bên cầu vượt biển
+          // Cột đèn đường dọc 2 bên cầu vượt biển (V116: toàn bộ 20 bóng đèn gom vào 1 InstancedMesh!)
           for (let dl = 0; dl < soCotDenMoiBen; dl++) {
-            const zDen = chieuRa * (10 + dl * 11.2);
+            const zDen = chieuRa * (9 + dl * 10.6);
             dCau.position.set(xCan, 2.75, zDen);
             dCau.rotation.set(0, 0, 0);
             dCau.scale.set(1, 1, 1);
@@ -13249,63 +13781,76 @@
             dCau.position.set(xCan + huongVao, 5.1, zDen);
             dCau.updateMatrix();
             instTayDen.setMatrixAt(iDenC, dCau.matrix);
-            iDenC++;
 
-            const bongDen = new THREE.Mesh(geoBongDenCau, matBongDenCau);
-            bongDen.position.set(xCan + huongVao * 1.85, 4.92, zDen);
-            gC.add(bongDen);
-            TG3D.denDemMeshes.push(bongDen);
+            dCau.position.set(xCan + huongVao * 1.85, 4.92, zDen);
+            dCau.updateMatrix();
+            instBongDenCau.setMatrixAt(iDenC, dCau.matrix);
+            iDenC++;
           }
         });
         instCotLanCan.instanceMatrix.needsUpdate = true;
         if (instCotLanCan.instanceColor) instCotLanCan.instanceColor.needsUpdate = true;
         instTruBien.instanceMatrix.needsUpdate = true;
+        instBotSongTru.instanceMatrix.needsUpdate = true;
         instCotDen.instanceMatrix.needsUpdate = true;
         instTayDen.instanceMatrix.needsUpdate = true;
-        gC.add(instCotLanCan, instTruBien, instCotDen, instTayDen);
+        instBongDenCau.instanceMatrix.needsUpdate = true;
+        instThanhLanCan.instanceMatrix.needsUpdate = true;
+        TG3D.denDemMeshes.push(instBongDenCau);
+        gC.add(instCotLanCan, instTruBien, instBotSongTru, instCotDen, instTayDen, instBongDenCau, instThanhLanCan);
 
-        // 4) Hai tháp cầu dây văng hoành tráng (tại 40m và 88m trên mặt biển) tạo điểm nhấn biểu tượng
-        const matThapCau = taoVatLieuLP(0xdc2626);
-        const matDayVang = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
-        const geoDayVang = new THREE.CylinderGeometry(0.055, 0.055, 1, 5);
+        // 4) Hai tháp cầu dây văng hoành tráng (tại 40m và 88m) — V116: Gom 68 mesh thành 4 InstancedMesh (-64 Draw Calls/cầu!)
+        const capOffsets = [-16, -10, -5, 5, 10, 16];
+        const instThapCauDo = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), taoVatLieuLP(0xdc2626), 8);
+        const instBeThapCau = new THREE.InstancedMesh(new THREE.BoxGeometry(1.4, 4.2, 1.4), taoVatLieuLP(0x64748b), 4);
+        const instDenDinhThap = new THREE.InstancedMesh(
+          new THREE.SphereGeometry(0.32, 8, 8),
+          new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xef4444, emissiveIntensity: 1.0 }),
+          4
+        );
+        const instDayVangCau = new THREE.InstancedMesh(
+          new THREE.CylinderGeometry(0.055, 0.055, 1, 5),
+          new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }),
+          2 * 2 * capOffsets.length
+        );
+        let iThapDo = 0, iBeThap = 0, iDenDinh = 0, iDayVang = 0;
         [40, 88].forEach(function (distThap) {
           const zThap = chieuRa * distThap;
-          const thapG = new THREE.Group();
-          const trL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 15.2, 0.85), matThapCau); trL.position.set(-5.3, 7.6, 0);
-          const trR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 15.2, 0.85), matThapCau); trR.position.set(5.3, 7.6, 0);
-          const xa1 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.72, 0.72), matThapCau); xa1.position.set(0, 11.4, 0);
-          const xa2 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.62, 0.62), matThapCau); xa2.position.set(0, 14.5, 0);
-          const beL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.4), taoVatLieuLP(0x64748b)); beL.position.set(-5.3, -1.7, 0);
-          const beR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 4.2, 1.4), taoVatLieuLP(0x64748b)); beR.position.set(5.3, -1.7, 0);
-          thapG.add(trL, trR, xa1, xa2, beL, beR);
-
-          // Đèn hàng không nhấp nháy trên đỉnh tháp cầu
-          [-5.3, 5.3].forEach(function (xD, iD) {
-            const denDinh = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), new THREE.MeshLambertMaterial({ color: 0xfef08a, emissive: 0xef4444, emissiveIntensity: 1.0 }));
-            denDinh.position.set(xD, 15.45, 0);
-            denDinh.userData = { pha: distThap * 0.1 + iD * 1.5 };
-            TG3D.dsDenNhay.push(denDinh);
-            thapG.add(denDinh);
-          });
-
-          // Các dây cáp văng chéo từ đỉnh tháp xuống 2 bên thành cầu (nhẹ & cực đẹp!)
-          const capOffsets = [-16, -10, -5, 5, 10, 16];
+          dCau.rotation.set(0, 0, 0);
+          // 2 trụ đỏ đứng + 2 xà ngang đỏ
+          dCau.position.set(-5.3, 7.6, zThap); dCau.scale.set(0.85, 15.2, 0.85); dCau.updateMatrix(); instThapCauDo.setMatrixAt(iThapDo++, dCau.matrix);
+          dCau.position.set(5.3, 7.6, zThap);  dCau.scale.set(0.85, 15.2, 0.85); dCau.updateMatrix(); instThapCauDo.setMatrixAt(iThapDo++, dCau.matrix);
+          dCau.position.set(0, 11.4, zThap);   dCau.scale.set(11.4, 0.72, 0.72); dCau.updateMatrix(); instThapCauDo.setMatrixAt(iThapDo++, dCau.matrix);
+          dCau.position.set(0, 14.5, zThap);   dCau.scale.set(11.4, 0.62, 0.62); dCau.updateMatrix(); instThapCauDo.setMatrixAt(iThapDo++, dCau.matrix);
+          // 2 bệ bê tông chân tháp
+          dCau.scale.set(1, 1, 1);
+          dCau.position.set(-5.3, -1.7, zThap); dCau.updateMatrix(); instBeThapCau.setMatrixAt(iBeThap++, dCau.matrix);
+          dCau.position.set(5.3, -1.7, zThap);  dCau.updateMatrix(); instBeThapCau.setMatrixAt(iBeThap++, dCau.matrix);
+          // 2 đèn hàng không đỉnh tháp
+          dCau.position.set(-5.3, 15.45, zThap); dCau.updateMatrix(); instDenDinhThap.setMatrixAt(iDenDinh++, dCau.matrix);
+          dCau.position.set(5.3, 15.45, zThap);  dCau.updateMatrix(); instDenDinhThap.setMatrixAt(iDenDinh++, dCau.matrix);
+          // 24 dây cáp văng chéo
           [-5.1, 5.1].forEach(function (xSide) {
             capOffsets.forEach(function (dzCap) {
               const topY = 13.6 - Math.abs(dzCap) * 0.16;
               const botY = 1.1;
               const dy = topY - botY;
               const len = Math.hypot(dy, dzCap);
-              const cap = new THREE.Mesh(geoDayVang, matDayVang);
-              cap.scale.set(1, len, 1);
-              cap.position.set(xSide, (topY + botY) * 0.5, dzCap * 0.5);
-              cap.rotation.x = Math.atan2(dzCap, dy);
-              thapG.add(cap);
+              dCau.position.set(xSide, (topY + botY) * 0.5, zThap + dzCap * 0.5);
+              dCau.rotation.set(Math.atan2(dzCap, dy), 0, 0);
+              dCau.scale.set(1, len, 1);
+              dCau.updateMatrix();
+              instDayVangCau.setMatrixAt(iDayVang++, dCau.matrix);
             });
           });
-          thapG.position.set(0, 0, zThap);
-          gC.add(thapG);
         });
+        instThapCauDo.instanceMatrix.needsUpdate = true;
+        instBeThapCau.instanceMatrix.needsUpdate = true;
+        instDenDinhThap.instanceMatrix.needsUpdate = true;
+        instDayVangCau.instanceMatrix.needsUpdate = true;
+        instDenDinhThap.userData = { pha: 1.1 };
+        TG3D.dsDenNhay.push(instDenDinhThap);
+        gC.add(instThapCauDo, instBeThapCau, instDenDinhThap, instDayVangCau);
 
         // 5) Khung Cổng Chào & Biển Thông Báo Lớn 3D ở đầu đường vượt biển (0m)
         const cotTrai = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.40, 7.2, 10), taoVatLieuLP(0x475569));
@@ -13340,19 +13885,27 @@
           gC.add(denC);
         });
 
-        // Thanh rào chắn sọc đỏ-trắng ở đầu cầu (hạ xuống nếu chưa hạ Boss, nâng thẳng lên nếu đã mở)
+        // Thanh rào chắn & Màn năng lượng đầu cầu (tự động mở khi ĐÃ HẠ BOSS + ĐANG LÁI XE Ô TÔ!)
+        const dangLaiXeInit = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+        const moHoanToanInit = daMo && dangLaiXeInit;
         const thanhChan = new THREE.Mesh(
           new THREE.BoxGeometry(9.6, 0.28, 0.24),
-          taoVatLieuLP(daMo ? 0x22c55e : 0xef4444, { emissive: daMo ? 0x16a34a : 0xdc2626, emissiveIntensity: 0.45 })
+          taoVatLieuLP(moHoanToanInit ? 0x22c55e : 0xef4444, { emissive: moHoanToanInit ? 0x16a34a : 0xdc2626, emissiveIntensity: 0.55 })
         );
-        if (daMo) {
-          thanhChan.position.set(-5.0, 4.6, chieuRa * 3.0);
+        const raoNangLuong = new THREE.Mesh(
+          new THREE.PlaneGeometry(9.6, 3.6),
+          new THREE.MeshBasicMaterial({ color: daMo ? 0xf59e0b : 0xef4444, transparent: true, opacity: moHoanToanInit ? 0 : 0.34, side: THREE.DoubleSide })
+        );
+        raoNangLuong.position.set(0, 2.25, chieuRa * 1.95);
+        raoNangLuong.visible = !moHoanToanInit;
+        if (moHoanToanInit) {
+          thanhChan.position.set(-5.0, 4.6, chieuRa * 2.0);
           thanhChan.rotation.z = Math.PI / 2.15;
         } else {
-          thanhChan.position.set(0, 1.45, chieuRa * 3.0);
+          thanhChan.position.set(0, 1.45, chieuRa * 2.0);
         }
 
-        // 6) Cổng Chào Đích Đến phát sáng ở cuối cầu vượt biển (116m)
+        // 6) Cổng Chào Đích Đến phát sáng ở cuối cầu vượt biển (108m)
         const zCongDich = chieuRa * (CAU_BIEN_DICH_V111 + 2);
         const congDichG = new THREE.Group();
         const cdL = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 8.0, 10), taoVatLieuLP(0x0ea5e9)); cdL.position.set(-5.3, 4.0, 0);
@@ -13372,12 +13925,20 @@
 
         const vongTTc = taoVongTuongTac3D(3.4, 4.0, mauTrangThai, 0);
         vongTTc.position.y = 0.46;
-        gC.add(cotTrai, cotPhai, xaNgang, bienLon, thanhChan, congDichG, vongTTc);
+        gC.add(cotTrai, cotPhai, xaNgang, bienLon, thanhChan, raoNangLuong, congDichG, vongTTc);
         gC.position.set(c.x, 0, c.z);
         gC.userData = {
+          cau: c,
           daMo: daMo,
+          thanhChan: thanhChan,
+          raoNangLuong: raoNangLuong,
           bienMesh: bienMesh,
-          songMeshes: songMeshes,
+          daiPhanChieuBien: daiPhanChieuBien,
+          instSongBien: instSongBien,
+          dsDuLieuSongBien: dsDuLieuSongBien,
+          dsThuyenBien: dsThuyenBien,
+          instBotSongTru: instBotSongTru,
+          dsToaDoBotTru: dsToaDoBotTru,
           dsHaiAu: dsHaiAu,
           vong: vongCongDich,
           chieuRa: chieuRa
@@ -13397,9 +13958,7 @@
         }
       }
       for (let z = coCauBacV111 ? -54 : -72; z <= (coCauNamV111 ? 54 : 72); z += 5.6) viTriCay.push([-65, z], [65, z]);
-      const geoThan = cq.cay === "xuong_rong" ? new THREE.CylinderGeometry(0.45, 0.52, 3.1, 7) : cq.cay === "da" ? new THREE.DodecahedronGeometry(1.15, 0) : new THREE.CylinderGeometry(0.28, 0.48, 2.4, 6);
-      const geoTan = cq.cay === "tron" ? new THREE.IcosahedronGeometry(2.05, 1) : cq.cay === "thong" || cq.cay === "tuyet" ? new THREE.ConeGeometry(1.95, 4.4, 6) : cq.cay === "xuong_rong" ? new THREE.CylinderGeometry(0.26, 0.3, 1.35, 6) : cq.cay === "kho" ? new THREE.OctahedronGeometry(1.35, 0) : new THREE.ConeGeometry(1.35, 3.6, 5);
-      // Cây 3 tầng tán đám mây 3 tông xanh hài hòa (#4F9A3F, #2F7A3A, #78B84A), cao vừa 1.8–3x nhân vật + vòng AO chân cây
+      // Cây 3 tầng tán đám mây 3 tông xanh hài hòa (#4F9A3F, #2F7A3A, #78B84A), cao vừa 1.8–3x nhân vật + vòng AO InstancedMesh (-34 Draw Calls!)
       const geoThanNew = cq.cay === "xuong_rong" ? new THREE.CylinderGeometry(0.38, 0.44, 2.6, 7) : new THREE.CylinderGeometry(0.22, 0.42, 2.35, 7);
       // V69: Tán tròn chồng tầng mềm mại, xốp dày kiểu Hello Neighbor (xanh lá mạ & xanh rêu đan xen)
       const geoTan1 = cq.cay === "thong" || cq.cay === "tuyet" ? new THREE.ConeGeometry(1.55, 2.5, 7) : new THREE.IcosahedronGeometry(1.48, 1);
@@ -13409,17 +13968,29 @@
       const mTan1 = new THREE.InstancedMesh(geoTan1, taoVatLieuToon(cT1), viTriCay.length);
       const mTan2 = new THREE.InstancedMesh(geoTan2, taoVatLieuToon(cT2), viTriCay.length);
       const mTan3 = new THREE.InstancedMesh(geoTan2, taoVatLieuToon(cT3), viTriCay.length);
+      const soAoCay = Math.ceil(viTriCay.length / 3);
+      const instAoCay = new THREE.InstancedMesh(
+        new THREE.PlaneGeometry(2.9, 2.9),
+        new THREE.MeshBasicMaterial({ map: layTextureBongMem(), transparent: true, opacity: 0.42, depthWrite: false }),
+        soAoCay
+      );
+      let idxAoCay = 0;
       mThan.castShadow = batBong; mTan1.castShadow = batBong; mTan2.castShadow = batBong;
       viTriCay.forEach(function (p, i) {
         TG3D.vatCanChanTamNhin.push({ x: p[0], z: p[1], r: 1.25 });
         const ty = 0.72 + (i % 5) * 0.09, y = layDoCaoDiaHinh(p[0], p[1]);
         dummy.position.set(p[0], y + 0.95 * ty, p[1]); dummy.scale.set(ty, ty, ty); dummy.rotation.set(0, i * 0.7, 0); dummy.updateMatrix(); mThan.setMatrixAt(i, dummy.matrix);
         dummy.position.set(p[0], y + 2.35 * ty, p[1]); dummy.scale.set(ty, ty * 0.92, ty); dummy.rotation.set(0, i * 1.1, 0); dummy.updateMatrix(); mTan1.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(p[0] + Math.cos(i) * 0.55 * ty, y + 2.95 * ty, p[1] + Math.sin(i) * 0.45 * ty); dummy.scale.set(ty, ty, ty); dummy.updateMatrix(); mTan2.setMatrixAt(i, dummy.matrix);
-        dummy.position.set(p[0] - Math.cos(i) * 0.52 * ty, y + 2.15 * ty, p[1] - Math.sin(i) * 0.42 * ty); dummy.scale.set(ty * 0.9, ty * 0.85, ty * 0.9); dummy.updateMatrix(); mTan3.setMatrixAt(i, dummy.matrix);
-        if (i % 3 === 0) { const ao = taoVongAoDat(1.45 * ty); ao.position.set(p[0], y + 0.05, p[1]); nhom.add(ao); }
+        dummy.position.set(p[0] + Math.cos(i) * 0.55 * ty, y + 2.95 * ty, p[1] + Math.sin(i) * 0.45 * ty); dummy.scale.set(ty, ty, ty); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); mTan2.setMatrixAt(i, dummy.matrix);
+        dummy.position.set(p[0] - Math.cos(i) * 0.52 * ty, y + 2.15 * ty, p[1] - Math.sin(i) * 0.42 * ty); dummy.scale.set(ty * 0.9, ty * 0.85, ty * 0.9); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); mTan3.setMatrixAt(i, dummy.matrix);
+        if (i % 3 === 0 && idxAoCay < soAoCay) {
+          dummy.position.set(p[0], y + 0.05, p[1]); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.scale.set(ty, ty, 1); dummy.updateMatrix();
+          instAoCay.setMatrixAt(idxAoCay++, dummy.matrix);
+        }
       });
-      nhom.add(mThan, mTan1, mTan2, mTan3);
+      instAoCay.count = idxAoCay;
+      instAoCay.instanceMatrix.needsUpdate = true;
+      nhom.add(mThan, mTan1, mTan2, mTan3, instAoCay);
       // Máy tính PC màu xanh cạnh Trạm Hồi Phục (mở Kho PC)
       const pcG = new THREE.Group(), pcX = bd.tramHoiSuc.x - 2.6, pcZ = bd.tramHoiSuc.z + 2.1, pcY = layDoCaoDiaHinh(pcX, pcZ);
       const pcThan = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.55, 0.72), taoVatLieuToon(0x2563eb)); pcThan.position.y = 0.78; pcThan.castShadow = true;
@@ -13687,13 +14258,24 @@
         const matDoiXa = taoVatLieuToon(bd.id === "nui_lua_ruc" ? 0xb45309 : (bd.id === "rung_suong" ? 0x1e3a5f : 0x4ade80));
         const instDoiXa = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), matDoiXa, 10);
         const dDoiV100 = TG3D.dummyObj || new THREE.Object3D();
+        const dsCongDoiV115 = bd.congDichChuyen || [];
+        const coCauBacDoi = dsCongDoiV115.some(c => c.huong === "bac" || c.z < 0);
+        const coCauNamDoi = dsCongDoiV115.some(c => c.huong === "nam" || c.z > 0);
         for (let di = 0; di < 10; di++) {
           const ang = (di / 10) * Math.PI * 2;
           const dist = 104 + (di % 3) * 12;
           const rad = 14 + (di % 3) * 4;
-          dDoiV100.position.set(Math.cos(ang) * dist, -2.5, Math.sin(ang) * dist);
-          dDoiV100.rotation.set(0, 0, 0);
-          dDoiV100.scale.set(rad * 1.6, rad * 0.42, rad * 1.2);
+          const dxD = Math.cos(ang) * dist, dzD = Math.sin(ang) * dist;
+          const chanTamNhinBien = (coCauBacDoi && dzD < -38 && Math.abs(dxD) < 108) || (coCauNamDoi && dzD > 38 && Math.abs(dxD) < 108);
+          if (chanTamNhinBien) {
+            dDoiV100.position.set(0, -100, 0);
+            dDoiV100.rotation.set(0, 0, 0);
+            dDoiV100.scale.set(0, 0, 0);
+          } else {
+            dDoiV100.position.set(dxD, -2.5, dzD);
+            dDoiV100.rotation.set(0, 0, 0);
+            dDoiV100.scale.set(rad * 1.6, rad * 0.42, rad * 1.2);
+          }
           dDoiV100.updateMatrix();
           instDoiXa.setMatrixAt(di, dDoiV100.matrix);
         }
@@ -13819,6 +14401,7 @@
             const vongGoiY = new THREE.Mesh(geoVongGoiYV100, matVongGoiYV100);
             vongGoiY.rotation.x = -Math.PI / 2; vongGoiY.position.y = 0.08;
             gBui.add(cum1, cum2, cum3, vongGoiY);
+            gopMeshTinhToanBanDoV116(gBui, [vongGoiY], { minCount: 2, skipGlobal: true });
             gBui.position.set(bx, by, bz);
             nhom.add(gBui);
             TG3D.dsBuiTimKiem3D.push({
@@ -13857,6 +14440,7 @@
             const vongSong = new THREE.Mesh(geoVongSongV100, matVongSongV100);
             vongSong.rotation.x = -Math.PI / 2; vongSong.position.y = 0.28;
             gNuoc.add(sanHo, vongSong);
+            gopMeshTinhToanBanDoV116(gNuoc, [vongSong], { minCount: 2, skipGlobal: true });
             gNuoc.position.set(wx, wy - 0.24, wz);
             nhom.add(gNuoc);
             TG3D.dsBuiTimKiem3D.push({
@@ -13894,12 +14478,13 @@
             qua.position.set(qx, qy, qz);
             nhomQua.add(qua);
           });
+          gopMeshTinhToanBanDoV116(nhomQua, null, { minCount: 2, skipGlobal: true });
           nhomQua.visible = cayQuaMongDaChin(c.key);
           gCay.add(thanC, tanC, nhomQua);
           gCay.position.set(c.x, yCay, c.z);
           nhom.add(gCay);
           TG3D.vatCanTron.push({ x: c.x, z: c.z, r: 0.75 });
-          TG3D.cayQuaMong3D.push({ key: c.key, nhomQua: nhomQua, x: c.x, z: c.z });
+          TG3D.cayQuaMong3D.push({ key: c.key, nhomQua: nhomQua, mesh: gCay, x: c.x, z: c.z });
         });
       }
       // Bàn Chế Tạo / Lò Rèn nhỏ cạnh Cửa hàng vật phẩm
@@ -13967,6 +14552,7 @@
           const dauThan = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.1), new THREE.MeshBasicMaterial({ map: taoBienHieuTexture("!", "#dc2626", "#fef08a", "#ffffff") }));
           dauThan.position.set(0, 1.75, 0); dauThan.visible = false;
           g.add(taoBongMem3D(0.55), thanQ, tai1, tai2, mat1, mat2, dauHoi, dauThan);
+          gopMeshTinhToanBanDoV116(g, [dauHoi, dauThan], { minCount: 2, skipGlobal: true });
           g.position.set(pt.x, yDat, pt.z); g.rotation.y = pt.goc;
           nhom.add(g);
 
@@ -14278,6 +14864,8 @@
         pts.userData = { loai: bd.thoiTiet };
         nhom.add(pts); TG3D.hatThoiTiet = pts;
       }
+      // V116: Gom toàn bộ mesh tĩnh đặc trong bản đồ vào 1 Draw Call duy nhất (-600+ Draw Calls!)
+      gopMeshTinhToanBanDoV116(nhom);
       elTenBanDoHud.textContent = `Màn ${bd.soThuTu || 1}/6 • ${bd.ten}${TRANG_THAI.cheDoThuThach ? " [TT]" : ""}`;
       kiemTraHoiPhucVatPhamMatDat(); capNhatMauQuaiDiTheo(); capNhatAnhSangNgayDem(); capNhatHudNhiemVu(); batNhacNenBanDo(bd.id);
     }
@@ -14291,10 +14879,11 @@
     }
     function hoiPhucTatCaVatPhamMatDat() { TRANG_THAI.vatPhamDaNhatTheoMap[TRANG_THAI.banDoHienTai] = {}; kiemTraHoiPhucVatPhamMatDat(); }
 
-    // === V100: ZERO-GC TEMP OBJECTS DÙNG CHUNG NGOÀI VÒNG LẶP RENDER ===
+    // === V100 + V116: ZERO-GC TEMP OBJECTS DÙNG CHUNG NGOÀI VÒNG LẶP RENDER ===
     const _TEMP_V100 = {
       khoiTao: false,
       v1: null, v2: null, v3: null, mat4: null, box3: null,
+      frustum: null, projScreenMat: null, color: null,
       cDemT: null, cDemM: null, cDemB: null,
       cBMT: null, cBMM: null, cBMB: null,
       cHHT: null, cHHM: null, cHHB: null,
@@ -14303,6 +14892,8 @@
       cSunDem: null, cSunHH: null, cSunNgay: null,
       trungSet: new Set()
     };
+    const _CAR_FRAME_INFO_V116 = { dangDi: false, tocDo: 0, chenh: 0, huongNgang: 0, yNV: 0, laTopDown: false };
+    const _CAU_VONG_V116 = [0xef4444, 0xf59e0b, 0x22c55e, 0x38bdf8, 0xa855f7, 0xf472b6];
     function damBaoTempV100() {
       if (_TEMP_V100.khoiTao || typeof THREE === "undefined") return _TEMP_V100.khoiTao;
       _TEMP_V100.v1 = new THREE.Vector3();
@@ -14310,6 +14901,9 @@
       _TEMP_V100.v3 = new THREE.Vector3();
       _TEMP_V100.mat4 = new THREE.Matrix4();
       _TEMP_V100.box3 = new THREE.Box3();
+      _TEMP_V100.frustum = new THREE.Frustum();
+      _TEMP_V100.projScreenMat = new THREE.Matrix4();
+      _TEMP_V100.color = new THREE.Color();
       _TEMP_V100.cDemT = new THREE.Color("#020617"); _TEMP_V100.cDemM = new THREE.Color("#1e1b4b"); _TEMP_V100.cDemB = new THREE.Color("#334155");
       _TEMP_V100.cBMT = new THREE.Color("#1d4ed8"); _TEMP_V100.cBMM = new THREE.Color("#f472b6"); _TEMP_V100.cBMB = new THREE.Color("#fde68a");
       _TEMP_V100.cHHT = new THREE.Color("#312e81"); _TEMP_V100.cHHM = new THREE.Color("#ea580c"); _TEMP_V100.cHHB = new THREE.Color("#fde047");
@@ -14393,7 +14987,7 @@
           // 1) Lan can bảo vệ 2 bên cầu (tuyệt đối không rơi xuống biển!)
           if (Math.abs(x - c.x) > CAU_BIEN_NUA_RONG_V111) return true;
           // 2) Kiểm tra rào chắn đầu cầu (phải đang lái xe & đã hạ Boss nếu đi sang Map tiếp theo)
-          if (dCau >= 2.6) {
+          if (dCau >= 1.2) {
             const kqDk = kiemTraDieuKienLenCauBienV111(c, !(tuyChon && tuyChon.imLang));
             if (!kqDk.hopLe) return true;
           }
@@ -14576,12 +15170,53 @@
     async function chuyenSangBanDo3D(idBanDoMoi, viTriDen, tuyChon = null) {
       if (TRANG_THAI.dangChuyenCanh || !DU_LIEU_BAN_DO[idBanDoMoi]) return;
       const laCoopTam = Boolean(tuyChon && tuyChon.tamThoiCoop);
+      const tuCauBien = Boolean(tuyChon && tuyChon.tuCauBien);
       TRANG_THAI.dangChuyenCanh = true;
       chayHieuUngSuKien("qua_man"); phatAmThanh("len_cap");
       const elAS = document.getElementById("lop-chuyen-canh-anh-sang");
+      const bdMoi = DU_LIEU_BAN_DO[idBanDoMoi];
+
+      // V115: Chuyển giao siêu mượt 0.4s (fade transition) khi xe chạm cuối Cầu Vượt Biển, giữ nguyên xe & đà lăn bánh!
+      if (tuCauBien) {
+        const xeDangLaiTruoc = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+        const carIdTruoc = TRANG_THAI.xeHoi ? TRANG_THAI.xeHoi.activeCarId : null;
+        if (elAS && !dangGiamChuyenDong()) { elAS.classList.add("hien"); await cho(200); }
+        tamDungVongLap3D();
+        if (typeof donSachZombieBanDemV89 === "function") donSachZombieBanDemV89();
+        if (typeof donSachPoolHatXe3DV99 === "function") donSachPoolHatXe3DV99();
+        TRANG_THAI.banDoHienTai = idBanDoMoi;
+        TRANG_THAI.thoiTietDong = bdMoi.thoiTietMacDinh || null;
+        if (!laCoopTam && !TRANG_THAI.banDoDaMo.includes(idBanDoMoi)) TRANG_THAI.banDoDaMo.push(idBanDoMoi);
+        TRANG_THAI.viTri3D = viTriDen ? { ...viTriDen } : { ...bdMoi.diemXuatPhat };
+        if (xeDangLaiTruoc && TRANG_THAI.xeHoi && carIdTruoc) {
+          TRANG_THAI.xeHoi.activeCarId = carIdTruoc;
+          TRANG_THAI.xeHoi.dangLaiXe = true;
+        }
+        dungBanDo3D(idBanDoMoi);
+        if (typeof capNhatMoHinhXeDangLai3D === "function") capNhatMoHinhXeDangLai3D();
+        if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+        if (typeof capNhatHienThiThoiTiet === "function") capNhatHienThiThoiTiet();
+        if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+        // Đà lăn bánh mượt 0.55s tiến thẳng từ đầu cầu vào đất liền Map mới (giữ nguyên vận tốc lái!)
+        TG3D._bridgeExitGlideV115 = { conLai: 0.55, huongZ: (tuyChon.huongDiTiep || -1), tocDo: 13.5 };
+        if (xeDangLaiTruoc && carIdTruoc && typeof AudioEngine !== "undefined" && AudioEngine.startCarEngine) {
+          AudioEngine.startCarEngine(carIdTruoc);
+        }
+        if (!laCoopTam) { kiemTraThanhTuu(); StorageManager.save("chuyen_map"); }
+        if (elAS) elAS.classList.remove("hien");
+        await cho(200);
+        TRANG_THAI.dangChuyenCanh = false;
+        hienThongBaoNoi(`🏁 Đã cập bến ${bdMoi.ten}!`);
+        if (!laCoopTam && !TRANG_THAI.manDaTham.includes(idBanDoMoi)) {
+          TRANG_THAI.manDaTham.push(idBanDoMoi);
+          StorageManager.save("chuyen_map");
+        }
+        batVongLap3D();
+        return;
+      }
+
       if (elAS && !dangGiamChuyenDong()) { elAS.classList.add("hien"); await cho(260); }
       tamDungVongLap3D();
-      const bdMoi = DU_LIEU_BAN_DO[idBanDoMoi];
       elTenBanDoDangTai.textContent = "Đang tới " + bdMoi.ten + "...";
       elMeoChoiTai.textContent = MEO_CHOI[Math.floor(Math.random() * MEO_CHOI.length)];
       elThanhTienTrinhTai.style.width = "15%"; elManTaiBanDo.classList.remove("an");
@@ -14954,12 +15589,15 @@
           if (!TG3D.dsZombieDem || TG3D.dsZombieDem.length === 0) sinhZombieBanDemV89();
           const capNhaZ = (TRANG_THAI.nhaCuaToi && TRANG_THAI.nhaCuaToi.cap) || 1;
           const bkCamZ = capNhaZ >= 4 ? 16.5 : 12.5;
-          (TG3D.dsZombieDem || []).forEach(function (z) {
-            if (!z.mesh) return;
+          const dsZombNow = TG3D.dsZombieDem || [];
+          for (let zi = 0; zi < dsZombNow.length; zi++) {
+            const z = dsZombNow[zi];
+            if (!z || !z.mesh) continue;
             const dxP = TRANG_THAI.viTri3D.x - z.x, dzP = TRANG_THAI.viTri3D.z - z.z;
             const d2Z = dxP * dxP + dzP * dzP;
-            // V100 Spatial Culling <= 60m: tạm ngưng cập nhật AI/địa hình cho Zombie ngoài bán kính 60m
-            if (d2Z > 3600) return;
+            // V116 Spatial Culling <= 65m: tạm ngưng cập nhật AI/địa hình cho Zombie ngoài bán kính 65m
+            if (d2Z > 4225) { z.mesh.visible = false; continue; }
+            z.mesh.visible = true;
             const kcP = Math.sqrt(d2Z);
             if (kcP < 14 && kcP > 2.0) {
               z.goc = Math.atan2(dxP, dzP);
@@ -14977,7 +15615,7 @@
             }
             z.mesh.position.set(z.x, layDoCaoDiaHinh(z.x, z.z), z.z);
             z.mesh.rotation.y = z.goc;
-          });
+          }
         } else if (TG3D.dsZombieDem && TG3D.dsZombieDem.length > 0) {
           donSachZombieBanDemV89();
         }
@@ -15016,6 +15654,19 @@
       const trenCauTruocDi = kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z);
       const dangTrenCauBienV111 = Boolean(trenCauTruocDi && trenCauTruocDi.distTuDauCau >= 1.5);
       let _vxLaiXeV99 = 0, _vzLaiXeV99 = 0, _tocDoLaiXeV99 = 0, _chenhLaiXeV99 = 0;
+      // V115: Đà lăn bánh tự động ngắn (0.55s) ngay sau khi cập bến Map mới từ Cầu Vượt Biển nếu người chơi chưa đụng cần điều khiển
+      if (!dangDi && TG3D._bridgeExitGlideV115 && TG3D._bridgeExitGlideV115.conLai > 0) {
+        const gl = TG3D._bridgeExitGlideV115;
+        gl.conLai = Math.max(0, gl.conLai - dt);
+        const zGlide = TRANG_THAI.viTri3D.z + gl.huongZ * gl.tocDo * (gl.conLai / 0.55) * dt;
+        if (!kiemTraVaCham3D(TRANG_THAI.viTri3D.x, zGlide, { imLang: true })) {
+          TRANG_THAI.viTri3D.z = zGlide;
+          _tocDoLaiXeV99 = gl.tocDo * (gl.conLai / 0.55);
+        }
+        if (gl.conLai <= 0) TG3D._bridgeExitGlideV115 = null;
+      } else if (dangDi && TG3D._bridgeExitGlideV115) {
+        TG3D._bridgeExitGlideV115 = null;
+      }
       if (dangDi) {
         TG3D.thoiGianDungYen = 0;
         const cuongDo = Math.min(1, doDai), nx = ix / doDai, ny = iy / doDai; huongNgang = nx * cuongDo;
@@ -15219,35 +15870,118 @@
       TG3D.nghiengCamera += (-huongNgang * 0.03 - TG3D.nghiengCamera) * Math.min(1, dt * 5);
       TG3D.camera.rotation.z += TG3D.nghiengCamera;
       if (typeof capNhatVatLyVaHieuUngXe3DV99 === "function") {
-        capNhatVatLyVaHieuUngXe3DV99(dt, {
-          dangDi: dangDi,
-          tocDo: _tocDoLaiXeV99,
-          chenh: _chenhLaiXeV99,
-          huongNgang: huongNgang,
-          yNV: yNV,
-          laTopDown: laTopDownCam
-        });
+        _CAR_FRAME_INFO_V116.dangDi = dangDi;
+        _CAR_FRAME_INFO_V116.tocDo = _tocDoLaiXeV99;
+        _CAR_FRAME_INFO_V116.chenh = _chenhLaiXeV99;
+        _CAR_FRAME_INFO_V116.huongNgang = huongNgang;
+        _CAR_FRAME_INFO_V116.yNV = yNV;
+        _CAR_FRAME_INFO_V116.laTopDown = laTopDownCam;
+        capNhatVatLyVaHieuUngXe3DV99(dt, _CAR_FRAME_INFO_V116);
       }
 
       capNhatMoVatTheCheCam(yNV);
-      // V100 Spatial Culling: chỉ cập nhật hoạt ảnh & vật lý trong bán kính <= 60m (d2 <= 3600)
-      const pxCull = TRANG_THAI.viTri3D.x, pzCull = TRANG_THAI.viTri3D.z, MAX_ACT_D2 = 3600;
+      // V116: Cập nhật Frustum Camera 1 lần/khung + Spatial Culling <= 65m (d2 <= 4225, Zero-GC!)
+      const hasFrustumV116 = Boolean(damBaoTempV100() && TG3D.camera && _TEMP_V100.frustum && _TEMP_V100.projScreenMat);
+      if (hasFrustumV116) {
+        TG3D.camera.updateMatrixWorld();
+        _TEMP_V100.projScreenMat.multiplyMatrices(TG3D.camera.projectionMatrix, TG3D.camera.matrixWorldInverse);
+        _TEMP_V100.frustum.setFromProjectionMatrix(_TEMP_V100.projScreenMat);
+      }
+      const pxCull = TRANG_THAI.viTri3D.x, pzCull = TRANG_THAI.viTri3D.z, MAX_ACT_D2 = 4225;
       const trong60m = (ox, oz) => { const dx = ox - pxCull, dz = oz - pzCull; return (dx * dx + dz * dz) <= MAX_ACT_D2; };
+      const trongFrustum65m = (ox, oy, oz) => {
+        const dx = ox - pxCull, dz = oz - pzCull, d2 = dx * dx + dz * dz;
+        if (d2 > MAX_ACT_D2) return false;
+        if (d2 <= 256 || !hasFrustumV116) return true;
+        return _TEMP_V100.frustum.containsPoint(_TEMP_V100.v1.set(ox, oy, oz));
+      };
 
+      const dangLaiXeBienNow = Boolean(TRANG_THAI.xeHoi && TRANG_THAI.xeHoi.dangLaiXe && TRANG_THAI.xeHoi.activeCarId);
+      const laBanDemBien = typeof dangLaBanDemV89 === "function" ? dangLaBanDemV89() : false;
       for (let i = 0; i < TG3D.dsCongMesh.length; i++) {
         const c = TG3D.dsCongMesh[i];
         const ganHoacTrenCau = dangLaiTrenCauV111 || trong60m(c.position.x, c.position.z);
         if (!ganHoacTrenCau) continue;
+        // Cập nhật trạng thái rào chắn năng lượng đầu cầu theo thời gian thực (mở mượt khi đã hạ Boss VÀ đang lái xe!)
+        if (c.userData.cau && c.userData.thanhChan && c.userData.raoNangLuong) {
+          const bossOk = !c.userData.cau.canHaThuLinh || TRANG_THAI.thuLinhDaHa.includes(c.userData.cau.canHaThuLinh);
+          const moCong = bossOk && dangLaiXeBienNow;
+          c.userData.daMo = moCong;
+          c.userData.raoNangLuong.visible = !moCong;
+          if (!moCong && c.userData.raoNangLuong.material) {
+            c.userData.raoNangLuong.material.color.setHex(bossOk ? 0xf59e0b : 0xef4444);
+            c.userData.raoNangLuong.material.opacity = 0.24 + Math.sin(TG3D.thoiGianChay * 4.5) * 0.11;
+          }
+          const targetRotZ = moCong ? (Math.PI / 2.15) : 0;
+          const targetX = moCong ? -5.0 : 0;
+          const targetY = moCong ? 4.6 : 1.45;
+          c.userData.thanhChan.rotation.z += (targetRotZ - c.userData.thanhChan.rotation.z) * Math.min(1, dt * 7);
+          c.userData.thanhChan.position.x += (targetX - c.userData.thanhChan.position.x) * Math.min(1, dt * 7);
+          c.userData.thanhChan.position.y += (targetY - c.userData.thanhChan.position.y) * Math.min(1, dt * 7);
+          if (c.userData.thanhChan.material && c.userData.thanhChan.material.color) {
+            c.userData.thanhChan.material.color.setHex(moCong ? 0x22c55e : (bossOk ? 0xf59e0b : 0xef4444));
+          }
+        }
+        // Phản chiếu ánh nắng ban ngày / ánh trăng & đèn cầu lung linh ban đêm trên mặt biển
+        if (c.userData.daiPhanChieuBien && c.userData.daiPhanChieuBien.material) {
+          c.userData.daiPhanChieuBien.material.color.setHex(laBanDemBien ? 0xfde047 : 0xe0f2fe);
+          c.userData.daiPhanChieuBien.material.opacity = (laBanDemBien ? 0.26 : 0.18) + Math.sin(TG3D.thoiGianChay * 2.4 + i) * 0.06;
+        }
         if (c.userData.vong) c.userData.vong.rotation.z += dt * (c.userData.daMo ? 1.8 : 0.4);
-        if (Array.isArray(c.userData.songMeshes)) {
-          for (let j = 0; j < c.userData.songMeshes.length; j++) {
-            const sm = c.userData.songMeshes[j];
-            sm.position.z = sm.userData.zGoc + Math.sin(TG3D.thoiGianChay * 1.9 + sm.userData.pha) * 1.35;
+        // V116: Hoạt ảnh 14 dải sóng trắng qua 1 InstancedMesh duy nhất (Zero-GC!)
+        if (c.userData.instSongBien && Array.isArray(c.userData.dsDuLieuSongBien)) {
+          const dSong = TG3D.dummyObj;
+          if (dSong) {
+            const dsS = c.userData.dsDuLieuSongBien;
+            dSong.rotation.set(-Math.PI / 2, 0, 0);
+            dSong.scale.set(1, 1, 1);
+            for (let j = 0; j < dsS.length; j++) {
+              const sm = dsS[j];
+              dSong.position.set(0, -2.14, sm.zGoc + Math.sin(TG3D.thoiGianChay * 1.9 + sm.pha) * 1.35);
+              dSong.updateMatrix();
+              c.userData.instSongBien.setMatrixAt(j, dSong.matrix);
+            }
+            c.userData.instSongBien.instanceMatrix.needsUpdate = true;
+          }
+        }
+        // Bọt sóng trắng vỗ quanh từng trụ cầu (InstancedMesh zero-GC update)
+        if (c.userData.instBotSongTru && Array.isArray(c.userData.dsToaDoBotTru)) {
+          const dBot = TG3D.dummyObj;
+          if (dBot) {
+            const cxBase = c.position.x, czBase = c.position.z;
+            let coUpdateBot = false;
+            for (let bI = 0; bI < c.userData.dsToaDoBotTru.length; bI++) {
+              const bt = c.userData.dsToaDoBotTru[bI];
+              if (!trong60m(cxBase + bt.x, czBase + bt.z)) continue;
+              const sBot = 0.88 + Math.sin(TG3D.thoiGianChay * 3.1 + bt.pha) * 0.22;
+              dBot.position.set(bt.x, -2.12, bt.z);
+              dBot.rotation.set(-Math.PI / 2, 0, 0);
+              dBot.scale.set(sBot, sBot, 1);
+              dBot.updateMatrix();
+              c.userData.instBotSongTru.setMatrixAt(bI, dBot.matrix);
+              coUpdateBot = true;
+            }
+            if (coUpdateBot) c.userData.instBotSongTru.instanceMatrix.needsUpdate = true;
+          }
+        }
+        // Thuyền buồm / tàu đánh cá lướt nhẹ dập dềnh theo sóng biển (Frustum + <= 65m Culling)
+        if (Array.isArray(c.userData.dsThuyenBien)) {
+          const cxBase = c.position.x, czBase = c.position.z;
+          for (let ti = 0; ti < c.userData.dsThuyenBien.length; ti++) {
+            const th = c.userData.dsThuyenBien[ti], uT = th.userData;
+            if (!trongFrustum65m(cxBase + uT.xGoc, -1.0, czBase + uT.zGoc)) continue;
+            const drift = Math.sin(TG3D.thoiGianChay * 0.16 + uT.pha) * 10.5 * uT.huong;
+            th.position.x = uT.xGoc + drift;
+            th.position.z = uT.zGoc + Math.cos(TG3D.thoiGianChay * 0.22 + uT.pha) * 3.2;
+            th.position.y = -2.02 + Math.sin(TG3D.thoiGianChay * 2.2 + uT.pha) * 0.14;
+            th.rotation.z = Math.sin(TG3D.thoiGianChay * 1.9 + uT.pha) * 0.08;
           }
         }
         if (Array.isArray(c.userData.dsHaiAu)) {
+          const cxBase = c.position.x, czBase = c.position.z;
           for (let h = 0; h < c.userData.dsHaiAu.length; h++) {
             const ha = c.userData.dsHaiAu[h], uH = ha.userData;
+            if (!trongFrustum65m(cxBase + uH.tamX, uH.yGoc, czBase + uH.tamZ)) continue;
             const angH = TG3D.thoiGianChay * uH.tocDo + uH.pha;
             ha.position.x = uH.tamX + Math.cos(angH) * uH.bk;
             ha.position.z = uH.tamZ + Math.sin(angH) * uH.bk;
@@ -15263,7 +15997,10 @@
         const nowBui = Date.now();
         for (let i = 0; i < TG3D.dsBuiTimKiem3D.length; i++) {
           const b = TG3D.dsBuiTimKiem3D[i];
-          if (!b.mesh || !trong60m(b.x, b.z)) continue;
+          if (!b.mesh) continue;
+          const ganBui = trong60m(b.x, b.z);
+          b.mesh.visible = ganBui;
+          if (!ganBui) continue;
           const dangHoi = nowBui < (b.cooldownDen || 0);
           if (b.dangRung > 0) {
             b.dangRung = Math.max(0, b.dangRung - dt);
@@ -15286,10 +16023,18 @@
           v.scale.set(v.userData.rx * sPulse, v.userData.rz * sPulse, 1);
         }
       }
+      if (Array.isArray(TG3D.cayQuaMong3D)) {
+        for (let i = 0; i < TG3D.cayQuaMong3D.length; i++) {
+          const cqM = TG3D.cayQuaMong3D[i];
+          if (cqM && cqM.mesh) cqM.mesh.visible = trong60m(cqM.x, cqM.z);
+        }
+      }
       if (Array.isArray(TG3D.buomChim3D)) {
         for (let i = 0; i < TG3D.buomChim3D.length; i++) {
           const b = TG3D.buomChim3D[i], u = b.userData;
-          if (!trong60m(u.tamX, u.tamZ)) continue;
+          const ganBuom = trong60m(u.tamX, u.tamZ);
+          b.visible = ganBuom;
+          if (!ganBuom) continue;
           const ang = TG3D.thoiGianChay * u.tocDo + u.pha;
           b.position.x = u.tamX + Math.cos(ang) * u.banKinh;
           b.position.z = u.tamZ + Math.sin(ang) * u.banKinh;
@@ -15379,14 +16124,18 @@
       for (let i = 0; i < TG3D.dsNuocShader.length; i++) { const mat = TG3D.dsNuocShader[i]; if (mat.uniforms && mat.uniforms.uTime) mat.uniforms.uTime.value = TG3D.thoiGianChay; }
       for (let i = 0; i < TG3D.dsCaBoi.length; i++) {
         const ca = TG3D.dsCaBoi[i], u = ca.userData;
-        if (!trong60m(u.cx, u.cz)) continue;
+        const ganCa = trong60m(u.cx, u.cz);
+        ca.visible = ganCa;
+        if (!ganCa) continue;
         const a = TG3D.thoiGianChay * (u.tocDo || 0.7) + u.pha;
         ca.position.x = u.cx + Math.cos(a) * u.rx; ca.position.z = u.cz + Math.sin(a) * u.rz;
         ca.rotation.z = -a + Math.sin(TG3D.thoiGianChay * 8 + u.pha) * 0.14;
       }
       for (let i = 0; i < TG3D.dsHoaSung.length; i++) {
         const hs = TG3D.dsHoaSung[i];
-        if (!trong60m(hs.position.x, hs.position.z)) continue;
+        const ganHs = trong60m(hs.position.x, hs.position.z);
+        hs.visible = ganHs;
+        if (!ganHs) continue;
         hs.position.y = -0.02 + Math.sin(TG3D.thoiGianChay * 2.1 + hs.userData.pha) * 0.035; hs.rotation.y += dt * 0.12;
       }
       if (TG3D.hatKhiQuyen && (typeof CAI_DAT === "undefined" || CAI_DAT.hieuUngHat)) {
@@ -15431,7 +16180,9 @@
         const mesh = TG3D.dsHlvMesh[h.id], st = TG3D.dsHlvTrangThai[h.id];
         if (!mesh || !st) continue;
         const dangChayDen = Boolean(TG3D.suKienHlvChay && TG3D.suKienHlvChay.id === h.id);
-        if (!dangChayDen && !trong60m(st.x, st.z)) continue;
+        const ganHlv = dangChayDen || trong60m(st.x, st.z);
+        mesh.visible = ganHlv;
+        if (!ganHlv) continue;
         const ud = mesh.userData;
         if (ud.dauChamThan && ud.dauChamThan.visible) {
           ud.dauChamThan.position.y = 2.85 + Math.abs(Math.sin(TG3D.thoiGianChay * 12)) * 0.35;
@@ -15510,7 +16261,8 @@
             continue;
           }
           const dxP = pxS - s.x, dzP = pzS - s.z, d2S = dxP * dxP + dzP * dzP;
-          if (d2S > MAX_ACT_D2) continue;
+          if (d2S > MAX_ACT_D2) { s.mesh.visible = false; continue; }
+          s.mesh.visible = true;
           const kcP = Math.sqrt(d2S);
           // Chạm được vào quái ẩn nấp -> vào trận ngay với chính con quái đó!
           if (kcP <= 1.85) {
@@ -15555,24 +16307,33 @@
 
       for (let i = 0; i < bd.ruongKhoBau.length; i++) {
         const r = bd.ruongKhoBau[i];
-        if (!trong60m(r.x, r.z)) continue;
         const m = TG3D.dsRuongMesh[r.id];
-        if (m && m.userData) m.userData.banLe.rotation.x += (m.userData.gocMucTieu - m.userData.banLe.rotation.x) * Math.min(1, dt * 7);
+        if (!m) continue;
+        const ganRuong = trong60m(r.x, r.z);
+        m.visible = ganRuong;
+        if (!ganRuong) continue;
+        if (m.userData) m.userData.banLe.rotation.x += (m.userData.gocMucTieu - m.userData.banLe.rotation.x) * Math.min(1, dt * 7);
       }
+      const vpMapNowV116 = layVpDaNhatMap(bd.id);
       for (let idx = 0; idx < bd.vatPhamMatDat.length; idx++) {
         const vp = bd.vatPhamMatDat[idx];
-        if (!trong60m(vp.x, vp.z)) continue;
         const m = TG3D.dsVatPhamMesh[vp.id];
-        if (m && m.visible && m.userData.boc) {
+        if (!m) continue;
+        const ganVp = !vpMapNowV116[vp.id] && trong60m(vp.x, vp.z);
+        m.visible = ganVp;
+        if (!ganVp) continue;
+        if (m.userData.boc) {
           m.userData.boc.position.y = 0.92 + Math.sin(TG3D.thoiGianChay * 3.4 + idx) * 0.16;
           m.userData.boc.rotation.y += dt * 2.1;
           if (m.userData.hatG) m.userData.hatG.rotation.y -= dt * 3.4;
         }
       }
-      // Hoạt hình chờ NPC/Boss, đèn nhấp nháy & vòng sáng tương tác (Spatial Culling <= 60m)
+      // Hoạt hình chờ NPC/Boss, đèn nhấp nháy & vòng sáng tương tác (Spatial Culling <= 65m)
       for (let i = 0; i < TG3D.dsNpcMesh.length; i++) {
         const npc = TG3D.dsNpcMesh[i];
-        if (!trong60m(npc.position.x, npc.position.z)) continue;
+        const ganNpc = trong60m(npc.position.x, npc.position.z);
+        npc.visible = ganNpc;
+        if (!ganNpc) continue;
         const u = npc.userData, tN = TG3D.thoiGianChay + u.pha;
         u.coThe.position.y = Math.sin(tN * 2.6) * 0.035;
         if (u.kieuCho === "vay_tay") { u.tP.rotation.x = -2.25; u.tP.rotation.z = -0.35 + Math.sin(tN * 5.2) * 0.35; }
@@ -16283,8 +17044,9 @@
         : null;
       const savedMapId = (coopSnap && coopSnap.mapId && DU_LIEU_BAN_DO[coopSnap.mapId]) ? coopSnap.mapId : TRANG_THAI.banDoHienTai;
       const savedPos = (coopSnap && coopSnap.pos) ? coopSnap.pos : TRANG_THAI.viTri3D;
+      const nowSave = Date.now();
       return {
-        version: PHIEN_BAN_LUU, accountId: AccountManager.getAccountId(), thoiDiemLuu: Date.now(), nhanVat: chuanHoaNhanVat(TRANG_THAI.nhanVat), tuDo: chuanHoaTuDo(TRANG_THAI.tuDo),
+        version: PHIEN_BAN_LUU, accountId: AccountManager.getAccountId(), thoiDiemLuu: nowSave, updatedAt: nowSave, nhanVat: chuanHoaNhanVat(TRANG_THAI.nhanVat), tuDo: chuanHoaTuDo(TRANG_THAI.tuDo),
         doiHinh: TRANG_THAI.doiHinh.slice(0, MAX_PARTY_SIZE).map(q => ({ id: q.id, cap: q.cap, kinhNghiem: q.kinhNghiem, hpHienTai: q.hpHienTai, soLanTienHoa: q.soLanTienHoa || 0, chieu: [...q.chieu], pp: { ...q.pp }, laAnhKim: Boolean(q.isShiny || q.laAnhKim), isShiny: Boolean(q.isShiny || q.laAnhKim), trangThai: q.trangThai || null, khongHoiTienHoa: Boolean(q.khongHoiTienHoa), heldItem: (q.heldItem && DU_LIEU_VAT_PHAM[q.heldItem]) ? q.heldItem : null, isEgg: Boolean(q.isEgg), eggSpeciesId: q.eggSpeciesId || null, eggSteps: Math.floor(q.eggSteps || 0), eggMaxSteps: Math.floor(q.eggMaxSteps || 300), eggInheritedMove: q.eggInheritedMove || null, nature: q.nature || "can_bang", ivs: q.ivs ? { ...q.ivs } : { ...IV_MAC_DINH_HANG_B }, friendship: chuanHoaFriendship(q.friendship, 20), isAwakened: Boolean(q.isAwakened), saoThucTinh: q.saoThucTinh || 0, kyNangThucTinh: [...(q.kyNangThucTinh || [])], bacGacha: q.bacGacha || null })),
         battlePoints: Math.max(0, Math.floor(TRANG_THAI.battlePoints || 0)),
         daycareSteps: Math.max(0, Math.floor(TRANG_THAI.daycareSteps || 0)),
@@ -16372,8 +17134,9 @@
         ? { x: d.viTri3D.x, z: d.viTri3D.z, goc: typeof d.viTri3D.goc === "number" ? d.viTri3D.goc : Math.PI } : { ...bd.diemXuatPhat };
 
       const ss = d.soSuuTap || {};
+      const tsLuu = Math.max(0, Number(d.updatedAt || d.thoiDiemLuu) || 0) || Date.now();
       return {
-        version: PHIEN_BAN_LUU, thoiDiemLuu: d.thoiDiemLuu || Date.now(), nhanVat: chuanHoaNhanVat(d.nhanVat), tuDo: chuanHoaTuDo(d.tuDo), doiHinh: doiHinh,
+        version: PHIEN_BAN_LUU, thoiDiemLuu: tsLuu, updatedAt: tsLuu, nhanVat: chuanHoaNhanVat(d.nhanVat), tuDo: chuanHoaTuDo(d.tuDo), doiHinh: doiHinh,
         battlePoints: Math.max(0, Math.floor(d.battlePoints || 0)),
         daycareSteps: Math.max(0, Math.floor(d.daycareSteps || 0)),
         pendingEgg: (d.pendingEgg && typeof d.pendingEgg === "object" && DU_LIEU_QUAI[d.pendingEgg.eggSpeciesId]) ? { ...d.pendingEgg } : null,
@@ -16408,21 +17171,73 @@
 
     const KHOA_AUTO_SAVE_CUC_BO = "pokemon_local_save_v1";
     const KHOA_AUTO_SAVE_BAK = "pokemon_local_save_v1_bak";
-    let boDemAnIconLuu = null, mocAutoSaveGanNhat = 0;
+    let boDemAnIconLuu = null, boDemXongIconLuu = null, mocAutoSaveGanNhat = 0;
 
-    function hienBieuTuongDangLuu(noiDung) {
+    function hienBieuTuongDangLuu(noiDung, trangThai = "done") {
       if (!elBieuTuongLuu) return;
-      elBieuTuongLuu.textContent = noiDung || "💾 Đã tự động lưu";
-      elBieuTuongLuu.classList.add("dang-luu");
       clearTimeout(boDemAnIconLuu);
-      boDemAnIconLuu = setTimeout(() => elBieuTuongLuu?.classList?.remove("dang-luu"), 1500);
+      clearTimeout(boDemXongIconLuu);
+      elBieuTuongLuu.classList.remove("trang-thai-saving", "trang-thai-done");
+      if (trangThai === "saving") {
+        elBieuTuongLuu.textContent = noiDung || "💾 Đang lưu...";
+        elBieuTuongLuu.classList.add("dang-luu", "trang-thai-saving");
+        return;
+      }
+      elBieuTuongLuu.textContent = noiDung || "✅ Đã lưu";
+      elBieuTuongLuu.classList.add("dang-luu", "trang-thai-done");
+      boDemAnIconLuu = setTimeout(() => {
+        if (elBieuTuongLuu) elBieuTuongLuu.classList.remove("dang-luu", "trang-thai-saving", "trang-thai-done");
+      }, 1500);
     }
 
-    // ===== V96: STORAGE MANAGER (INDEXEDDB CHÍNH + LOCALSTORAGE METADATA CACHE + GC + NÉN LZW 50–70% + CHỐNG TRÀN QUOTA 5MB) =====
+    // Chấm điểm tiến độ thực tế của một bản Save để chống ghi đè ngược bản trống/Lv.1 lên bản đã chơi
+    function tinhDiemTienDoSave(dl) {
+      if (!dl || typeof dl !== "object" || !Array.isArray(dl.doiHinh) || dl.doiHinh.length === 0) return 0;
+      const tongCapDoi = dl.doiHinh.reduce((s, q) => s + Math.max(1, Number(q && q.cap) || 1), 0);
+      const pcArr = Array.isArray(dl.pcStorage) ? dl.pcStorage : [];
+      const tongCapPc = pcArr.reduce((s, q) => s + Math.max(1, Number(q && q.cap) || 1), 0);
+      const soMap = Math.max(1, Number(dl.unlockedMapCount) || (Array.isArray(dl.banDoDaMo) ? dl.banDoDaMo.length : 1));
+      const soBoss = Array.isArray(dl.thuLinhDaHa) ? dl.thuLinhDaHa.length : 0;
+      const soHuyHieu = Array.isArray(dl.huyHieuDaNhan) ? dl.huyHieuDaNhan.length : 0;
+      const capNha = Math.max(1, Number((dl.nhaCuaToi && dl.nhaCuaToi.cap) || dl.homeLevel) || 1);
+      const soXe = (dl.xeHoi && dl.xeHoi.soHuu && typeof dl.xeHoi.soHuu === "object") ? Object.keys(dl.xeHoi.soHuu).length : 0;
+      const vang = Math.max(0, Number(dl.vang) || 0);
+      const thoiGian = Math.max(0, Number(dl.thoiGianChoiGiay) || 0);
+      const soTran = Math.max(0, Number(dl.thongKe && dl.thongKe.soTranThang) || 0);
+      const soBat = Math.max(0, Number(dl.thongKe && dl.thongKe.soQuaiBat) || 0);
+      return Math.round(
+        tongCapDoi * 25 +
+        tongCapPc * 8 +
+        pcArr.length * 40 +
+        (dl.doiHinh.length - 1) * 45 +
+        (soMap - 1) * 350 +
+        soBoss * 400 +
+        soHuyHieu * 220 +
+        (capNha - 1) * 260 +
+        soXe * 240 +
+        soTran * 30 +
+        soBat * 35 +
+        Math.min(5000, vang / 10) +
+        Math.min(2000, thoiGian / 5)
+      );
+    }
+
+    function laBanSaveKhoiTaoTrong(dl) {
+      if (!dl || !Array.isArray(dl.doiHinh) || dl.doiHinh.length === 0) return true;
+      const cap0 = Number(dl.doiHinh[0] && dl.doiHinh[0].cap) || 1;
+      const pcLen = Array.isArray(dl.pcStorage) ? dl.pcStorage.length : 0;
+      const soMap = Math.max(1, Number(dl.unlockedMapCount) || (Array.isArray(dl.banDoDaMo) ? dl.banDoDaMo.length : 1));
+      const soXe = (dl.xeHoi && dl.xeHoi.soHuu) ? Object.keys(dl.xeHoi.soHuu).length : 0;
+      const capNha = Math.max(1, Number((dl.nhaCuaToi && dl.nhaCuaToi.cap) || dl.homeLevel) || 1);
+      const thoiGian = Number(dl.thoiGianChoiGiay) || 0;
+      return dl.doiHinh.length === 1 && cap0 <= (CAN_BANG_GAME ? CAN_BANG_GAME.CAP_KHOI_DAU : 5) && pcLen === 0 && soMap <= 1 && soXe === 0 && capNha <= 1 && thoiGian < 10 && (Number(dl.vang) || 0) <= (VANG_KHOI_DAU + 50);
+    }
+
+    // ===== V96 + V112: STORAGE MANAGER ZERO DATA LOSS (BOOT LOCK + ATOMIC QUEUE + PERSIST + UPDATEDAT CONFLICT RESOLUTION) =====
     const StorageManager = (function () {
       const DB_NAME = "Pokemon3D_SaveDB_v1";
       const STORE_NAME = "saves";
-      const LOCALSTORAGE_CACHE_MAX_CHARS = 220000; // Giới hạn bộ đệm nhanh trong localStorage (~220KB), dữ liệu lớn lưu chính trên IndexedDB
+      const LOCALSTORAGE_CACHE_MAX_CHARS = 260000; // Bộ đệm khẩn cấp đồng bộ trong localStorage (~260KB), dữ liệu lớn lưu chính trên IndexedDB
       const RUNTIME_TEMP_KEYS = new Set([
         "mesh", "velocity", "cooldownExpired", "particleRef", "vongGoiY",
         "hpSprite", "nameSprite", "chatSprite", "charGroup", "followerGroup",
@@ -16431,6 +17246,11 @@
       ]);
       const memCache = new Map();
       let dbPromise = null;
+      let idbWriteQueue = Promise.resolve(true); // Hàng đợi ghi tuần tự (Atomic Save Queue)
+      let bootReady = false;
+      let initPromise = null;
+      let isPersisted = false;
+      let lastSavedAt = 0;
 
       function openDB() {
         if (dbPromise) return dbPromise;
@@ -16449,8 +17269,14 @@
         return dbPromise;
       }
 
+      function enqueueIdbOp(fn) {
+        const next = idbWriteQueue.then(fn, fn);
+        idbWriteQueue = next.catch(() => false);
+        return next;
+      }
+
       function idbPut(key, val) {
-        return openDB().then(db => {
+        return enqueueIdbOp(() => openDB().then(db => {
           if (!db) return false;
           return new Promise(resolve => {
             try {
@@ -16458,9 +17284,30 @@
               tx.objectStore(STORE_NAME).put(val, key);
               tx.oncomplete = () => resolve(true);
               tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
             } catch (_) { resolve(false); }
           });
-        }).catch(() => false);
+        }).catch(() => false));
+      }
+
+      // Ghi nguyên tử nhiều khóa (primary + backup) trong CÙNG 1 IndexedDB transaction
+      function idbPutBatch(entries) {
+        if (!Array.isArray(entries) || entries.length === 0) return Promise.resolve(true);
+        return enqueueIdbOp(() => openDB().then(db => {
+          if (!db) return false;
+          return new Promise(resolve => {
+            try {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              const store = tx.objectStore(STORE_NAME);
+              for (let i = 0; i < entries.length; i++) {
+                store.put(entries[i][1], entries[i][0]);
+              }
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
+            } catch (_) { resolve(false); }
+          });
+        }).catch(() => false));
       }
 
       function idbGet(key) {
@@ -16478,7 +17325,7 @@
       }
 
       function idbDelete(key) {
-        return openDB().then(db => {
+        return enqueueIdbOp(() => openDB().then(db => {
           if (!db) return false;
           return new Promise(resolve => {
             try {
@@ -16486,9 +17333,26 @@
               tx.objectStore(STORE_NAME).delete(key);
               tx.oncomplete = () => resolve(true);
               tx.onerror = () => resolve(false);
+              tx.onabort = () => resolve(false);
             } catch (_) { resolve(false); }
           });
-        }).catch(() => false);
+        }).catch(() => false));
+      }
+
+      async function requestPersistentStorage() {
+        try {
+          if (typeof navigator !== "undefined" && navigator.storage) {
+            if (typeof navigator.storage.persisted === "function") {
+              const already = await navigator.storage.persisted();
+              if (already) { isPersisted = true; return true; }
+            }
+            if (typeof navigator.storage.persist === "function") {
+              isPersisted = Boolean(await navigator.storage.persist());
+              return isPersisted;
+            }
+          }
+        } catch (_) {}
+        return isPersisted;
       }
 
       // Đệ quy dọn sạch mọi thuộc tính runtime/tạm thời (mesh, velocity, cooldownExpired, particleRef...) trước khi lưu
@@ -16735,46 +17599,80 @@
         } catch (_) {}
       }
 
-      // IndexedDB làm kho lưu CHÍNH (bất đồng bộ, dung lượng lớn); localStorage làm bộ đệm nhanh có bảo vệ Quota
-      function writeDual(key, payloadStr, bakKey = null, rawSaveObj = null, slotForMeta = null) {
+      // So sánh 2 chuỗi save thô (IndexedDB vs localStorage) dựa trên updatedAt & tiến độ thực tế để KHÔNG BAO GIỜ ghi đè ngược bản mới/tiến độ cao bằng bản cũ/Lv.1
+      function inspectRawSave(raw) {
+        if (!raw || typeof raw !== "string") return null;
+        try {
+          const parsed = parseSafe(raw);
+          const hl = (typeof xacThucVaChuanHoaDuLieuLuu === "function") ? xacThucVaChuanHoaDuLieuLuu(parsed) : parsed;
+          if (!hl) return null;
+          const updatedAt = Math.max(0, Number(parsed.updatedAt || parsed.thoiDiemLuu || hl.updatedAt || hl.thoiDiemLuu) || 0);
+          const score = tinhDiemTienDoSave(hl);
+          const isBlank = laBanSaveKhoiTaoTrong(hl);
+          return { raw, parsed, hl, updatedAt, score, isBlank };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function pickNewerBetterRaw(rawA, rawB) {
+        const a = inspectRawSave(rawA);
+        const b = inspectRawSave(rawB);
+        if (a && !b) return { winner: a, source: "A" };
+        if (b && !a) return { winner: b, source: "B" };
+        if (!a && !b) return null;
+        // Bảo vệ tuyệt đối: không bao giờ để bản trống Lv.1 đè lên bản đã có tiến độ thực tế
+        if (!a.isBlank && b.isBlank && a.score >= b.score + 40) return { winner: a, source: "A" };
+        if (!b.isBlank && a.isBlank && b.score >= a.score + 40) return { winner: b, source: "B" };
+        // Ưu tiên mốc thời gian updatedAt mới nhất; nếu bằng nhau hoặc sát nhau (< 1.5s) ưu tiên tiến độ cao hơn
+        if (Math.abs(a.updatedAt - b.updatedAt) <= 1500) {
+          return a.score >= b.score ? { winner: a, source: "A" } : { winner: b, source: "B" };
+        }
+        return a.updatedAt >= b.updatedAt ? { winner: a, source: "A" } : { winner: b, source: "B" };
+      }
+
+      // IndexedDB làm kho lưu CHÍNH (Atomic Save Queue); localStorage làm bộ đệm khẩn cấp đồng bộ ngay lập tức
+      function writeDual(key, payloadStr, bakKey = null, rawSaveObj = null, slotForMeta = null, opts = {}) {
         const prev = memCache.get(key) || (function () { try { return localStorage.getItem(key); } catch (_) { return null; } })();
         memCache.set(key, payloadStr);
-        if (bakKey && prev) {
+        const batch = [[key, payloadStr]];
+        if (bakKey && prev && prev !== payloadStr) {
           memCache.set(bakKey, prev);
-          idbPut(bakKey, prev);
+          batch.push([bakKey, prev]);
         }
-        // 1) Ghi kho chính IndexedDB (không chặn khung hình)
-        idbPut(key, payloadStr);
+        // 1) Đẩy vào Hàng đợi Ghi Nguyên Tử IndexedDB (primary + backup cùng 1 transaction)
+        const idbPromise = idbPutBatch(batch);
 
-        // 2) Cập nhật metadata nhẹ trong localStorage cho màn Start tức thì
+        // 2) Cập nhật metadata nhẹ đồng bộ trong localStorage cho màn Start tức thì
         if (rawSaveObj && slotForMeta) {
           updateSlotMeta(slotForMeta, rawSaveObj);
         }
 
-        // 3) Ghi bộ đệm nén gọn trong localStorage chỉ khi nằm trong ngưỡng an toàn chống tràn 5MB
+        // 3) Ghi bộ đệm nén gọn ĐỒNG BỘ vào localStorage ngay lập tức (chống mất save khi vuốt thoát app đột ngột!)
         let okLs = false;
         if (payloadStr.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
           try {
-            if (bakKey && prev && prev.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
+            if (bakKey && prev && prev !== payloadStr && prev.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
               try { localStorage.setItem(bakKey, prev); } catch (_) { try { localStorage.removeItem(bakKey); } catch (__) {} }
             }
             localStorage.setItem(key, payloadStr);
             okLs = true;
           } catch (e) {
-            // QuotaExceededError -> dọn bộ đệm phụ trong localStorage; dữ liệu chính đã được bảo vệ trong IndexedDB
             trimLocalStorageCachesForQuota();
             try { localStorage.setItem(key, payloadStr); okLs = true; } catch (_) {
               try { localStorage.removeItem(key); } catch (__) {}
             }
           }
         } else {
-          // Dữ liệu rất lớn (hàng trăm Pokémon PC) -> chỉ lưu chính trong IndexedDB + metadata nhẹ trong localStorage
           try { localStorage.removeItem(key); if (bakKey) localStorage.removeItem(bakKey); } catch (_) {}
         }
-        // 4) Kích hoạt đồng bộ đám mây Supabase (debounce 3 giây) nếu đã đăng nhập Gmail
-        if (typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
+        lastSavedAt = Date.now();
+
+        // 4) Đồng bộ đám mây Supabase nếu đã đăng nhập Gmail (trừ khi caller tắt hoặc đang flush riêng)
+        if (!opts.skipCloud && typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
           window.CloudSync.scheduleCloudSave();
         }
+        if (opts.returnPromise) return idbPromise.then(okIdb => okLs || okIdb);
         return okLs || (typeof indexedDB !== "undefined");
       }
 
@@ -16788,33 +17686,93 @@
           ];
           const vals = await Promise.all(keys.map(k => idbGet(k)));
           let restored = false;
+          const idbSyncBack = [];
           for (let i = 0; i < keys.length; i++) {
-            const k = keys[i], idbVal = vals[i];
-            if (idbVal && typeof idbVal === "string") {
-              const hadLocal = memCache.has(k) || (function () { try { return Boolean(localStorage.getItem(k)); } catch (_) { return false; } })();
-              memCache.set(k, idbVal);
-              if (!hadLocal && idbVal.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
-                try { localStorage.setItem(k, idbVal); } catch (_) {}
-              }
-              restored = true;
+            const k = keys[i];
+            const idbVal = (typeof vals[i] === "string" && vals[i].length > 5) ? vals[i] : null;
+            let lsVal = null;
+            try {
+              const rawLs = localStorage.getItem(k);
+              if (rawLs && rawLs.length > 5) lsVal = rawLs;
+            } catch (_) {}
+
+            if (!idbVal && !lsVal) continue;
+
+            // So sánh thông minh giữa IndexedDB và localStorage: luôn lấy bản mới hơn / tiến độ cao hơn!
+            const picked = pickNewerBetterRaw(idbVal, lsVal);
+            const bestStr = picked ? picked.winner.raw : (idbVal || lsVal);
+            if (!bestStr) continue;
+
+            memCache.set(k, bestStr);
+            if (bestStr !== lsVal && bestStr.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
+              try { localStorage.setItem(k, bestStr); } catch (_) {}
             }
+            if (bestStr !== idbVal) {
+              idbSyncBack.push([k, bestStr]);
+            }
+            if (picked && picked.winner.updatedAt > lastSavedAt) lastSavedAt = picked.winner.updatedAt;
+            restored = true;
           }
-          // Đảm bảo metadata 3 ô luôn khớp với dữ liệu từ IndexedDB
+          if (idbSyncBack.length > 0) {
+            await idbPutBatch(idbSyncBack);
+          }
+
+          // Đối chiếu autosave với 3 slot: đảm bảo autosave không cũ hơn slot mới nhất
+          let bestSlotEntry = null;
           [1, 2, 3].forEach(s => {
-            const raw = memCache.get(khoaSlot(s));
-            if (raw) {
-              try {
-                const hl = xacThucVaChuanHoaDuLieuLuu(parseSafe(raw));
-                if (hl) updateSlotMeta(s, hl);
-              } catch (_) {}
+            const raw = memCache.get(khoaSlot(s)) || memCache.get(khoaSlot(s) + "_bak");
+            const info = inspectRawSave(raw);
+            if (info) {
+              updateSlotMeta(s, info.hl);
+              if (!bestSlotEntry || info.updatedAt > bestSlotEntry.updatedAt || (info.updatedAt === bestSlotEntry.updatedAt && info.score > bestSlotEntry.score)) {
+                bestSlotEntry = { slot: s, ...info };
+              }
             }
           });
+          if (bestSlotEntry) {
+            const autoInfo = inspectRawSave(memCache.get(khoaAutoSave()));
+            const chosen = pickNewerBetterRaw(autoInfo ? autoInfo.raw : null, bestSlotEntry.raw);
+            if (chosen && chosen.source === "B") {
+              memCache.set(khoaAutoSave(), bestSlotEntry.raw);
+              if (bestSlotEntry.raw.length <= LOCALSTORAGE_CACHE_MAX_CHARS) {
+                try { localStorage.setItem(khoaAutoSave(), bestSlotEntry.raw); } catch (_) {}
+              }
+              await idbPut(khoaAutoSave(), bestSlotEntry.raw);
+            }
+          }
+
           if (restored && typeof capNhatMenuChinh === "function") {
             capNhatMenuChinh();
             if (typeof capNhatThongTinNutTiepTucV65 === "function") capNhatThongTinNutTiepTucV65();
           }
           return restored;
         } catch (_) { return false; }
+      }
+
+      async function init() {
+        if (initPromise) return initPromise;
+        initPromise = (async () => {
+          await requestPersistentStorage();
+          await hydrateAccountFromIDB();
+          bootReady = true;
+          return true;
+        })().catch(() => {
+          bootReady = true;
+          return false;
+        });
+        return initPromise;
+      }
+
+      function ready() {
+        return initPromise || init();
+      }
+
+      function isBootReady() {
+        return bootReady;
+      }
+
+      function waitForQueue() {
+        return idbWriteQueue;
       }
 
       function getStorageStats() {
@@ -16832,35 +17790,53 @@
         return {
           accountId: AccountManager.getAccountId(),
           idbAvailable: typeof indexedDB !== "undefined",
+          persisted: isPersisted,
+          bootReady: bootReady,
+          lastSavedAt: lastSavedAt,
           metaKB: (metaBytes / 1024).toFixed(1),
           cacheKB: (accBytes / 1024).toFixed(1),
           pcCount: (typeof TRANG_THAI !== "undefined" && Array.isArray(TRANG_THAI.pcStorage)) ? TRANG_THAI.pcStorage.length : 0
         };
       }
 
-      function save(lyDo) {
+      function save(lyDo, opts = {}) {
+        if (opts && opts.immediate) {
+          return flushEmergency(lyDo || "immediate_save", opts);
+        }
         const ok = (typeof autoSaveGame === "function") ? autoSaveGame(lyDo || "storage_save") : false;
-        if (typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
+        if (!opts.skipCloud && typeof window.CloudSync !== "undefined" && typeof window.CloudSync.scheduleCloudSave === "function") {
           window.CloudSync.scheduleCloudSave();
         }
         return ok;
       }
 
+      // Lưu khẩn cấp ĐỒNG BỘ ngay lập tức (dùng cho visibilitychange / pagehide / beforeunload / lưu thủ công)
+      function flushEmergency(lyDo = "thoat_trang", opts = {}) {
+        if (typeof _henGioDebounceSave !== "undefined" && _henGioDebounceSave) {
+          clearTimeout(_henGioDebounceSave);
+          _henGioDebounceSave = null;
+        }
+        const ok = (typeof thucThiGhiSaveNgay === "function") ? thucThiGhiSaveNgay(lyDo, { emergency: true, silentUi: Boolean(opts.silentUi), skipCloud: Boolean(opts.skipCloud) }) : false;
+        return ok;
+      }
+
       return {
-        save, sanitizeSave, compressString, decompressString, parseSafe, packSave,
-        writeDual, readKeySync, deleteKeyDual, idbGet, idbPut, idbDelete,
+        init, ready, isBootReady, waitForQueue, requestPersistentStorage,
+        save, flushEmergency, sanitizeSave, compressString, decompressString, parseSafe, packSave,
+        inspectRawSave, pickNewerBetterRaw,
+        writeDual, readKeySync, deleteKeyDual, idbGet, idbPut, idbPutBatch, idbDelete,
         readMetaIndex, updateSlotMeta, removeSlotMeta, getStorageStats,
         hydrateAccountFromIDB, restoreFromIndexedDBIfNeeded: hydrateAccountFromIDB
       };
     })();
     window.StorageManager = StorageManager;
 
-    function ghiAutoSaveCucBo(chuoiJson, rawObj = null, slot = null) {
+    function ghiAutoSaveCucBo(chuoiJson, rawObj = null, slot = null, opts = {}) {
       try {
         const packed = (typeof chuoiJson === "string" && chuoiJson.startsWith("PKZ1:"))
           ? chuoiJson
           : StorageManager.compressString(chuoiJson);
-        return StorageManager.writeDual(khoaAutoSave(), packed, khoaAutoSaveBak(), rawObj, slot);
+        return StorageManager.writeDual(khoaAutoSave(), packed, khoaAutoSaveBak(), rawObj, slot, opts);
       } catch (e) {
         console.warn("Không thể ghi StorageManager:", e);
         return false;
@@ -16870,54 +17846,69 @@
     function docAutoSaveCucBo() {
       try {
         const raw = StorageManager.readKeySync(khoaAutoSave());
-        if (raw) {
-          const parsed = StorageManager.parseSafe(raw);
-          const hl = xacThucVaChuanHoaDuLieuLuu(parsed);
-          if (hl) return { duLieu: hl, oLuu: parsed.oLuuHienTai || 1, tuDuPhong: false };
+        const rawBak = StorageManager.readKeySync(khoaAutoSaveBak());
+        const picked = StorageManager.pickNewerBetterRaw(raw, rawBak);
+        if (picked && picked.winner) {
+          return {
+            duLieu: picked.winner.hl,
+            oLuu: (picked.winner.parsed && picked.winner.parsed.oLuuHienTai) || 1,
+            tuDuPhong: picked.source === "B"
+          };
         }
       } catch (e) { console.warn("Lỗi đọc autosave tài khoản:", e); }
-      try {
-        const rawBak = StorageManager.readKeySync(khoaAutoSaveBak());
-        if (rawBak) {
-          const parsedB = StorageManager.parseSafe(rawBak);
-          const hlB = xacThucVaChuanHoaDuLieuLuu(parsedB);
-          if (hlB) return { duLieu: hlB, oLuu: parsedB.oLuuHienTai || 1, tuDuPhong: true };
-        }
-      } catch (e) { console.warn("Lỗi đọc autosave dự phòng tài khoản:", e); }
       return null;
     }
 
+    let _henGioDebounceSave = null;
+    const SAVE_DEBOUNCE_MS = 300;
+    const MOC_LUU_KHAN_CAP = new Set(["an_tab", "thoat_trang", "thu_cong", "nhap_ma_save", "tao_game_moi"]);
+
     function autoSaveGame(lyDo) {
-      // Mốc quan trọng lưu ngay lập tức; thao tác thường dùng Debounce 1.5s để chống lag trên mobile
-      const luuNgay = !lyDo || MOC_LUU_NGAY.has(lyDo);
-      if (luuNgay) {
+      if (!StorageManager.isBootReady() && lyDo !== "dong_bo_slot") return false;
+      // Thoát app / ẩn tab / lưu thủ công / nhập mã -> lưu ĐỒNG BỘ KHẨN CẤP ngay lập tức (0ms)
+      if (lyDo && MOC_LUU_KHAN_CAP.has(lyDo)) {
         if (_henGioDebounceSave) { clearTimeout(_henGioDebounceSave); _henGioDebounceSave = null; }
-        return thucThiGhiSaveNgay(lyDo);
+        return thucThiGhiSaveNgay(lyDo, { emergency: lyDo === "an_tab" || lyDo === "thoat_trang" });
+      }
+      // Lưu theo sự kiện (Event-Driven Auto-Save) với debounce 300ms chống ghi trùng lặp
+      if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0 && !(TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc)) {
+        hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
       }
       if (_henGioDebounceSave) clearTimeout(_henGioDebounceSave);
       _henGioDebounceSave = setTimeout(() => {
         _henGioDebounceSave = null;
-        thucThiGhiSaveNgay(lyDo);
-      }, 1500);
+        thucThiGhiSaveNgay(lyDo || "auto_save", { emergency: false });
+      }, SAVE_DEBOUNCE_MS);
       return true;
     }
-    let _henGioDebounceSave = null;
-    const MOC_LUU_NGAY = new Set(["bat_quai", "thang_tran", "chuyen_map", "che_tao", "no_trung", "co_trung_moi", "thang_2v2", "nuzlocke_faint", "thu_cong", "ban_pokemon", "ban_nhanh_common", "cat_pc", "rut_pc", "doi_doi_hinh"]);
-    function thucThiGhiSaveNgay(lyDo) {
+
+    function thucThiGhiSaveNgay(lyDo, opts = {}) {
       try {
         if (!TRANG_THAI.coTheLuu || !Array.isArray(TRANG_THAI.doiHinh) || TRANG_THAI.doiHinh.length === 0) return false;
-        if (TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc) return false;
+        if (!opts.emergency && TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc) return false;
+        // Bảo vệ Boot Lock: tuyệt đối không ghi trước khi hoàn tất kiểm tra dữ liệu cũ
+        if (!StorageManager.isBootReady() && lyDo !== "dong_bo_slot") return false;
+
+        if (!opts.silentUi && !opts.emergency) hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
         mocAutoSaveGanNhat = Date.now();
         const slot = TRANG_THAI.oLuuHienTai || 1;
         const payload = { ...taoDuLieuLuuHienTai(), oLuuHienTai: slot };
         const chuoiNen = StorageManager.packSave(payload);
-        const okLocal = ghiAutoSaveCucBo(chuoiNen, payload, slot);
+        const writeOpts = { skipCloud: Boolean(opts.skipCloud) };
+        const okLocal = ghiAutoSaveCucBo(chuoiNen, payload, slot, { skipCloud: true });
         try {
           const kc = khoaSlot(slot), kb = kc + "_bak";
-          StorageManager.writeDual(kc, chuoiNen, kb, payload, slot);
+          StorageManager.writeDual(kc, chuoiNen, kb, payload, slot, writeOpts);
           localStorage.setItem(khoaOGanNhat(), String(slot));
         } catch (eSlot) { /* IndexedDB đã giữ bản đầy đủ */ }
-        if (okLocal) hienBieuTuongDangLuu("💾 Đã tự động lưu");
+        if (okLocal && !opts.silentUi) {
+          if (opts.emergency) {
+            hienBieuTuongDangLuu("✅ Đã lưu", "done");
+          } else {
+            clearTimeout(boDemXongIconLuu);
+            boDemXongIconLuu = setTimeout(() => hienBieuTuongDangLuu("✅ Đã lưu", "done"), 140);
+          }
+        }
         return okLocal;
       } catch (e) {
         console.warn("Lỗi autoSaveGame:", e);
@@ -16943,17 +17934,24 @@
     function luuGame(laTuDong) {
       if (TRANG_THAI.doiHinh.length === 0 || !TRANG_THAI.coTheLuu) return false;
       if (TRANG_THAI.manHienTai === "chien_dau" && !TRANG_THAI.tranDaKetThuc) return false;
+      if (!StorageManager.isBootReady()) return false;
+      if (_henGioDebounceSave) { clearTimeout(_henGioDebounceSave); _henGioDebounceSave = null; }
       const slot = TRANG_THAI.oLuuHienTai || 1, kc = khoaSlot(slot), kb = kc + "_bak";
       const payload = { ...taoDuLieuLuuHienTai(), oLuuHienTai: slot };
       try {
+        hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
         const chuoiNen = StorageManager.packSave(payload);
-        const okAuto = ghiAutoSaveCucBo(chuoiNen, payload, slot);
+        const okAuto = ghiAutoSaveCucBo(chuoiNen, payload, slot, { skipCloud: true });
         const okSlot = StorageManager.writeDual(kc, chuoiNen, kb, payload, slot);
         try { localStorage.setItem(khoaOGanNhat(), String(slot)); } catch (_) {}
         mocAutoSaveGanNhat = Date.now();
         if (okAuto || okSlot) {
-          hienBieuTuongDangLuu(laTuDong ? "💾 Đã tự động lưu" : `💾 Đã lưu (Slot ${slot})`);
-          if (!laTuDong) hienThongBaoNoi(`Đã lưu vào Slot ${slot} (IndexedDB)!`);
+          clearTimeout(boDemXongIconLuu);
+          boDemXongIconLuu = setTimeout(() => hienBieuTuongDangLuu(laTuDong ? "✅ Đã lưu" : `✅ Đã lưu (Slot ${slot})`, "done"), 140);
+          if (!laTuDong) {
+            const gio = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            hienThongBaoNoi(`✅ Đã lưu lúc ${gio} (Slot ${slot})!`);
+          }
           return true;
         }
         baoKhongTheLuu(); return false;
@@ -17038,54 +18036,149 @@
       return h.toString(16).padStart(8, "0");
     }
 
-    // V96: Xuất mã Save nén LZW + Checksum (PKM2) gọn nhẹ hơn 50–70%, dễ sao chép trên điện thoại
-    function xuatMaSaveBackup() {
-      const payload = { ...taoDuLieuLuuHienTai(), oLuuHienTai: TRANG_THAI.oLuuHienTai || 1 };
-      const packed = StorageManager.packSave(payload); // "PKZ1:<b64>"
-      const b64 = packed.startsWith("PKZ1:") ? packed.slice(5) : packed;
-      const chk = tinhChecksumSave(b64);
-      return `PKM2:${chk}:${b64}`;
+    // V96 + V114: Lấy bản dữ liệu Save tươi nhất để xuất (hoạt động ngay cả khi đang ở màn hình Start trước khi bấm Chơi tiếp)
+    function layPayloadSaveDeXuatV114() {
+      if (Array.isArray(TRANG_THAI.doiHinh) && TRANG_THAI.doiHinh.length > 0) {
+        StorageManager.flushEmergency("thu_cong", { silentUi: true, skipCloud: true });
+        return { ...taoDuLieuLuuHienTai(), oLuuHienTai: TRANG_THAI.oLuuHienTai || 1 };
+      }
+      const auto = docAutoSaveCucBo();
+      if (auto && auto.duLieu) {
+        return { ...auto.duLieu, oLuuHienTai: auto.oLuu || 1 };
+      }
+      const slot = timSlotGanNhat();
+      if (slot) {
+        const kq = docSlotAnToan(slot);
+        if (kq && kq.duLieu) return { ...kq.duLieu, oLuuHienTai: slot };
+      }
+      return null;
+    }
+
+    function chuanHoaTenFileHlvV114(tenRaw) {
+      const slug = String(tenRaw || "huan-luyen-vien")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 28);
+      return slug || "huan-luyen-vien";
+    }
+
+    // V115: Mã hóa toàn bộ dữ liệu Save sang chuỗi Base64 an toàn tiếng Việt (tạo chuỗi dạng eyJ...)
+    function xuatMaSaveBackup(overridePayload = null) {
+      const payload = overridePayload || layPayloadSaveDeXuatV114();
+      if (!payload) throw new Error("Chưa có dữ liệu tiến trình để sao lưu!");
+      const cleanData = StorageManager.sanitizeSave(payload);
+      const jsonStr = JSON.stringify(cleanData);
+      return btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    // V114 + V115: Đóng gói file .json hoàn chỉnh kèm chữ ký kiểm tra toàn vẹn (checksum) và mã dự phòng Base64
+    function taoGoiFileSaveJsonV114(overridePayload = null) {
+      const rawPayload = overridePayload || layPayloadSaveDeXuatV114();
+      if (!rawPayload) throw new Error("Chưa có dữ liệu tiến trình để tải file!");
+      const cleanData = StorageManager.sanitizeSave(rawPayload);
+      const dataStr = JSON.stringify(cleanData);
+      const checksum = tinhChecksumSave(dataStr);
+      const backupCode = xuatMaSaveBackup(cleanData);
+      const tenHlv = (cleanData.nhanVat && cleanData.nhanVat.ten) || (AccountManager.getActiveAccount && AccountManager.getActiveAccount().trainerName) || "huan-luyen-vien";
+      const fileName = `pokemon-3d-save-${chuanHoaTenFileHlvV114(tenHlv)}.json`;
+      const wrapper = {
+        format: "POKEMON_3D_SAVE_JSON_V1",
+        appVersion: "1.1.6",
+        exportedAt: Date.now(),
+        trainerName: tenHlv,
+        checksum: checksum,
+        backupCode: backupCode,
+        saveData: cleanData
+      };
+      return { fileName, jsonText: JSON.stringify(wrapper, null, 2), wrapper };
     }
 
     function giaiMaSaveBackup(rawCode) {
-      const s = String(rawCode || "").trim();
-      if (!s) throw new Error("Mã lưu trữ đang trống!");
-      if (s.startsWith("PKM2:")) {
-        const parts = s.split(":");
-        if (parts.length !== 3) throw new Error("Định dạng mã nén PKM2 không hợp lệ!");
+      const trimmed = String(rawCode || "").trim();
+      if (!trimmed) throw new Error("Mã Save đang trống!");
+      const compact = trimmed.replace(/\s+/g, "");
+      // 1) Hỗ trợ tương thích ngược định dạng nén có checksum PKM2 / PKM1
+      if (compact.startsWith("PKM2:")) {
+        const parts = compact.split(":");
+        if (parts.length !== 3 || !parts[1] || !parts[2]) throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
         const [, chk, b64] = parts;
-        if (tinhChecksumSave(b64) !== chk) throw new Error("Mã lưu trữ PKM2 bị sai hoặc thiếu ký tự (lỗi checksum)!");
-        return StorageManager.parseSafe("PKZ1:" + b64);
+        if (tinhChecksumSave(b64) !== chk) throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+        const parsed = StorageManager.parseSafe("PKZ1:" + b64);
+        if (!parsed || typeof parsed !== "object") throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+        return parsed;
       }
-      if (s.startsWith("PKM1:")) {
-        const parts = s.split(":");
-        if (parts.length !== 3) throw new Error("Định dạng mã PKM1 không hợp lệ!");
+      if (compact.startsWith("PKM1:")) {
+        const parts = compact.split(":");
+        if (parts.length !== 3 || !parts[1] || !parts[2]) throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
         const [, chk, b64] = parts;
-        if (tinhChecksumSave(b64) !== chk) throw new Error("Mã lưu trữ bị sai hoặc thiếu ký tự (lỗi checksum)!");
+        if (tinhChecksumSave(b64) !== chk) throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return JSON.parse(new TextDecoder().decode(bytes));
       }
-      return giaiMaChuoiLuu(s);
-    }
-
-    function maHoaChuoiLuu(obj) {
-      const packed = StorageManager.packSave(obj);
-      const b64 = packed.startsWith("PKZ1:") ? packed.slice(5) : packed;
-      return `PKM2:${tinhChecksumSave(b64)}:${b64}`;
-    }
-    function giaiMaChuoiLuu(ch) {
-      const s = (ch || "").trim(); if (!s) throw new Error("Trống");
-      if (s.startsWith("PKM2:") || s.startsWith("PKM1:")) return giaiMaSaveBackup(s);
-      if (s.startsWith("PKZ1:")) return StorageManager.parseSafe(s);
-      if (/^QV\d+:/.test(s)) {
-        const payload = s.slice(s.indexOf(":") + 1);
+      // 2) Hỗ trợ file .json (gói chuẩn POKEMON_3D_SAVE_JSON_V1 có checksum hoặc JSON gốc)
+      if (trimmed.startsWith("{")) {
+        let obj;
+        try { obj = JSON.parse(trimmed); } catch (_) {
+          throw new Error("File/Mã JSON không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+        }
+        if (obj && obj.format === "POKEMON_3D_SAVE_JSON_V1") {
+          if (obj.saveData && typeof obj.saveData === "object") {
+            if (typeof obj.checksum === "string" && obj.checksum.length >= 6) {
+              const expectedChk = tinhChecksumSave(JSON.stringify(obj.saveData));
+              if (expectedChk !== obj.checksum) {
+                throw new Error("File Save (.json) đã bị chỉnh sửa hoặc hỏng dữ liệu (lỗi checksum), vui lòng kiểm tra lại!");
+              }
+            }
+            return obj.saveData;
+          }
+          if (typeof obj.backupCode === "string" && obj.backupCode.trim()) {
+            return giaiMaSaveBackup(obj.backupCode);
+          }
+          throw new Error("File Save (.json) thiếu trường dữ liệu bắt buộc!");
+        }
+        return obj;
+      }
+      // 3) Hỗ trợ định dạng cũ PKZ1: / QV\d+:
+      if (compact.startsWith("PKZ1:")) return StorageManager.parseSafe(compact);
+      if (/^QV\d+:/.test(compact)) {
+        const payload = compact.slice(compact.indexOf(":") + 1);
         const bin = atob(payload), bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return JSON.parse(new TextDecoder().decode(bytes));
       }
-      return JSON.parse(s);
+      // 4) V115: Chuẩn Base64 tiếng Việt (eyJ... tạo từ btoa(unescape(encodeURIComponent(JSON.stringify(...)))))
+      if (!/^[A-Za-z0-9+/=_-]+$/.test(compact)) {
+        throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+      }
+      let normB64 = compact.replace(/-/g, "+").replace(/_/g, "/");
+      while (normB64.length % 4 !== 0) normB64 += "=";
+      let decodedJsonStr = "";
+      try {
+        decodedJsonStr = decodeURIComponent(escape(atob(normB64)));
+      } catch (_) {
+        const bin = atob(normB64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        decodedJsonStr = new TextDecoder().decode(bytes);
+      }
+      const parsedObj = JSON.parse(decodedJsonStr);
+      if (!parsedObj || typeof parsedObj !== "object") {
+        throw new Error("Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!");
+      }
+      return parsedObj;
+    }
+
+    function maHoaChuoiLuu(obj) {
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+    }
+    function giaiMaChuoiLuu(ch) {
+      return giaiMaSaveBackup(ch);
     }
 
     // ==================== LOGIC CHIẾN ĐẤU SÂU (HỌC CHIÊU, PP, TRẠNG THÁI, NỘI TẠI, ÁNH KIM) ====================
@@ -17811,7 +18904,7 @@
         return choNhanh(900);
       }
       elTieuDeHocChieu.textContent = `✨ ${quai.ten} muốn học ${cm.ten}!`;
-      elMoTaHocChieu.textContent = `${cm.ten} • Hệ ${DU_LIEU_HE[cm.he].ten} • SM ${cm.sucManh || 0} • PP ${cm.ppToiDa}${cm.moTaPhu ? " — " + cm.moTaPhu : ""}. Chọn 1 chiêu cũ để thay thế:`;
+      elMoTaHocChieu.textContent = `${cm.ten} • Hệ ${DU_LIEU_HE[cm.he].ten} • Sức mạnh (SM): ${cm.sucManh || 0} • Lượt dùng (PP): ${cm.ppToiDa}${cm.moTaPhu ? " — " + cm.moTaPhu : ""}. Chọn 1 chiêu cũ để thay thế:`;
       elDanhSachThayChieu.innerHTML = "";
       if (elNutBoQuaHocChieu) elNutBoQuaHocChieu.textContent = "Không học chiêu này";
       return new Promise(resolve => {
@@ -17819,7 +18912,7 @@
         quai.chieu.forEach((idCu, idx) => {
           const c = DU_LIEU_CHIEU[idCu], nut = document.createElement("button");
           nut.type = "button"; nut.className = "nut-phu-lon";
-          nut.textContent = `Thay ${c.ten} (${DU_LIEU_HE[c.he].icon} ${DU_LIEU_HE[c.he].ten} • SM ${c.sucManh || 0} • PP ${c.ppToiDa})`;
+          nut.textContent = `Thay ${c.ten} (${DU_LIEU_HE[c.he].icon} ${DU_LIEU_HE[c.he].ten} • Sức mạnh: ${c.sucManh || 0} • Lượt dùng: ${c.ppToiDa} PP)`;
           nut.onclick = function () {
             phatAmThanh("len_cap"); quai.chieu[idx] = idChieuMoi; quai.pp[idChieuMoi] = cm.ppToiDa;
             hienDienBien(`${quai.ten} quên ${c.ten} và học ${cm.ten}!`, ""); xong();
@@ -18808,6 +19901,7 @@
       if (lenCap) {
         hienBangSoSanhLenCap(cu, nc);
         if (DU_LIEU_TIEN_HOA[nc.id] && nc.cap >= DU_LIEU_TIEN_HOA[nc.id].capCan) { if (await hoiTienHoa(nc)) await choNhanh(850); }
+        StorageManager.save("len_cap");
       }
     }
 
@@ -19460,9 +20554,19 @@
       const elId = document.getElementById("cd-account-id-badge");
       if (elId) elId.textContent = acc.id;
       const elSto = document.getElementById("cd-storage-info");
+      const st = StorageManager.getStorageStats();
       if (elSto) {
-        const st = StorageManager.getStorageStats();
-        elSto.textContent = `${st.idbAvailable ? "💾 IndexedDB chính" : "💾 Bộ nhớ cục bộ"} • Meta ${st.metaKB}KB • Cache ${st.cacheKB}KB • PC ${st.pcCount} quái`;
+        const persistLabel = st.persisted ? "🛡️ Lưu bền vững (Persistent)" : (st.idbAvailable ? "💾 IndexedDB + Backup kép" : "💾 Bộ nhớ cục bộ");
+        elSto.textContent = `${persistLabel} • Cache ${st.cacheKB}KB • PC ${st.pcCount} quái`;
+      }
+      const elLastSave = document.getElementById("cd-last-save-time");
+      if (elLastSave) {
+        if (st.lastSavedAt) {
+          const gioStr = new Date(st.lastSavedAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          elLastSave.textContent = `✅ Đã lưu gần nhất lúc ${gioStr} • ${st.persisted ? "🛡️ Persistent Storage Bật" : "💾 Lưu kép IndexedDB + Local"}`;
+        } else {
+          elLastSave.textContent = `🛡️ Chế độ chống mất dữ liệu (IndexedDB + Backup kép)`;
+        }
       }
       const elTen = document.getElementById("cd-input-ten-hlv");
       if (elTen) {
@@ -20057,6 +21161,10 @@
     }
 
     function khoiTaoTrangThaiGameMoi(idQuaiKhoiDau) {
+      if (!StorageManager.isBootReady()) {
+        hienThongBaoNoi("⏳ Đang kiểm tra dữ liệu lưu cũ, vui lòng đợi trong giây lát...");
+        return false;
+      }
       TRANG_THAI.tuDo = taoTuDoMacDinh();
       TRANG_THAI.doiHinh = [taoQuai(idQuaiKhoiDau, CAN_BANG_GAME.CAP_KHOI_DAU)];
       TRANG_THAI.pcStorage = [];
@@ -20123,9 +21231,14 @@
         <button type="button" id="nut-chon-quai" class="nut-chinh">Chọn quái này</button>`;
       ganBieuTuongQuaiVaoKhung(elKhungChiTiet.querySelector(".khung-emoji"), q);
       document.getElementById("nut-chon-quai").onclick = function () {
+        if (!StorageManager.isBootReady()) {
+          hienThongBaoNoi("⏳ Đang kiểm tra dữ liệu lưu cũ, vui lòng đợi...");
+          return;
+        }
         phatAmThanh("bam_nut");
-        khoiTaoTrangThaiGameMoi(q.id);
-        luuGame(true); chuyenMan("ban_do");
+        if (khoiTaoTrangThaiGameMoi(q.id) === false) return;
+        StorageManager.flushEmergency("tao_game_moi");
+        chuyenMan("ban_do");
       };
     }
 
@@ -21123,6 +22236,7 @@
             q.cap = Math.min(CAP_TOI_DA, q.cap + 1); capNhatChiSoTheoCap(q, true);
             phatAmThanh("len_cap"); hienThongBaoNoi(`🍬 ${q.ten} đã lên Cấp ${q.cap}!`);
             if (DU_LIEU_TIEN_HOA[q.id] && q.cap >= DU_LIEU_TIEN_HOA[q.id].capCan) await hoiTienHoa(q, false);
+            StorageManager.save("len_cap");
           } else if (loai === "shiny_elixir") {
             q.isShiny = true; q.laAnhKim = true; ghiNhanSoSuuTap(q.id, true, true);
             phatAmThanh("shiny_sparkle"); hienThongBaoNoi(`✨ ${q.ten} đã biến đổi thành dạng Shiny!`);
@@ -22131,121 +23245,142 @@
       return TRANG_THAI.xeHoi;
     }
 
-    // ===== V99: OBJECT POOL HẠT XE HƠI 3D (BỤI ĐẤT, SÓNG BIỂN, BOOST/DRIFT, KHÓI & TIA LỬA ĐỘ BỀN) =====
+    // ===== V99 + V116: STRICT INSTANCEDMESH OBJECT POOL HẠT XE HƠI 3D (CHỈ 2 DRAW CALLS THAY VÌ 140!) =====
     const POOL_HAT_XE_3D_V99 = {
       khoiTao: false,
       geoHat: null,
+      matHat: null,
+      instHat: null,
       geoSong: null,
-      dsMesh: [],
-      dsSong: [],
+      matSong: null,
+      instSong: null,
+      slotsHat: [],
+      slotsSong: [],
       conTroHat: 0,
       conTroSong: 0,
       boDemHat: 0,
       boDemKhoi: 0,
+      _elGioTocDo: null,
       vatLy: { tocDoTruoc: 0, roll: 0, pitch: 0, steer: 0, fovNow: 56, demPhanh: 0 }
     };
 
     function gioiHanPoolXeV99() {
       const mobile = typeof laThietBiDiDong === "function" && laThietBiDiDong();
       const q = (typeof TRANG_THAI !== "undefined" && TRANG_THAI.chatLuongDoHoa) || "cao";
+      // V116 Strict Particle Budget: tối đa <= 120 hạt trên Mobile và <= 250 hạt trên PC
+      const maxHard = mobile ? 96 : 180;
       const base = mobile
-        ? (q === "thap" ? 24 : (q === "trung_binh" ? 56 : 84))
-        : (q === "thap" ? 32 : (q === "trung_binh" ? 72 : 120));
+        ? (q === "thap" ? 32 : (q === "trung_binh" ? 64 : 96))
+        : (q === "thap" ? 48 : (q === "trung_binh" ? 110 : 180));
       const scale = (typeof TG3D !== "undefined" && TG3D.autoParticleScale) ? TG3D.autoParticleScale : 1;
-      return Math.max(16, Math.round(base * scale));
+      return Math.min(maxHard, Math.max(16, Math.round(base * scale)));
     }
 
     function damBaoPoolHatXe3DV99() {
       if (typeof THREE === "undefined" || typeof TG3D === "undefined" || !TG3D.scene) return false;
+      const p = POOL_HAT_XE_3D_V99;
+      if (p.khoiTao && p.instHat && p.instSong) return true;
       const mucTieu = gioiHanPoolXeV99();
-      if (POOL_HAT_XE_3D_V99.khoiTao && POOL_HAT_XE_3D_V99.dsMesh.length >= mucTieu) return true;
-      if (!POOL_HAT_XE_3D_V99.geoHat) POOL_HAT_XE_3D_V99.geoHat = new THREE.SphereGeometry(0.18, 6, 5);
-      if (!POOL_HAT_XE_3D_V99.geoSong) POOL_HAT_XE_3D_V99.geoSong = new THREE.RingGeometry(0.32, 0.56, 12);
-      while (POOL_HAT_XE_3D_V99.dsMesh.length < mucTieu) {
-        const mat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.7, depthWrite: false });
-        const m = new THREE.Mesh(POOL_HAT_XE_3D_V99.geoHat, mat);
-        m.visible = false;
-        m.userData = { active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.6, scale0: 0.6, scale1: 1.8, gravity: 0, additive: false };
-        TG3D.scene.add(m);
-        POOL_HAT_XE_3D_V99.dsMesh.push(m);
+      const mucSong = Math.min(24, Math.max(8, Math.floor(mucTieu / 6)));
+      const dPool = TG3D.dummyObj || new THREE.Object3D();
+      dPool.position.set(0, -100, 0);
+      dPool.rotation.set(0, 0, 0);
+      dPool.scale.set(0, 0, 0);
+      dPool.updateMatrix();
+
+      p.geoHat = new THREE.SphereGeometry(0.18, 6, 5);
+      p.matHat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, depthWrite: false });
+      p.instHat = new THREE.InstancedMesh(p.geoHat, p.matHat, mucTieu);
+      p.instHat.frustumCulled = false;
+      p.slotsHat = [];
+      const cInit = damBaoTempV100() ? _TEMP_V100.color.setHex(0xe2e8f0) : new THREE.Color(0xe2e8f0);
+      for (let i = 0; i < mucTieu; i++) {
+        p.instHat.setMatrixAt(i, dPool.matrix);
+        if (p.instHat.setColorAt) p.instHat.setColorAt(i, cInit);
+        p.slotsHat.push({ active: false, hidden: true, x: 0, y: -100, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.6, scale0: 0.6, scale1: 1.8, gravity: 0 });
       }
-      const mucSong = Math.max(6, Math.floor(mucTieu / 6));
-      while (POOL_HAT_XE_3D_V99.dsSong.length < mucSong) {
-        const matS = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide, transparent: true, opacity: 0.65, depthWrite: false });
-        const s = new THREE.Mesh(POOL_HAT_XE_3D_V99.geoSong, matS);
-        s.rotation.x = -Math.PI / 2;
-        s.visible = false;
-        s.userData = { active: false, life: 0, maxLife: 0.55 };
-        TG3D.scene.add(s);
-        POOL_HAT_XE_3D_V99.dsSong.push(s);
+      p.instHat.instanceMatrix.needsUpdate = true;
+      if (p.instHat.instanceColor) p.instHat.instanceColor.needsUpdate = true;
+      TG3D.scene.add(p.instHat);
+
+      p.geoSong = new THREE.RingGeometry(0.32, 0.56, 12);
+      p.matSong = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide, transparent: true, opacity: 0.62, depthWrite: false });
+      p.instSong = new THREE.InstancedMesh(p.geoSong, p.matSong, mucSong);
+      p.instSong.frustumCulled = false;
+      p.slotsSong = [];
+      for (let i = 0; i < mucSong; i++) {
+        p.instSong.setMatrixAt(i, dPool.matrix);
+        p.slotsSong.push({ active: false, hidden: true, x: 0, y: -100, z: 0, life: 0, maxLife: 0.52 });
       }
-      POOL_HAT_XE_3D_V99.khoiTao = true;
+      p.instSong.instanceMatrix.needsUpdate = true;
+      TG3D.scene.add(p.instSong);
+
+      p.khoiTao = true;
       return true;
     }
 
     function donSachPoolHatXe3DV99() {
       const p = POOL_HAT_XE_3D_V99;
-      p.dsMesh.forEach(m => {
-        try {
-          if (m.parent) m.parent.remove(m);
-          if (m.material) m.material.dispose();
-        } catch (_) {}
-      });
-      p.dsSong.forEach(s => {
-        try {
-          if (s.parent) s.parent.remove(s);
-          if (s.material) s.material.dispose();
-        } catch (_) {}
-      });
+      if (p.instHat) {
+        try { if (p.instHat.parent) p.instHat.parent.remove(p.instHat); p.instHat.dispose(); } catch (_) {}
+        p.instHat = null;
+      }
+      if (p.instSong) {
+        try { if (p.instSong.parent) p.instSong.parent.remove(p.instSong); p.instSong.dispose(); } catch (_) {}
+        p.instSong = null;
+      }
       if (p.geoHat) { try { p.geoHat.dispose(); } catch (_) {} p.geoHat = null; }
+      if (p.matHat) { try { p.matHat.dispose(); } catch (_) {} p.matHat = null; }
       if (p.geoSong) { try { p.geoSong.dispose(); } catch (_) {} p.geoSong = null; }
-      p.dsMesh = [];
-      p.dsSong = [];
+      if (p.matSong) { try { p.matSong.dispose(); } catch (_) {} p.matSong = null; }
+      p.slotsHat = [];
+      p.slotsSong = [];
       p.khoiTao = false;
       p.conTroHat = 0;
       p.conTroSong = 0;
-      const elGio = document.getElementById("lop-gio-toc-do-3d");
+      const elGio = p._elGioTocDo || document.getElementById("lop-gio-toc-do-3d");
       if (elGio) elGio.style.opacity = "0";
     }
 
     function banHatXe3DV99(x, y, z, opts) {
       if (dangGiamChuyenDong() || (typeof CAI_DAT !== "undefined" && !CAI_DAT.hieuUngHat)) return;
       if (!damBaoPoolHatXe3DV99()) return;
-      const ds = POOL_HAT_XE_3D_V99.dsMesh;
+      const p = POOL_HAT_XE_3D_V99;
+      const ds = p.slotsHat;
       if (!ds.length) return;
-      const m = ds[POOL_HAT_XE_3D_V99.conTroHat % ds.length];
-      POOL_HAT_XE_3D_V99.conTroHat = (POOL_HAT_XE_3D_V99.conTroHat + 1) % ds.length;
-      const ud = m.userData;
-      ud.active = true;
-      ud.life = opts.life || 0.55;
-      ud.maxLife = ud.life;
-      ud.vx = opts.vx || 0;
-      ud.vy = opts.vy || 0.9;
-      ud.vz = opts.vz || 0;
-      ud.scale0 = opts.scale0 || 0.6;
-      ud.scale1 = opts.scale1 || 1.7;
-      ud.gravity = opts.gravity || 0;
-      m.position.set(x, y, z);
-      m.scale.setScalar(ud.scale0);
-      m.material.color.setHex(opts.color || 0xd6d3d1);
-      m.material.opacity = opts.opacity || 0.72;
-      m.material.blending = opts.additive ? THREE.AdditiveBlending : THREE.NormalBlending;
-      m.visible = true;
+      const idx = p.conTroHat % ds.length;
+      p.conTroHat = (idx + 1) % ds.length;
+      const s = ds[idx];
+      s.active = true;
+      s.hidden = false;
+      s.x = x; s.y = y; s.z = z;
+      s.life = opts.life || 0.55;
+      s.maxLife = s.life;
+      s.vx = opts.vx || 0;
+      s.vy = opts.vy || 0.9;
+      s.vz = opts.vz || 0;
+      s.scale0 = opts.scale0 || 0.6;
+      s.scale1 = opts.scale1 || 1.7;
+      s.gravity = opts.gravity || 0;
+      if (p.instHat && p.instHat.setColorAt && damBaoTempV100()) {
+        p.instHat.setColorAt(idx, _TEMP_V100.color.setHex(opts.color || 0xd6d3d1));
+        if (p.instHat.instanceColor) p.instHat.instanceColor.needsUpdate = true;
+      }
     }
 
     function banGonSongXe3DV99(x, y, z) {
       if (dangGiamChuyenDong() || !damBaoPoolHatXe3DV99()) return;
-      const ds = POOL_HAT_XE_3D_V99.dsSong;
+      const p = POOL_HAT_XE_3D_V99;
+      const ds = p.slotsSong;
       if (!ds.length) return;
-      const s = ds[POOL_HAT_XE_3D_V99.conTroSong % ds.length];
-      POOL_HAT_XE_3D_V99.conTroSong = (POOL_HAT_XE_3D_V99.conTroSong + 1) % ds.length;
-      s.position.set(x, y + 0.06, z);
-      s.scale.setScalar(0.7);
-      s.material.opacity = 0.65;
-      s.userData.active = true;
-      s.userData.life = 0.52;
-      s.userData.maxLife = 0.52;
-      s.visible = true;
+      const idx = p.conTroSong % ds.length;
+      p.conTroSong = (idx + 1) % ds.length;
+      const s = ds[idx];
+      s.active = true;
+      s.hidden = false;
+      s.x = x; s.y = y + 0.06; s.z = z;
+      s.life = 0.52;
+      s.maxLife = 0.52;
     }
 
     function taoMoHinhXe3D(idXe, opts) {
@@ -22439,6 +23574,9 @@
         g.add(bongXe);
       }
 
+      if (typeof gopMeshTinhToanBanDoV116 === "function") {
+        gopMeshTinhToanBanDoV116(thanXe, [denPhaGroup, ...denHauGlows], { minCount: 2, skipGlobal: true, skipMats: denHauMats });
+      }
       g.userData = {
         carId: idXe,
         thanXe: thanXe,
@@ -22458,35 +23596,93 @@
     function capNhatVatLyVaHieuUngXe3DV99(dt, info) {
       const p = POOL_HAT_XE_3D_V99;
       const vl = p.vatLy;
-      // 1) Cập nhật hoạt ảnh cho toàn bộ hạt xe đang bay trong Pool (ngay cả sau khi dừng/xuống xe)
-      if (p.khoiTao) {
-        for (let i = 0; i < p.dsMesh.length; i++) {
-          const m = p.dsMesh[i], ud = m.userData;
-          if (!ud.active) continue;
-          ud.life -= dt;
-          if (ud.life <= 0) { ud.active = false; m.visible = false; continue; }
-          ud.vy -= ud.gravity * dt;
-          m.position.x += ud.vx * dt;
-          m.position.y += ud.vy * dt;
-          m.position.z += ud.vz * dt;
-          const tNorm = 1 - (ud.life / Math.max(0.05, ud.maxLife));
-          m.scale.setScalar(ud.scale0 + (ud.scale1 - ud.scale0) * tNorm);
-          m.material.opacity = Math.max(0, (1 - tNorm) * 0.72);
+      // 1) V116: Cập nhật InstancedMesh hạt xe (2 draw calls cố định, Zero-GC!)
+      if (p.khoiTao && TG3D.dummyObj) {
+        const dP = TG3D.dummyObj;
+        let dirtyHat = false;
+        if (p.instHat) {
+          dP.rotation.set(0, 0, 0);
+          for (let i = 0; i < p.slotsHat.length; i++) {
+            const s = p.slotsHat[i];
+            if (!s.active) {
+              if (!s.hidden) {
+                s.hidden = true;
+                dP.position.set(0, -100, 0);
+                dP.scale.set(0, 0, 0);
+                dP.updateMatrix();
+                p.instHat.setMatrixAt(i, dP.matrix);
+                dirtyHat = true;
+              }
+              continue;
+            }
+            s.life -= dt;
+            if (s.life <= 0) {
+              s.active = false;
+              s.hidden = true;
+              dP.position.set(0, -100, 0);
+              dP.scale.set(0, 0, 0);
+              dP.updateMatrix();
+              p.instHat.setMatrixAt(i, dP.matrix);
+              dirtyHat = true;
+              continue;
+            }
+            s.vy -= s.gravity * dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.z += s.vz * dt;
+            const tNorm = 1 - (s.life / Math.max(0.05, s.maxLife));
+            const sc = (s.scale0 + (s.scale1 - s.scale0) * tNorm) * Math.max(0.08, 1 - tNorm * 0.55);
+            dP.position.set(s.x, s.y, s.z);
+            dP.scale.set(sc, sc, sc);
+            dP.updateMatrix();
+            p.instHat.setMatrixAt(i, dP.matrix);
+            dirtyHat = true;
+          }
+          if (dirtyHat) p.instHat.instanceMatrix.needsUpdate = true;
         }
-        for (let i = 0; i < p.dsSong.length; i++) {
-          const s = p.dsSong[i], ud = s.userData;
-          if (!ud.active) continue;
-          ud.life -= dt;
-          if (ud.life <= 0) { ud.active = false; s.visible = false; continue; }
-          const tNorm = 1 - (ud.life / Math.max(0.05, ud.maxLife));
-          s.scale.setScalar(0.75 + tNorm * 2.6);
-          s.material.opacity = Math.max(0, (1 - tNorm) * 0.62);
+        let dirtySong = false;
+        if (p.instSong) {
+          dP.rotation.set(-Math.PI / 2, 0, 0);
+          for (let i = 0; i < p.slotsSong.length; i++) {
+            const s = p.slotsSong[i];
+            if (!s.active) {
+              if (!s.hidden) {
+                s.hidden = true;
+                dP.position.set(0, -100, 0);
+                dP.scale.set(0, 0, 0);
+                dP.updateMatrix();
+                p.instSong.setMatrixAt(i, dP.matrix);
+                dirtySong = true;
+              }
+              continue;
+            }
+            s.life -= dt;
+            if (s.life <= 0) {
+              s.active = false;
+              s.hidden = true;
+              dP.position.set(0, -100, 0);
+              dP.scale.set(0, 0, 0);
+              dP.updateMatrix();
+              p.instSong.setMatrixAt(i, dP.matrix);
+              dirtySong = true;
+              continue;
+            }
+            const tNorm = 1 - (s.life / Math.max(0.05, s.maxLife));
+            const sc = 0.75 + tNorm * 2.5;
+            dP.position.set(s.x, s.y, s.z);
+            dP.scale.set(sc, sc, 1);
+            dP.updateMatrix();
+            p.instSong.setMatrixAt(i, dP.matrix);
+            dirtySong = true;
+          }
+          if (dirtySong) p.instSong.instanceMatrix.needsUpdate = true;
         }
       }
 
       const xh = TRANG_THAI.xeHoi;
       const dangLai = Boolean(TG3D.xeDangLai3D && xh && xh.dangLaiXe && xh.activeCarId && xh.soHuu[xh.activeCarId]);
-      const elGioTocDo = document.getElementById("lop-gio-toc-do-3d");
+      if (!p._elGioTocDo) p._elGioTocDo = document.getElementById("lop-gio-toc-do-3d");
+      const elGioTocDo = p._elGioTocDo;
 
       if (!dangLai) {
         // Khi đi bộ -> trả FOV mượt về 56, ẩn luồng gió tốc độ & tắt tiếng động cơ xe
@@ -22641,7 +23837,7 @@
 
         // Hiệu ứng Tăng tốc / Drift ở ống xả (Rolls-Royce hào quang vàng kim; Skibidi cầu vồng hài hước)
         if (dangBoost || dangDrift) {
-          const cauVong = [0xef4444, 0xf59e0b, 0x22c55e, 0x38bdf8, 0xa855f7, 0xf472b6];
+          const cauVong = _CAU_VONG_V116;
           const exArr = ud.exhaustOffsets || [];
           for (let ei = 0; ei < exArr.length; ei++) {
             const ePos = localToWorld(exArr[ei][0], exArr[ei][1], exArr[ei][2]);
@@ -22732,8 +23928,16 @@
       if (bXe) {
         bXe.classList.toggle("an", !curState || !curData);
         if (curState && curData) {
+          const trenCauBien = typeof kiemTraTrenCauVuotBienV111 === "function"
+            ? kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z)
+            : null;
+          const khoaTrenCau = Boolean(xh.dangLaiXe && trenCauBien && trenCauBien.distTuDauCau >= 1.5);
           bXe.classList.toggle("dang-lai", Boolean(xh.dangLaiXe));
-          bXe.textContent = xh.dangLaiXe ? `🚶 Xuống ${curData.emoji}` : `🚗 Lên ${curData.ten}`;
+          bXe.dataset.khoaTrenCauV115 = khoaTrenCau ? "1" : "";
+          bXe.style.opacity = khoaTrenCau ? "0.65" : "";
+          bXe.textContent = khoaTrenCau
+            ? "🔒 Đang trên cầu"
+            : (xh.dangLaiXe ? `🚶 Xuống ${curData.emoji}` : `🚗 Lên ${curData.ten}`);
         }
       }
       const bCoi = document.getElementById("nut-coi-xe-3d");
@@ -22770,9 +23974,9 @@
         hienThongBaoNoi(`🚗 Đã lên ${curData.ten} (Tốc độ ×${curData.heSoTocDo})!`);
       } else {
         const dangGiuaCau = typeof kiemTraTrenCauVuotBienV111 === "function" ? kiemTraTrenCauVuotBienV111(TRANG_THAI.viTri3D.x, TRANG_THAI.viTri3D.z) : null;
-        if (dangGiuaCau && dangGiuaCau.distTuDauCau > 4.5) {
+        if (dangGiuaCau && dangGiuaCau.distTuDauCau > 1.5) {
           phatAmThanh("khong_hieu_qua");
-          hienThongBaoNoi("⚠️ Đang chạy trên Cầu Vượt Biển cao tốc! Hãy lái vào bờ hoặc qua hết cầu rồi mới xuống xe.");
+          hienThongBaoNoi("🔒 Không thể xuống xe giữa Cầu Vượt Biển! Hãy lái vào bờ hoặc qua hết cầu.", "canh_bao");
           return;
         }
         xh.dangLaiXe = false;
@@ -23478,8 +24682,8 @@
         screen.orientation.addEventListener("change", dongBoXoayVaKichThuocV91);
       }
       if (window.visualViewport) window.visualViewport.addEventListener("resize", dongBoXoayVaKichThuocV91);
-      document.addEventListener("visibilitychange", () => { if (document.hidden) { resetDieuKhienVaCamera3D({ xoaPhim: true }); luuGame(true); } else if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal()) { batVongLap3D(); } });
-      window.addEventListener("pagehide", () => { luuGame(true); tamDungVongLap3D(); if (TG3D.renderer) TG3D.renderer.dispose(); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { resetDieuKhienVaCamera3D({ xoaPhim: true }); } else if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal()) { batVongLap3D(); } });
+      window.addEventListener("pagehide", () => { tamDungVongLap3D(); if (TG3D.renderer) TG3D.renderer.dispose(); });
     }
 
     function ganSuKien() {
@@ -23490,7 +24694,11 @@
 
       elNutChoiTiepChinh.onclick = () => { const s = timSlotGanNhat(); if (!s) return; const kq = docSlotAnToan(s); if (!kq) return; phatAmThanh("bam_nut"); apDungDuLieuLuuVaoGame(kq.duLieu, s); if (kq.tuDuPhong) hienThongBaoNoi("Đã khôi phục từ bản dự phòng"); chuyenMan("ban_do"); };
       document.getElementById("nut-chon-o-luu-chinh").onclick = () => { phatAmThanh("bam_nut"); moModalChonOLuu("chon"); };
-      document.getElementById("nut-choi-moi-chinh").onclick = () => { phatAmThanh("bam_nut"); document.getElementById("modal-chon-che-do-moi").classList.remove("an"); };
+      document.getElementById("nut-choi-moi-chinh").onclick = () => {
+        if (!StorageManager.isBootReady()) { hienThongBaoNoi("⏳ Đang kiểm tra dữ liệu lưu cũ, vui lòng đợi..."); return; }
+        phatAmThanh("bam_nut");
+        document.getElementById("modal-chon-che-do-moi").classList.remove("an");
+      };
       document.getElementById("nut-am-thanh-goc-menu").onclick = () => { AudioEngine.toggleMute(); };
       const bAmHud = document.getElementById("nut-am-thanh-hud-3d");
       if (bAmHud) bAmHud.onclick = () => {
@@ -23583,7 +24791,7 @@
       document.getElementById("nut-tui-map-chinh").onclick = () => { phatAmThanh("bam_nut"); moModalTuiMap(); };
       document.getElementById("nut-doi-hinh-map").onclick = () => { phatAmThanh("bam_nut"); moManDoiHinh("ban_do"); };
 
-      document.getElementById("nut-luu-ngay").onclick = () => { phatAmThanh("bam_nut"); luuGame(false); elModalMenu.classList.add("an"); batVongLap3D(); };
+      document.getElementById("nut-luu-ngay").onclick = () => { phatAmThanh("bam_nut"); elModalMenu.classList.add("an"); if (typeof luuGameThuCongV112 === "function") luuGameThuCongV112(); else luuGame(false); batVongLap3D(); };
       // Sự kiện Cài đặt (lưu localStorage ngay, áp dụng không cần tải lại)
       document.getElementById("cd-nhac").oninput = e => { CAI_DAT.amLuongNhac = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-sfx").oninput = e => { CAI_DAT.amLuongSfx = Number(e.target.value); luuCaiDat(); apDungCaiDatNgay(false); };
@@ -23683,8 +24891,10 @@
       document.getElementById("cd-nhanh-tb").onclick = () => { phatAmThanh("bam_nut"); CAI_DAT.tuDongNhanhThongBao = !CAI_DAT.tuDongNhanhThongBao; luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-tat-rung-mh").onclick = () => { phatAmThanh("bam_nut"); CAI_DAT.tatRungManHinh = !CAI_DAT.tatRungManHinh; luuCaiDat(); apDungCaiDatNgay(false); };
       document.getElementById("cd-co-chu").onclick = () => { phatAmThanh("bam_nut"); CAI_DAT.coChu = CAI_DAT.coChu === "nho" ? "vua" : CAI_DAT.coChu === "vua" ? "lon" : "nho"; luuCaiDat(); apDungCaiDatNgay(false); };
-      document.getElementById("cd-xuat-ma").onclick = () => { phatAmThanh("bam_nut"); elModalCaiDat.classList.add("an"); moModalSaoLuu(true); };
-      document.getElementById("cd-nhap-ma").onclick = () => { phatAmThanh("bam_nut"); elModalCaiDat.classList.add("an"); moModalSaoLuu(false); };
+      const _bCdXuatLegacy = document.getElementById("cd-xuat-ma");
+      if (_bCdXuatLegacy) _bCdXuatLegacy.onclick = () => { phatAmThanh("bam_nut"); if (typeof xuatVaSaoChepMaSaveV112 === "function") xuatVaSaoChepMaSaveV112(); };
+      const _bCdNhapLegacy = document.getElementById("cd-nhap-ma");
+      if (_bCdNhapLegacy) _bCdNhapLegacy.onclick = () => { phatAmThanh("bam_nut"); if (typeof moHopKhoiPhucMaSaveV112 === "function") moHopKhoiPhucMaSaveV112(); };
       // Xóa toàn bộ dữ liệu với xác nhận 2 bước
       document.getElementById("cd-xoa-tat-ca").onclick = () => {
         phatAmThanh("bam_nut");
@@ -25254,14 +26464,20 @@
           TRANG_THAI.thoiTietDong = dsTt[Math.floor(Math.random() * dsTt.length)];
           capNhatHienThiThoiTiet();
         }, 180000);
-        // Page Visibility API: Dừng ngay toàn bộ vòng lặp 3D & VFX khi ẩn tab / tắt màn hình, tự khôi phục khi mở lại
+        // Page Visibility API + Exit Hooks: Lưu ĐỒNG BỘ KHẨN CẤP ngay lập tức khi ẩn tab / vuốt thoát app / tắt màn hình!
+        const luuKhanCapKhiThoatV112 = (lyDo) => {
+          if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0) {
+            StorageManager.flushEmergency(lyDo, { silentUi: true, skipCloud: true });
+            if (typeof window.CloudSync !== "undefined" && window.CloudSync.state && window.CloudSync.state.mode === "authenticated" && typeof window.CloudSync.pushToCloudNow === "function") {
+              try { window.CloudSync.pushToCloudNow(); } catch (_) {}
+            }
+          }
+        };
         document.addEventListener("visibilitychange", () => {
           if (document.hidden) {
             if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
             if (typeof donSachVfxTranChien === "function") donSachVfxTranChien();
-            if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0 && TRANG_THAI.manHienTai === "ban_do") {
-              autoSaveGame("an_tab");
-            }
+            luuKhanCapKhiThoatV112("an_tab");
           } else {
             if (TRANG_THAI.manHienTai === "ban_do" && !dangMoBatKyModal() && typeof batVongLap3D === "function") {
               batVongLap3D();
@@ -25270,14 +26486,14 @@
         });
         window.addEventListener("pagehide", () => {
           if (typeof tamDungVongLap3D === "function") tamDungVongLap3D();
-          if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0) autoSaveGame("thoat_trang");
+          luuKhanCapKhiThoatV112("thoat_trang");
           if (window._ivThoiTietV100) { clearInterval(window._ivThoiTietV100); window._ivThoiTietV100 = null; }
           if (typeof donSachPoolHatXe3DV99 === "function") donSachPoolHatXe3DV99();
           if (typeof donSachPoolHatNo3DV100 === "function") donSachPoolHatNo3DV100();
           if (typeof donSachVfxTranChien === "function") donSachVfxTranChien();
         });
         window.addEventListener("beforeunload", () => {
-          if (TRANG_THAI.doiHinh && TRANG_THAI.doiHinh.length > 0) autoSaveGame("thoat_trang");
+          luuKhanCapKhiThoatV112("thoat_trang");
         });
       }
       // Nút "Chơi lại từ đầu" với xác nhận 2 bước an toàn
@@ -25311,6 +26527,11 @@
     }
 
     async function khoiTaoGame() {
+      // V112 Boot Lock: BẮT BUỘC hoàn tất StorageManager.init() (request persist + đọc & đối chiếu IndexedDB vs localStorage) TRƯỚC MỌI THAO TÁC KHÁC!
+      TRANG_THAI.coTheLuu = kiemTraStorageDungDuoc();
+      await StorageManager.init();
+      nangCapDuLieuCuNeuCo();
+
       dangKyServiceWorker(); kichHoatBaoVeChongModal(); kichHoatTuDongResumeAudio();
       // Đồng bộ tên HLV mặc định của tài khoản đang kích hoạt
       const accInit = AccountManager.getActiveAccount();
@@ -25364,9 +26585,7 @@
       ganSuKien();
       ganSuKienAutoSaveVaReset();
       khoiTaoPwaInstall();
-      // V96: Nạp toàn bộ file save đầy đủ của tài khoản hiện tại từ IndexedDB (kho lưu chính)
-      await StorageManager.hydrateAccountFromIDB();
-      nangCapDuLieuCuNeuCo();
+      // Boot Lock đã hoàn tất StorageManager.init() ở đầu khoiTaoGame(); cập nhật lại thông tin nút Tiếp tục ngay
       capNhatThongTinNutTiepTucV65();
       const bPcDrawer = document.getElementById("nut-mo-kho-pc-drawer");
       if (bPcDrawer) bPcDrawer.onclick = () => { phatAmThanh("mo_tui"); elModalMenu?.classList?.add("an"); moModalKhoPc(); };
@@ -25402,85 +26621,316 @@
       const khungMM = document.querySelector(".khung-minimap");
       if (khungMM) khungMM.onclick = () => { phatAmThanh("bam_nut"); khungMM.classList.toggle("phong-to"); veMiniMap(true); };
 
+      const bLuuNgayCd = document.getElementById("nut-luu-game-ngay-cd");
+      const inpSaveCd = document.getElementById("input-save-code-cd");
+      const stSaveCd = document.getElementById("status-save-bar-cd");
       const bXuatSave = document.getElementById("nut-xuat-save-cd");
+      const bTaiJsonCd = document.getElementById("nut-tai-file-save-cd");
       const bNhapSave = document.getElementById("nut-nhap-save-cd");
+      const bNapJsonCd = document.getElementById("nut-nap-file-save-cd");
+
+      const inpSaveStart = document.getElementById("input-save-code-start");
+      const stSaveStart = document.getElementById("status-save-bar-start");
+      const bStartCopySave = document.getElementById("btn-start-copy-save");
+      const bStartDlJson = document.getElementById("btn-start-dl-json");
+      const bStartPasteSave = document.getElementById("btn-start-paste-save");
+      const bStartLoadJson = document.getElementById("btn-start-load-json");
+
+      const inputFileSaveJson = document.getElementById("input-nap-file-save-json");
       const modalNhap = document.getElementById("modal-nhap-ma-save");
       const oDanSave = document.getElementById("o-dan-ma-save-backup");
+      const bCopyLaiSave = document.getElementById("nut-copy-lai-ma-save");
       const bOkNhap = document.getElementById("nut-xac-nhan-nhap-save");
       const bDongNhap = document.getElementById("nut-dong-nhap-save");
+      let _activeSaveBarForFileV115 = null;
 
-      if (bXuatSave) bXuatSave.onclick = async () => {
+      function hienTrangThaiThanhSaveV115(statusEl, inputEl, text, loai = "ok") {
+        if (inputEl) {
+          inputEl.classList.remove("ok-v115", "loi-v115");
+          if (loai === "ok") inputEl.classList.add("ok-v115");
+          else if (loai === "err") inputEl.classList.add("loi-v115");
+        }
+        if (statusEl) {
+          statusEl.textContent = text;
+          statusEl.classList.remove("an", "thanh-cong", "loi");
+          statusEl.classList.add(loai === "err" ? "loi" : "thanh-cong");
+        }
+      }
+
+      window.luuGameThuCongV112 = async function luuGameThuCongV112() {
         phatAmThanh("ting");
-        try {
-          if (TRANG_THAI.doiHinh.length === 0) { hienThongBaoNoi("Chưa có tiến trình để sao lưu!"); return; }
-          const ma = xuatMaSaveBackup();
-          let daCopy = false;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            try { await navigator.clipboard.writeText(ma); daCopy = true; } catch (e) {}
-          }
-          if (modalNhap && oDanSave) {
-            document.getElementById("td-ma-save-backup").textContent = "📤 Mã Save của bạn";
-            document.getElementById("mt-ma-save-backup").textContent = daCopy
-              ? "✅ Đã sao chép mã Save vào bộ nhớ tạm! Bạn cũng có thể copy trực tiếp chuỗi bên dưới:"
-              : "Hãy sao chép toàn bộ chuỗi mã bên dưới để cất giữ:";
-            oDanSave.value = ma;
-            if (bOkNhap) bOkNhap.classList.add("an");
-            modalNhap.classList.remove("an");
-          }
-          if (daCopy) {
-            hienThongBaoNoi("Đã sao chép mã lưu trữ! Hãy cất giữ mã này để khôi phục khi cần.");
-          }
-        } catch (err) { console.error(err); hienThongBaoNoi("Không thể tạo mã lưu trữ!"); }
+        if (!TRANG_THAI.doiHinh || TRANG_THAI.doiHinh.length === 0) {
+          hienThongBaoNoi("⚠️ Chưa có tiến trình nào để lưu!");
+          return false;
+        }
+        hienBieuTuongDangLuu("💾 Đang lưu...", "saving");
+        const ok = StorageManager.flushEmergency("thu_cong", { silentUi: true, skipCloud: true });
+        try { await StorageManager.waitForQueue(); } catch (_) {}
+        const gioLuu = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        let cloudMsg = "";
+        if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated" && typeof window.CloudSync.pushToCloudNow === "function") {
+          const okCloud = await window.CloudSync.pushToCloudNow();
+          cloudMsg = okCloud ? " • ☁️ Đã đồng bộ Gmail!" : " • ⚠️ Đã lưu cục bộ (chờ mạng đồng bộ Cloud)";
+        }
+        if (ok) {
+          hienBieuTuongDangLuu(`✅ Đã lưu (${gioLuu})`, "done");
+          hienThongBaoNoi(`✅ Đã lưu lúc ${gioLuu}${cloudMsg}`);
+          capNhatKhuTaiKhoanCaiDat();
+          const elNhaSt = document.getElementById("nha-save-status");
+          if (elNhaSt) elNhaSt.textContent = `✅ Đã lưu lúc ${gioLuu}`;
+          return true;
+        }
+        hienThongBaoNoi("❌ Không thể lưu dữ liệu vào bộ nhớ thiết bị!");
+        return false;
       };
 
-      if (bNhapSave) bNhapSave.onclick = () => {
+      // V115: Bấm "📋 Xuất Mã" trên thanh gọn 1 hàng -> mã hóa Base64 (eyJ...), điền sẵn & bôi đen + copy clipboard + hiện xác nhận xanh ngay dưới thanh
+      window.xuLyXuatMaSaveBarV115 = async function xuLyXuatMaSaveBarV115(inputEl = null, statusEl = null) {
+        phatAmThanh("ting");
+        try {
+          const payload = layPayloadSaveDeXuatV114();
+          if (!payload) {
+            const msgEmpty = "❌ Chưa có dữ liệu tiến trình để xuất mã Save!";
+            hienTrangThaiThanhSaveV115(statusEl, inputEl, msgEmpty, "err");
+            hienThongBaoNoi(msgEmpty, "canh_bao");
+            return null;
+          }
+          const ma = xuatMaSaveBackup(payload);
+          if (inputEl) {
+            inputEl.value = ma;
+            inputEl.focus();
+            inputEl.select();
+            try { inputEl.setSelectionRange(0, ma.length); } catch (_) {}
+          }
+          let daCopy = false;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            try { await navigator.clipboard.writeText(ma); daCopy = true; } catch (_) {}
+          }
+          if (!daCopy && inputEl) {
+            try { inputEl.select(); daCopy = document.execCommand("copy"); } catch (_) {}
+          }
+          const msgOk = "✅ Đã sao chép mã Save vào bộ nhớ tạm!";
+          hienTrangThaiThanhSaveV115(statusEl, inputEl, msgOk, "ok");
+          hienThongBaoNoi(msgOk);
+          return ma;
+        } catch (err) {
+          console.error(err);
+          const msgErr = "❌ Không thể tạo mã Save, vui lòng thử lại!";
+          hienTrangThaiThanhSaveV115(statusEl, inputEl, msgErr, "err");
+          hienThongBaoNoi(msgErr, "canh_bao");
+          return null;
+        }
+      };
+
+      window.xuLyNhapMaSaveBarV115 = async function xuLyNhapMaSaveBarV115(inputEl = null, statusEl = null) {
+        phatAmThanh("bam_nut");
+        const rawVal = inputEl ? String(inputEl.value || "").trim() : "";
+        if (!rawVal) {
+          phatAmThanh("bat_that_bai");
+          const msgBlank = "❌ Vui lòng dán chuỗi Mã Save vào ô trước khi bấm Nhập Mã!";
+          hienTrangThaiThanhSaveV115(statusEl, inputEl, msgBlank, "err");
+          hienThongBaoNoi(msgBlank, "canh_bao");
+          if (inputEl) inputEl.focus();
+          return false;
+        }
+        return await window.khoiPhucTuDuLieuSaveV114(rawVal, "code", { inputEl, statusEl, keepOpen: true });
+      };
+
+      window.xuatVaSaoChepMaSaveV112 = async function xuatVaSaoChepMaSaveV112() {
+        const targetInp = (elModalCaiDat && !elModalCaiDat.classList.contains("an")) ? inpSaveCd : inpSaveStart;
+        const targetSt = (elModalCaiDat && !elModalCaiDat.classList.contains("an")) ? stSaveCd : stSaveStart;
+        return await window.xuLyXuatMaSaveBarV115(targetInp, targetSt);
+      };
+
+      window.taiFileSaveJsonV114 = function taiFileSaveJsonV114(statusEl = null) {
+        phatAmThanh("ting");
+        try {
+          const payload = layPayloadSaveDeXuatV114();
+          if (!payload) {
+            const msgNo = "❌ Chưa có dữ liệu tiến trình để tải file Save!";
+            hienTrangThaiThanhSaveV115(statusEl, null, msgNo, "err");
+            hienThongBaoNoi(msgNo, "canh_bao");
+            return null;
+          }
+          const { fileName, jsonText, wrapper } = taoGoiFileSaveJsonV114(payload);
+          const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => {
+            try { a.remove(); } catch (_) {}
+            try { URL.revokeObjectURL(url); } catch (_) {}
+          }, 1200);
+          const msgDl = `✅ Đã tải file ${fileName} về máy thành công!`;
+          hienTrangThaiThanhSaveV115(statusEl, null, msgDl, "ok");
+          hienThongBaoNoi(`📥 ${msgDl}`);
+          return { fileName, jsonText, wrapper };
+        } catch (err) {
+          console.error(err);
+          const msgErr = "❌ Không thể xuất file Save (.json)!";
+          hienTrangThaiThanhSaveV115(statusEl, null, msgErr, "err");
+          hienThongBaoNoi(msgErr, "canh_bao");
+          return null;
+        }
+      };
+
+      window.moHopKhoiPhucMaSaveV112 = function moHopKhoiPhucMaSaveV112() {
         phatAmThanh("bam_nut");
         if (!modalNhap || !oDanSave) return;
         document.getElementById("td-ma-save-backup").textContent = "📥 Khôi phục Mã Save";
-        document.getElementById("mt-ma-save-backup").textContent = "Dán chuỗi mã Save (PKM2:..., PKM1:... hoặc QV11:...) vào ô bên dưới để khôi phục tiến trình:";
+        document.getElementById("mt-ma-save-backup").textContent = "Dán chuỗi Mã Save (eyJ..., PKM2:... hoặc JSON) vào ô bên dưới để khôi phục nguyên vẹn tài khoản:";
+        oDanSave.readOnly = false;
         oDanSave.value = "";
+        if (bCopyLaiSave) bCopyLaiSave.classList.add("an");
         if (bOkNhap) bOkNhap.classList.remove("an");
         modalNhap.classList.remove("an");
       };
 
-      if (bOkNhap) bOkNhap.onclick = async () => {
+      window.moChonFileSaveJsonV114 = function moChonFileSaveJsonV114(inputEl = null, statusEl = null) {
         phatAmThanh("bam_nut");
+        if (!inputFileSaveJson) return;
+        _activeSaveBarForFileV115 = { inputEl, statusEl };
+        inputFileSaveJson.value = "";
+        inputFileSaveJson.click();
+      };
+
+      window.khoiPhucTuDuLieuSaveV114 = async function khoiPhucTuDuLieuSaveV114(rawText, nguon = "code", opts = null) {
+        const inputEl = opts && opts.inputEl ? opts.inputEl : null;
+        const statusEl = opts && opts.statusEl ? opts.statusEl : null;
+        const keepOpen = Boolean(opts && opts.keepOpen);
+
+        // 1) Giải mã Base64 / JSON & kiểm tra tính hợp lệ NGHIÊM NGẶT trước khi chạm vào dữ liệu đang chơi!
+        let rawObj = null;
+        let hopLe = null;
         try {
-          const rawObj = giaiMaSaveBackup(oDanSave ? oDanSave.value : "");
-          const hopLe = xacThucVaChuanHoaDuLieuLuu(rawObj);
-          if (!hopLe) { hienThongBaoNoi("❌ Mã lưu không hợp lệ hoặc dữ liệu bị hỏng!"); return; }
-          const targetSlot = rawObj.oLuuHienTai || TRANG_THAI.oLuuHienTai || 1;
-          apDungDuLieuLuuVaoGame(hopLe, targetSlot);
-          if (hopLe.nhanVat && hopLe.nhanVat.ten && typeof window.AccountManager !== "undefined") {
-            window.AccountManager.setTrainerName(hopLe.nhanVat.ten, true);
-          }
-          if (typeof StorageManager !== "undefined" && typeof StorageManager.save === "function") {
-            StorageManager.save("nhap_ma_save");
-          } else {
-            autoSaveGame("nhap_ma_save");
-          }
-          modalNhap?.classList?.add("an");
+          rawObj = giaiMaSaveBackup(rawText);
+          hopLe = xacThucVaChuanHoaDuLieuLuu(rawObj);
+        } catch (err) {
+          phatAmThanh("bat_that_bai");
+          const msg = (nguon === "file")
+            ? "❌ File Save (.json) không hợp lệ hoặc bị hỏng/thiếu dữ liệu, vui lòng kiểm tra lại!"
+            : "❌ Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!";
+          hienTrangThaiThanhSaveV115(statusEl, inputEl, msg, "err");
+          hienThongBaoNoi(msg, "canh_bao");
+          return false;
+        }
+        if (!hopLe) {
+          phatAmThanh("bat_that_bai");
+          const msg = (nguon === "file")
+            ? "❌ File Save (.json) không hợp lệ hoặc thiếu trường dữ liệu bắt buộc, vui lòng kiểm tra lại!"
+            : "❌ Mã Save không hợp lệ hoặc bị thiếu ký tự, vui lòng kiểm tra lại!";
+          hienTrangThaiThanhSaveV115(statusEl, inputEl, msg, "err");
+          hienThongBaoNoi(msg, "canh_bao");
+          return false;
+        }
+
+        // 2) Hợp lệ 100% -> nạp tài khoản & lưu ngay vào cả IndexedDB lẫn localStorage (Atomic Queue)
+        const targetSlot = (rawObj && [1, 2, 3].includes(Number(rawObj.oLuuHienTai))) ? Number(rawObj.oLuuHienTai) : (TRANG_THAI.oLuuHienTai || 1);
+        apDungDuLieuLuuVaoGame(hopLe, targetSlot);
+        if (hopLe.nhanVat && hopLe.nhanVat.ten && typeof window.AccountManager !== "undefined") {
+          window.AccountManager.setTrainerName(hopLe.nhanVat.ten, true);
+        }
+        StorageManager.flushEmergency("nhap_ma_save", { silentUi: false, skipCloud: true });
+        try { await StorageManager.waitForQueue(); } catch (_) {}
+
+        modalNhap?.classList?.add("an");
+        if (!keepOpen) {
           elModalCaiDat?.classList?.add("an");
+          document.getElementById("modal-nha-cua-toi")?.classList?.add("an");
           if (TRANG_THAI.manHienTai === "ban_do" && typeof dungBanDo3D === "function") {
             dungBanDo3D(TRANG_THAI.banDoHienTai);
+            batVongLap3D();
           } else {
-            chuyenMan("ban_do");
+            await chuyenMan("ban_do");
           }
-          if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
-          if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
-          if (typeof capNhatMenuChinh === "function") capNhatMenuChinh();
-          if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated") {
-            hienThongBaoNoi("☁️ Đã khôi phục tiến trình! Đang đồng bộ ngay lên Gmail Supabase...");
-            const okCloud = await window.CloudSync.pushToCloudNow();
-            if (okCloud) hienThongBaoNoi("✅ Đã khôi phục & đồng bộ tiến trình lên Gmail Supabase thành công!");
-            else hienThongBaoNoi("⚠️ Đã khôi phục cục bộ, vui lòng bấm 'Đồng bộ ngay' để đẩy lên Cloud.");
-          } else {
-            hienThongBaoNoi("✅ Đã khôi phục tiến trình thành công!");
-          }
-        } catch (err) {
-          console.error("Lỗi nhập mã save:", err);
-          hienThongBaoNoi("❌ " + (err.message || "Mã Save không hợp lệ!"));
+        } else if (TRANG_THAI.manHienTai === "ban_do" && typeof dungBanDo3D === "function") {
+          dungBanDo3D(TRANG_THAI.banDoHienTai);
         }
+
+        if (typeof capNhatThanhTrangThaiBanDo === "function") capNhatThanhTrangThaiBanDo();
+        if (typeof capNhatUiXeHoi === "function") capNhatUiXeHoi();
+        if (typeof capNhatMenuChinh === "function") capNhatMenuChinh();
+        if (typeof capNhatKhuTaiKhoanCaiDat === "function") capNhatKhuTaiKhoanCaiDat();
+
+        const tenHlv = (hopLe.nhanVat && hopLe.nhanVat.ten) ? hopLe.nhanVat.ten : "Huấn Luyện Viên";
+        const msgSuccess = `✅ Đã khôi phục tiến trình của ${tenHlv} thành công!`;
+        phatAmThanh("len_cap");
+        hienTrangThaiThanhSaveV115(statusEl, inputEl, msgSuccess, "ok");
+
+        if (window.CloudSync && window.CloudSync.state && window.CloudSync.state.mode === "authenticated") {
+          hienThongBaoNoi(`${msgSuccess} Đang đồng bộ lên Gmail...`);
+          const okCloud = await window.CloudSync.pushToCloudNow();
+          if (okCloud) {
+            hienTrangThaiThanhSaveV115(statusEl, inputEl, `${msgSuccess} (☁️ Đã đồng bộ Gmail)`, "ok");
+            hienThongBaoNoi(`${msgSuccess} ☁️ Đã đồng bộ Gmail!`);
+          } else {
+            hienThongBaoNoi(msgSuccess);
+          }
+        } else {
+          hienThongBaoNoi(msgSuccess);
+        }
+        return true;
+      };
+
+      if (bLuuNgayCd) bLuuNgayCd.onclick = () => window.luuGameThuCongV112();
+      if (bXuatSave) bXuatSave.onclick = () => window.xuLyXuatMaSaveBarV115(inpSaveCd, stSaveCd);
+      if (bNhapSave) bNhapSave.onclick = () => window.xuLyNhapMaSaveBarV115(inpSaveCd, stSaveCd);
+      if (bTaiJsonCd) bTaiJsonCd.onclick = () => window.taiFileSaveJsonV114(stSaveCd);
+      if (bNapJsonCd) bNapJsonCd.onclick = () => window.moChonFileSaveJsonV114(inpSaveCd, stSaveCd);
+      if (inpSaveCd) inpSaveCd.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); window.xuLyNhapMaSaveBarV115(inpSaveCd, stSaveCd); } });
+
+      if (bStartCopySave) bStartCopySave.onclick = () => window.xuLyXuatMaSaveBarV115(inpSaveStart, stSaveStart);
+      if (bStartPasteSave) bStartPasteSave.onclick = () => window.xuLyNhapMaSaveBarV115(inpSaveStart, stSaveStart);
+      if (bStartDlJson) bStartDlJson.onclick = () => window.taiFileSaveJsonV114(stSaveStart);
+      if (bStartLoadJson) bStartLoadJson.onclick = () => window.moChonFileSaveJsonV114(inpSaveStart, stSaveStart);
+      if (inpSaveStart) inpSaveStart.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); window.xuLyNhapMaSaveBarV115(inpSaveStart, stSaveStart); } });
+
+      if (inputFileSaveJson) {
+        inputFileSaveJson.onchange = (ev) => {
+          const f = ev.target && ev.target.files && ev.target.files[0];
+          if (!f) return;
+          const barCtx = _activeSaveBarForFileV115 || { inputEl: null, statusEl: null };
+          const reader = new FileReader();
+          reader.onload = async () => {
+            const txt = String(reader.result || "");
+            await window.khoiPhucTuDuLieuSaveV114(txt, "file", {
+              inputEl: barCtx.inputEl,
+              statusEl: barCtx.statusEl,
+              keepOpen: Boolean(barCtx.statusEl)
+            });
+          };
+          reader.onerror = () => {
+            phatAmThanh("bat_that_bai");
+            const msgErr = "❌ Không thể đọc file Save (.json), vui lòng thử lại!";
+            hienTrangThaiThanhSaveV115(barCtx.statusEl, barCtx.inputEl, msgErr, "err");
+            hienThongBaoNoi(msgErr, "canh_bao");
+          };
+          reader.readAsText(f, "utf-8");
+          ev.target.value = "";
+        };
+      }
+
+      if (bCopyLaiSave) bCopyLaiSave.onclick = async () => {
+        phatAmThanh("ting");
+        const val = oDanSave ? oDanSave.value : "";
+        if (!val) return;
+        let okCopy = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(val); okCopy = true; } catch (_) {}
+        }
+        if (!okCopy && oDanSave) {
+          try { oDanSave.select(); document.execCommand("copy"); okCopy = true; } catch (_) {}
+        }
+        hienThongBaoNoi(okCopy ? "📋 Đã sao chép Mã Save vào bộ nhớ tạm!" : "Hãy bôi đen và copy chuỗi Mã Save trong ô!");
+      };
+
+      if (bOkNhap) bOkNhap.onclick = async () => {
+        phatAmThanh("bam_nut");
+        await window.khoiPhucTuDuLieuSaveV114(oDanSave ? oDanSave.value : "", "code");
       };
 
       if (bDongNhap) bDongNhap.onclick = () => { phatAmThanh("bam_nut"); modalNhap?.classList?.add("an"); };
@@ -25579,20 +27029,27 @@
       chuyenMan("menu_chinh");
     }
 
-    khoiTaoGame();
-
-    // Ẩn màn tải mượt sau khi khởi tạo xong
-    (function anManTai() {
-      const el = document.getElementById("man-tai-game");
-      if (!el) return;
-      setTimeout(() => { el.classList.add("an-mo"); setTimeout(() => el.remove(), 380); }, 280);
+    // Boot Lock: Chỉ ẩn màn tải sau khi khoiTaoGame() + StorageManager.init() hoàn tất đọc kiểm tra dữ liệu cũ (fallback tối đa 3.5s)
+    (function khoiChayVaAnManTai() {
+      const anNgay = () => {
+        const el = document.getElementById("man-tai-game");
+        if (!el || el.dataset.daAn) return;
+        el.dataset.daAn = "1";
+        el.classList.add("an-mo");
+        setTimeout(() => { try { el.remove(); } catch (_) {} }, 320);
+      };
+      const fallbackTimer = setTimeout(anNgay, 3500);
+      Promise.resolve(khoiTaoGame()).finally(() => {
+        clearTimeout(fallbackTimer);
+        setTimeout(anNgay, 180);
+      });
     })();
 
   </script>
   <!-- V1.2-CLOUD: SUPABASE GMAIL OTP & CLOUD SAVE + QUẦY CHƠI CHUNG LAN & ONLINE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-  <script src="./supabase-config.js?v=1.1.1"></script>
-  <script src="./cloud-sync.js?v=1.1.1"></script>
-  <script src="./lan-multiplayer.js?v=1.1.1"></script>
+  <script src="./supabase-config.js?v=1.1.6"></script>
+  <script src="./cloud-sync.js?v=1.1.6"></script>
+  <script src="./lan-multiplayer.js?v=1.1.6"></script>
 </body>
 </html>

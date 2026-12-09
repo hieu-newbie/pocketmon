@@ -1,12 +1,12 @@
-const CACHE_NAME = 'pokemon-3d-v1.1.1';
+const CACHE_NAME = 'pokemon-3d-v1.1.6';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './lan-multiplayer.css?v=1.1.1',
-  './lan-multiplayer.js?v=1.1.1',
-  './cloud-sync.css?v=1.1.1',
-  './cloud-sync.js?v=1.1.1',
-  './supabase-config.js?v=1.1.1',
+  './lan-multiplayer.css?v=1.1.6',
+  './lan-multiplayer.js?v=1.1.6',
+  './cloud-sync.css?v=1.1.6',
+  './cloud-sync.js?v=1.1.6',
+  './supabase-config.js?v=1.1.6',
   './lan-multiplayer.css',
   './lan-multiplayer.js',
   './cloud-sync.css',
