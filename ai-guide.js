@@ -214,6 +214,7 @@
       capMaxCoBan: b.CAP_TOI_DA_CO_BAN || 100,
       capMaxDotPha: b.CAP_TOI_DA_DOT_PHA || 120,
       layTranCap: b.layTranCapQuaiV160 || (() => 100),
+      soloTowerApi: b.SOLO_TOWER_API || null,
       getActiveMon: b.getActiveMon || (() => (state && Array.isArray(state.doiHinh) ? state.doiHinh.find(q => q && !q.isEgg && q.hpHienTai > 0) || state.doiHinh[0] : null)),
       getNearBridge: b.getNearBridge || (() => (typeof window.BRIDGE_RACE_V140 !== "undefined" ? window.BRIDGE_RACE_V140.nearCau : null)),
       addQuizGold: b.addQuizGold || null,
@@ -1102,8 +1103,8 @@
       return startQuiz(ctx);
     }
 
-    // 2. Tư vấn kèo đấu trực tiếp trong trận (In-Battle Advisor — không bắt nhầm câu hỏi "Màn 7 đánh sao?")
-    if (/\b(danh con nay|dung chieu gi|chieu nao manh|keo dau|trong tran|danh sao|doi thu nay)\b/.test(qExp) && !/\b(man|map|khu)\s*(10|[1-9])\b/.test(qExp)) {
+    // 2. Tư vấn kèo đấu trực tiếp trong trận (In-Battle Advisor — không bắt nhầm câu hỏi Màn 7+ hoặc Tháp Solo)
+    if (/\b(danh con nay|dung chieu gi|chieu nao manh|keo dau|trong tran|danh sao|doi thu nay)\b/.test(qExp) && !/\b(man|map|khu)\s*(10|[1-9])\b/.test(qExp) && !/\b(thap|solo|resonia|leo thap)\b/.test(qExp)) {
       return buildInBattleAdvisorAnswer(ctx);
     }
 
@@ -1172,6 +1173,11 @@
       return buildSaveAnswer();
     }
 
+    // 10C. V170: Tháp Chế Độ Solo, Resonia Buffs, Chủ Đề Tuần & Mẹo chọn đội 3 Pokémon
+    if (/\b(thap solo|thap che do solo|leo thap|resonia|buff thap|chu de tuan|huy hieu thap|thap chien dau)\b/.test(qExp)) {
+      return buildSoloTowerAnswer(ctx);
+    }
+
     // 10B. V160: Endgame Màn 7–10, Qua Map Mới & Trần Cấp Lv.100/120
     if (/\b(endgame|man 7|man 8|man 9|man 10|map 7|map 8|map 9|map 10|khu 7|khu 8|khu 9|khu 10|map moi|qua map|mo map|cap toi da|max level|tran cap|cap 100|cap 120|lv 100|lv 120|vuc tham|thanh dia|dinh bang)\b/.test(qExp)) {
       return buildEndgameMapAnswer(qExp, ctx);
@@ -1216,6 +1222,34 @@
     };
   }
 
+  function buildSoloTowerAnswer(ctx) {
+    conversationState.lastTopic = "solo_tower";
+    const st = ctx.state || {};
+    const api = ctx.soloTowerApi;
+    const theme = (api && typeof api.getWeeklyTheme === "function") ? api.getWeeklyTheme() : { emoji: "🔥", ten: "Chủ đề xoay vòng theo tuần", moTa: "Tăng sức mạnh hệ tương ứng toàn tháp" };
+    const kyLuc = Math.max(st.bestTowerFloor || 0, st.highestTowerFloor || 0);
+    const ownedPool = [...(st.doiHinh || []), ...(st.pcStorage || [])].filter(q => q && !q.isEgg);
+    const top3 = [...ownedPool].sort((a, b) => (b.cap || 1) - (a.cap || 1)).slice(0, 3);
+    const goiY3 = top3.length >= 3
+      ? top3.map(q => `<b>${escHtml(q.ten)}</b> (Lv.${q.cap} ${fmtHe(q.he, ctx.heDb)})`).join(", ")
+      : `Bạn mới có <b>${ownedPool.length}/3</b> Pokémon — hãy bắt thêm cho đủ 3 con trước khi vào tháp`;
+    const badgeCnt = Array.isArray(st.soloTowerBadges) ? st.soloTowerBadges.length : 0;
+
+    return {
+      html:
+        `🗼 <strong>Tháp Chế Độ Solo — Mẹo Leo Tầng &amp; Phối Resonia Buffs</strong> (Kỷ lục: <b>Tầng ${kyLuc}</b> • Huy hiệu: <b>${badgeCnt}/4</b>)<br>` +
+        `• <strong>Chủ đề tuần hiện tại:</strong> ${theme.emoji} <b>${escHtml(theme.ten)}</b> — ${escHtml(theme.moTa)}.<br>` +
+        `• <strong>Đội hình 3 Pokémon đề xuất (từ kho của bạn):</strong> ${goiY3}. Nên xếp <b>1 Đỡ Đòn/Hỗ Trợ</b> + <b>2 Chủ Lực khác hệ</b> (ưu tiên hệ trùng Chủ đề tuần) và đeo sẵn <i>Trái Thừa</i> / <i>Dây Đai Sinh Tồn</i>.<br>` +
+        `• <strong>Combo Resonia sống sót (Không tự hồi HP/PP):</strong> Ưu tiên <b>💚 Hồi Phục Nhanh (+25% HP/tầng)</b> + <b>🔋 Tiết Kiệm Năng Lượng (+2 PP)</b> ở 5 tầng đầu, sau đó cộng dồn <b>🔥 Cường Hóa Nguyên Tố (+20%)</b> hoặc <b>🛡️ Giáp Phản Đòn (-15% ST)</b> trước Boss Tầng 5, 10, 20, 30!<br>` +
+        `• <strong>Phần thưởng &amp; An toàn:</strong> Có thể bấm <b>🏳️ Rút lui</b> bất cứ lúc nào để nhận trọn Vàng, 💠 BP, Tinh Thể Tiến Hóa &amp; Huy Hiệu (Đồng T5 → Bạc T10 → Vàng T20 → Huyền Thoại T30).`,
+      chips: [
+        { label: "🎒 Soi túi đồ trước khi leo", query: "Soi túi đồ tối ưu trang bị" },
+        { label: "🛡️ Phân tích đội hình", query: "Đội hình tôi ổn chưa?" },
+        { label: "🔥 Bảng khắc hệ", query: "Bảng khắc hệ" }
+      ]
+    };
+  }
+
   // ---------- 6. QUICK CHIPS ĐỘNG THEO TÌNH HUỐNG THỜI GIAN THỰC ----------
   function buildDynamicQuickChips(ctx) {
     const c = ctx || getCtx();
@@ -1230,6 +1264,10 @@
     const isShinyWind = Boolean(st.suKienNgauNhien && st.suKienNgauNhien.id === "gio_anh_kim" && Date.now() < (st.suKienNgauNhien.hetHan || 0));
     if (isShinyWind) {
       chips.push({ label: "✨ Cách săn Shiny nhanh nhất?", query: "Cách săn Shiny nhanh nhất?" });
+    }
+    // Đang trong Tháp Solo -> hiện chip Mẹo phối thẻ Resonia!
+    if (st.laTranThap && st.soloTowerRun && st.soloTowerRun.active) {
+      chips.push({ label: "🗼 Mẹo Resonia Tháp Solo", query: "Mẹo chọn đội hình 3 người và phối Resonia Tháp Solo" });
     }
     // Đang ở vùng Endgame Màn 7–10 -> hiện chip hướng dẫn sống sót Endgame!
     const curMapObj = (st.banDoHienTai && c.banDoDb && c.banDoDb[st.banDoHienTai]) ? c.banDoDb[st.banDoHienTai] : null;
